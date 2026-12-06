@@ -21,7 +21,8 @@ simulator and saved-file importer are independent report sources. The CLI
 already supports [English Auto-Scan import](diagnostics.md#saved-auto-scan-import)
 from UTF-8 and Windows-1252 files, [controller inspection](diagnostics.md#inspect-saved-controllers),
 and [comparison of two scans](diagnostics.md#compare-saved-scans). It processes
-reports in memory and prints text or versioned JSON. Synthetic fixtures
+reports in memory and writes text or versioned JSON to stdout or a new file.
+Synthetic fixtures
 cover complete and interrupted reports, and saved Q3 exports were checked
 privately. Unread controllers retain unknown fault results.
 
@@ -48,21 +49,45 @@ with no reply remains unverified. [HEX-V2 specifications][hex-v2] ·
 
 ## 50 forward CLI steps
 
-Step 1 is implemented. Step 2 is next and remains open. The remaining steps
-describe the sequence and completion criteria for the CLI. A step that requires
-a choice or approval stays open until the owner records it.
+Steps 1–9 are complete. Saved-file commands export local reports, and
+`preview` generates printable HTML with an optional workshop name. The
+[runnable examples](diagnostics.md#save-and-copy-local-reports) use synthetic
+scans. Step 10 starts the simulator verification work.
 
 ### Saved Auto-Scans and local reports
 
 1. **Preserve richer saved identification.** Import and detailed inspection expose optional schema v1 metadata for each controller and its numbered subsystems in report order. Synthetic tests cover printed part numbers, components, revisions, serial numbers, ASAM text and label and ROD references, preserving field ownership, unknown values, leading zeros and filename selectors. Existing fields retain their meaning, and the identity and fault comparison results stay the same when only the new metadata differs.
-2. **Choose the next offline CLI report contract.** Record the owner's choice of the next report workflow and its command arguments, output format, identifier handling and compatibility rules before implementation.
-3. **Support the selected local report export.** The CLI saves a synthetic scan with source, controller details, reported faults and unread outcomes intact.
-4. **Verify report output destinations.** The chosen format can be copied from CLI output. Tests cover a successful file write, a refused overwrite or the approved replacement behavior, and a destination error.
-5. **Preview a workshop report if selected.** The CLI renders a local print-ready artifact that preserves the difference between unread and fault-free controllers.
-6. **Apply workshop identity and branding if selected.** The CLI preview shows the locally configured identity and branding and can omit them on request.
+2. **Choose the next offline CLI report contract.** Decided. See [the approved contract](#approved-offline-report-contract).
+3. **Support the approved local report export.** Import, controller inspection and comparison save their results in text or JSON with the available source, controller details, faults and unread outcomes intact.
+4. **Verify report output destinations.** Tests cover copying from stdout, successful writes, refused overwrites, destination errors and saving results that exit 1.
+5. **Preview a workshop report.** The CLI generates a self-contained HTML file from one saved scan for local browser printing, preserving the difference between unread and fault-free controllers.
+6. **Apply workshop identity and branding.** The CLI preview shows the locally configured workshop name and can omit it with `--no-branding`.
 7. **Verify interrupted scans across CLI output formats.** An export from discovery that stopped before the first controller keeps the source and incomplete outcome. A partial scan preserves its observed controller data.
-8. **Verify successive-scan output through the CLI.** A synthetic earlier and later pair exercises changed fault status and an unread later controller, preserving unknown fault outcomes in the selected output contract.
-9. **Document the offline workshop workflow.** A runnable example covers import, inspect, compare and the selected save, copy and print workflows with synthetic reports.
+8. **Verify successive-scan output through the CLI.** A comparison export for a synthetic earlier and later pair preserves changed fault status and unknown fault outcomes for an unread later controller.
+9. **Document the offline workshop workflow.** A runnable example uses synthetic reports to cover import, inspect, compare, save and copy, and printing from the HTML preview.
+
+#### Approved offline report contract
+
+- `import`, `inspect` (list and detail), and `compare` accept an optional
+  `--output <PATH>`. With the option, the command writes its result to that
+  destination. Without it, the command prints the result to stdout.
+- Text is the default. `--json` keeps the existing schema version 1 for
+  each command. Both formats retain all identifiers their current output
+  includes. Keep exports with real identifiers under `captures/`.
+- Refuse any existing destination, including an input path or an alias of
+  an input. Write every result the command produces, including partial
+  results and `absent` or `planned_only` inspections that exit 1. Input,
+  usage and destination errors leave no result artifact.
+- Exports are for reading and scripting. Reopening them in AxleScribe is
+  deferred.
+
+Examples:
+
+```bash
+axlescribe import --output scan.txt tests/fixtures/sim-autoscan.txt
+axlescribe inspect --json --output engine.json tests/fixtures/sim-autoscan.txt 01
+axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt tests/fixtures/sim-followup.txt
+```
 
 ### Simulator and frame guard
 

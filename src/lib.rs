@@ -21,3 +21,4 @@ pub mod report;
 pub mod scan;
 pub mod sim;
 pub mod vbus;
+pub mod workshop_html;

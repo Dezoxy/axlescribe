@@ -23,7 +23,10 @@ responses.
 
 The current simulator emits invented values to the local terminal. Imported files are untrusted and bounded to 16 MiB. The importer
 rejects unexpected control characters and prints available identifiers.
-Redirected output may contain a VIN, license plate and fault data. C-02 covers the
+Exported files and redirected output may contain a VIN, license plate and
+fault data. Use the private captures directory for real reports. The printable
+HTML preview treats imported values and the optional local workshop name as
+text and embeds its print stylesheet. C-02 covers the
 boundary between private captures and public project artifacts. Phone access
 and any network exposure remain decisions for the local web app milestone.
 

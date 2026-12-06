@@ -1,6 +1,6 @@
 axleScribe = softwareSystem "AxleScribe" "Imports, inspects and compares saved Auto-Scans and simulates diagnostic scans." {
     cli = container "Diagnostic CLI" "Imports, inspects and compares saved reports and runs simulated scans in one local process." "Rust" "Layer Scan" {
-        command = component "Command and report" "Parses flags, prints the report and sets the exit status." "Rust CLI" "Layer Scan"
+        command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
         report = component "Diagnostic report" "Holds source, controller evidence and faults for rendering or JSON." "Rust and serde" "Layer Scan"
         comparison = component "Saved scan comparison" "Matches addresses and classifies differences using available evidence." "Rust" "Layer Scan"

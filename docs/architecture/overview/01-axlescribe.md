@@ -13,7 +13,8 @@ app and fault clearing are roadmap items.
 The CLI reads a bounded file and passes its bytes to the importer.
 The Rust library decodes the text and assembles a report with its source,
 logical controller addresses and fault-read outcomes. The CLI writes text
-or versioned JSON to stdout. This path requires no catalog, database or
+or versioned JSON to stdout or to a new file selected by the operator.
+This path requires no catalog, database or
 vehicle connection. The simulated engine can project its results into the
 same report for JSON consumers.
 

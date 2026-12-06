@@ -32,6 +32,17 @@ Compare an earlier and a later scan. Add `--json` for script output.
 cargo run --locked -- compare tests/fixtures/sim-autoscan.txt tests/fixtures/sim-followup.txt
 ```
 
+Add `--output <PATH>` to any of these three commands to save the same text
+or JSON to a new file. See the [local export examples](docs/diagnostics.md#save-and-copy-local-reports).
+
+Create a printable workshop report from one saved scan, then open the HTML
+file in a browser and choose Print. The preview can include your workshop
+name from [local preferences](docs/diagnostics.md#print-a-workshop-report).
+
+```bash
+cargo run --locked -- preview tests/fixtures/sim-autoscan.txt --output report.html
+```
+
 Run the simulated scanner:
 
 ```bash
