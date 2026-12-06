@@ -194,6 +194,9 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 10. **Compare complete text and JSON simulation reports.** Binary tests match controller evidence in text and JSON for the simulated MQB car, including discovered controllers, identification, reported DTCs and unread results.
 11. **Verify CLI behavior for degraded reads.** In-process tests run the CLI scan and output code against a simulated fallback, refused read and timeout, and verify diagnostics and exit status in both formats.
 12. **Verify transmit failure propagation through the CLI.** Simulated tests cover a stricter transport guard refusing an opted-in session request and a separate adapter send failure. Both render diagnostics and return exit 1. A frame spy below the stricter guard observes allowed traffic and zero rejected frames.
+    CLI tests also exercise unconfirmed probe sends and confirmed silence
+    in direct and whole-car reads, and check the reason returned when a
+    gateway inventory request lacks send confirmation.
 
 ### Q3 diagnostic coverage and the Badrax integration
 
@@ -207,7 +210,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     descriptor. Live frame control and CAN transmit confirmation remain
     pending. See the [HEX-V2 evidence](#badrax-pack-and-hex-v2-on-the-mac).
 19. **Decide on the live transport and bench scope.** The [red VNCI 6154A assessment](#red-vnci-6154a-on-the-mac) is pending for live integration. Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
-20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.
+20. **Prove the selected transport on an approved bench.** The application
+    distinguishes an unconfirmed probe send from a confirmed send with no
+    reply in simulation. On the bench, compare the selected adapter's
+    confirmation with observed CAN traffic, then exercise an approved read
+    and response, a confirmed send with no reply and a disconnect.
 21. **Set the first parked-Q3 scan scope.** Record the allowed read-only requests, reference scan procedure and stop conditions, and obtain separate owner approval for the real-car run.
 22. **Validate the first read-only parked-Q3 scan.** Compare module identity and DTCs with the reference tool and record refused, unread and unsupported results.
 

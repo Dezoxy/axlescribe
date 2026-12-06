@@ -6,6 +6,8 @@
 //! module, and only when [`ScanOptions::extended_session_fallback`] is set.
 
 use std::fmt;
+use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use automotive::can::{AsyncCanAdapter, CanAdapter, Identifier};
@@ -14,7 +16,7 @@ use automotive::protocols::uds::{
     SessionType, UDSClient, UDSConfig,
 };
 use automotive::transports::isotp::{IsoTP, IsoTPConfig};
-use automotive::{Error, Transport};
+use automotive::{Error, Stream, StreamExt, Transport};
 
 use crate::dtc::{self, Dtc};
 use crate::guard::ReadOnly;
@@ -127,19 +129,18 @@ pub struct ScanReport {
     pub vin: Option<String>,
     /// Modules that answered and gave at least something.
     pub modules: Vec<ModuleReport>,
-    /// Addresses that were asked and gave no answer in time.
+    /// Addresses whose confirmed probe went unanswered.
     pub silent: Vec<Target>,
-    /// Modules that answered the first request and nothing useful after it,
-    /// with the error that ended the attempt.
+    /// Addresses where the link or diagnostic exchange failed before a
+    /// useful module result was available.
     pub failed: Vec<(Target, String)>,
     /// Installation-list nodes this tool cannot address yet.
     pub unsupported_nodes: Vec<u8>,
 }
 
 impl ScanReport {
-    /// The scan is not a result to rely on: nothing answered at all, or a
-    /// module answered the probe and then gave nothing usable. The
-    /// command-line tool exits non-zero on this. A report that passes can
+    /// The scan is unreliable when it has no module results or any failed
+    /// module reads. The command-line tool exits non-zero on this. A report can
     /// still hold a module marked incomplete or with an unread fault list.
     pub fn is_unreliable(&self) -> bool {
         self.modules.is_empty() || !self.failed.is_empty()
@@ -306,17 +307,19 @@ async fn read_installation_list(
 ) -> Result<Vec<u8>, String> {
     let transport = open(can, gateway).map_err(|error| error.to_string())?;
     let uds = client(&transport, options.response_timeout);
-    match uds.read_data_by_identifier(ident::INSTALLATION_LIST).await {
+    let answer = uds.read_data_by_identifier(ident::INSTALLATION_LIST).await;
+    match transport.check_initial_timeout(answer) {
         Ok(bitmap) if bitmap.len() == 32 => Ok(bitmap),
         Ok(bitmap) => Err(format!("its list has {} bytes, not 32", bitmap.len())),
+        // The send was confirmed and UDS saw no complete response.
         Err(Error::Timeout) => Err("no answer".into()),
         Err(Error::UDSError(UdsError::NegativeResponse(code))) => Err(refused(code)),
         Err(error) => Err(error.to_string()),
     }
 }
 
-/// `Ok(None)` when nothing answers at this address, `Err` when a module
-/// answered the first request and gave nothing after it.
+/// `Ok(None)` after a confirmed probe goes unanswered, `Err` on a failed
+/// probe or a read failure before a useful module result is available.
 pub(crate) async fn scan_module(
     can: &AsyncCanAdapter,
     target: Target,
@@ -327,16 +330,8 @@ pub(crate) async fn scan_module(
     // TesterPresent fits one frame each way and changes no stored data, so it
     // is the cheapest way to learn whether anything is there. Like any
     // request it restarts the module's session timer.
-    //
-    // A timeout here is read as "not fitted". The crate reports a transmit
-    // that was never confirmed with the same error, so on a dead link every
-    // address looks silent; `ScanReport::is_unreliable` catches that case as
-    // a whole, and telling the two apart per address is work for the first
-    // hardware adapter.
-    match client(&transport, options.probe_timeout)
-        .tester_present()
-        .await
-    {
+    let probe = client(&transport, options.probe_timeout);
+    match transport.check_initial_timeout(probe.tester_present().await) {
         Ok(()) | Err(Error::UDSError(UdsError::NegativeResponse(_))) => {}
         Err(Error::Timeout) => return Ok(None),
         Err(error) => return Err(error),
@@ -345,6 +340,7 @@ pub(crate) async fn scan_module(
     let uds = client(&transport, options.response_timeout);
     let mut session = Session {
         uds: &uds,
+        transport: &transport,
         fallback_allowed: options.extended_session_fallback,
         may_extend: options.extended_session_fallback,
         extended: false,
@@ -403,12 +399,64 @@ pub(crate) async fn scan_module(
     Ok(Some((module, vin)))
 }
 
-fn open(can: &AsyncCanAdapter, target: Target) -> automotive::Result<IsoTP<'_>> {
+fn open(can: &AsyncCanAdapter, target: Target) -> automotive::Result<ObservedTransport<'_>> {
     let config = IsoTPConfig::builder(Identifier::standard(target.request_id)?)
         .rx_id(Identifier::standard(target.response_id)?)
         .padding(TESTER_PADDING)
         .build()?;
-    Ok(IsoTP::new(can, config))
+    Ok(ObservedTransport {
+        isotp: IsoTP::new(can, config),
+        confirmed: AtomicBool::new(false),
+        response_started: AtomicBool::new(false),
+    })
+}
+
+// Requests on this transport are sequential. UDS subscribes before sending,
+// then uses Error::Timeout for send, receive and the whole exchange cap.
+struct ObservedTransport<'a> {
+    isotp: IsoTP<'a>,
+    confirmed: AtomicBool,
+    response_started: AtomicBool,
+}
+
+impl Transport for ObservedTransport<'_> {
+    async fn send(&self, data: &[u8]) -> automotive::Result<()> {
+        self.isotp.send(data).await?;
+        self.confirmed.store(true, Ordering::Relaxed);
+        Ok(())
+    }
+
+    fn recv(&self) -> impl Stream<Item = automotive::Result<Vec<u8>>> + Unpin + '_ {
+        self.confirmed.store(false, Ordering::Relaxed);
+        self.response_started.store(false, Ordering::Relaxed);
+        Transport::recv(&self.isotp).map(|result| {
+            // Idle transport polls do not indicate a response. An active
+            // transfer timeout or a pending UDS PDU does.
+            if !matches!(result, Err(Error::IdleTimeout)) {
+                self.response_started.store(true, Ordering::Relaxed);
+            }
+            result
+        })
+    }
+}
+
+impl ObservedTransport<'_> {
+    fn check_timeout<T>(&self, result: automotive::Result<T>) -> automotive::Result<T> {
+        if matches!(result, Err(Error::Timeout)) && !self.confirmed.load(Ordering::Relaxed) {
+            return Err(
+                io::Error::new(io::ErrorKind::TimedOut, "transmit confirmation timed out").into(),
+            );
+        }
+        result
+    }
+
+    fn check_initial_timeout<T>(&self, result: automotive::Result<T>) -> automotive::Result<T> {
+        let result = self.check_timeout(result);
+        if matches!(result, Err(Error::Timeout)) && self.response_started.load(Ordering::Relaxed) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "response timed out").into());
+        }
+        result
+    }
 }
 
 fn client<T: Transport>(transport: &T, answer_within: Duration) -> UDSClient<'_, T> {
@@ -423,8 +471,9 @@ fn client<T: Transport>(transport: &T, answer_within: Duration) -> UDSClient<'_,
 }
 
 /// Reads from one module, with the one retry the session fallback allows.
-struct Session<'c, 't, T: Transport> {
-    uds: &'c UDSClient<'t, T>,
+struct Session<'c, 't, 'can> {
+    uds: &'c UDSClient<'t, ObservedTransport<'can>>,
+    transport: &'t ObservedTransport<'can>,
     /// The caller allowed the extended session.
     fallback_allowed: bool,
     /// It is still worth asking this module for it.
@@ -433,12 +482,13 @@ struct Session<'c, 't, T: Transport> {
     extended: bool,
 }
 
-impl<T: Transport> Session<'_, '_, T> {
+impl Session<'_, '_, '_> {
     /// An identifier's value as text. `None` when the module refuses it or
     /// has nothing but padding there.
     async fn text(&mut self, did: u16) -> automotive::Result<Option<String>> {
         loop {
-            match self.uds.read_data_by_identifier(did).await {
+            let result = self.uds.read_data_by_identifier(did).await;
+            match self.transport.check_timeout(result) {
                 Ok(raw) => {
                     let text = ident::decode_text(&raw);
                     return Ok((!text.is_empty()).then_some(text));
@@ -464,7 +514,7 @@ impl<T: Transport> Session<'_, '_, T> {
                     Some(&[mask]),
                 )
                 .await;
-            match answer {
+            match self.transport.check_timeout(answer) {
                 // The answer starts with the status availability mask.
                 Ok(RequestOutcome::PositiveResponse(data)) => {
                     return match data.split_first() {
@@ -497,11 +547,11 @@ impl<T: Transport> Session<'_, '_, T> {
         // the module may have switched all the same, and the report must not
         // say it was left alone.
         self.extended = true;
-        match self
+        let result = self
             .uds
             .diagnostic_session_control(SessionType::ExtendedDiagnostic)
-            .await
-        {
+            .await;
+        match self.transport.check_timeout(result) {
             Ok(_) => Ok(true),
             // A clear refusal: the module did not switch, and will not.
             Err(Error::UDSError(UdsError::NegativeResponse(_))) => {
@@ -612,7 +662,7 @@ impl fmt::Display for ScanReport {
         }
         if !self.failed.is_empty() {
             writeln!(f)?;
-            writeln!(f, "Answered at first, then nothing usable:")?;
+            writeln!(f, "Scan failures:")?;
             for (target, error) in &self.failed {
                 writeln!(f, "  {target}: {error}")?;
             }
@@ -635,7 +685,7 @@ impl fmt::Display for ScanReport {
 }
 
 #[cfg(test)]
-mod benchmark_tests {
+mod tests {
     use std::{
         collections::VecDeque,
         sync::{Arc, Mutex},
@@ -664,6 +714,90 @@ mod benchmark_tests {
         fn recv(&mut self) -> automotive::Result<Vec<Frame>> {
             self.inner.recv()
         }
+    }
+
+    struct NoConfirmation(vbus::VirtualCan);
+
+    impl CanAdapter for NoConfirmation {
+        fn send(&mut self, frames: &mut VecDeque<Frame>) -> automotive::Result<()> {
+            self.0.send(frames)
+        }
+
+        fn recv(&mut self) -> automotive::Result<Vec<Frame>> {
+            let mut frames = self.0.recv()?;
+            frames.retain(|frame| !frame.loopback);
+            Ok(frames)
+        }
+    }
+
+    #[tokio::test]
+    async fn request_cap_before_transmit_confirmation_is_a_failure() {
+        let (tester, car) = vbus::pair();
+        let tester = AsyncCanAdapter::new(ReadOnly::new(NoConfirmation(tester), false));
+        let car = AsyncCanAdapter::new(car);
+        let target = Target::new(0x7E0);
+        let transport = open(&tester, target).unwrap();
+        let uds = UDSClient::with_config(
+            &transport,
+            UDSConfig::builder()
+                .request_timeout(Duration::from_millis(100))
+                .build(),
+        );
+        let frames = car.recv();
+        tokio::pin!(frames);
+        let (result, observed) = tokio::join!(
+            uds.tester_present(),
+            tokio::time::timeout(Duration::from_secs(1), frames.next())
+        );
+
+        assert_eq!(observed.unwrap().unwrap().data()[..3], [0x02, 0x3E, 0x00]);
+        let error = transport.check_initial_timeout(result).unwrap_err();
+        assert_eq!(error.to_string(), "transmit confirmation timed out");
+    }
+
+    #[tokio::test]
+    async fn pending_probe_response_followed_by_timeout_is_a_failure() {
+        let (tester, car) = vbus::pair();
+        let tester = AsyncCanAdapter::new(ReadOnly::new(tester, false));
+        let car = AsyncCanAdapter::new(car);
+        let target = Target::new(0x7E0);
+        let transport = open(&tester, target).unwrap();
+        let uds = UDSClient::with_config(
+            &transport,
+            UDSConfig::builder()
+                .p2_timeout(Duration::from_secs(1))
+                .p2_star_timeout(Duration::from_millis(20))
+                .build(),
+        );
+
+        let requests = car.recv_filter(|frame| {
+            frame
+                .id()
+                .is_some_and(|id| id.as_raw() == target.request_id)
+        });
+        tokio::pin!(requests);
+        let (result, ()) = tokio::join!(uds.tester_present(), async {
+            tokio::time::timeout(Duration::from_secs(1), requests.next())
+                .await
+                .unwrap()
+                .unwrap();
+            let response = Frame::new(
+                0,
+                Identifier::standard(target.response_id).unwrap(),
+                &[0x03, 0x7F, 0x3E, 0x78],
+            )
+            .unwrap();
+            car.send(&response).await.unwrap();
+        });
+
+        let error = transport.check_initial_timeout(result).unwrap_err();
+        assert_eq!(error.to_string(), "response timed out");
+
+        // The next request sees confirmed silence, with no pending response
+        // carried over from the previous exchange.
+        let idle = client(&transport, Duration::from_millis(20));
+        let result = transport.check_initial_timeout(idle.tester_present().await);
+        assert!(matches!(result, Err(Error::Timeout)), "{result:?}");
     }
 
     #[tokio::test]

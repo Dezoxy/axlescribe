@@ -119,7 +119,7 @@ async fn a_module_that_goes_quiet_after_the_probe_is_a_failure_not_an_absence() 
     assert_eq!(report.failed.len(), 1, "{report:#?}");
     assert_eq!(report.failed[0].0.request_id, CLUSTER);
     assert!(report.is_unreliable());
-    assert!(report.to_string().contains("Answered at first"), "{report}");
+    assert!(report.to_string().contains("Scan failures:"), "{report}");
 }
 
 #[tokio::test]

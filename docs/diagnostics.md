@@ -60,7 +60,8 @@ or invalid/unreadable input (error on stderr). If a controller section
 repeats, its first section supplies the available observations and its fault
 list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
-with available wire IDs. Simulation retains its original exit semantics.
+with available wire IDs. See [scan exit status](#reading-the-report) for
+simulated scan outcomes.
 
 ## Clear selected simulated faults
 
@@ -571,6 +572,9 @@ The inventory returns `outcome: "available"` and an array of `nodes`, or
 `"unavailable"` with a `reason`. Direct reads report `complete`, `partial`,
 `failed`, `no_response` or `unknown_address`. Inspect the `controller` for
 available identification and faults, and `reasons` for read diagnostics.
+For the initial probe, `no_response` means the transport confirmed the
+send and the response deadline passed. An unconfirmed probe send is
+`failed`. Both outcomes exit 1.
 
 ### Look up supported codes in the simulator
 
@@ -669,17 +673,28 @@ mechanism the controller uses.
 | A module with its fields | It answered. A missing field was refused or is empty |
 | `incomplete` | Reading stopped at that identifier. Later ones were not asked |
 | `faults not read (...)` | The fault list is unknown |
-| `No answer from` | Asked, no answer in time. The module may be absent or unreachable |
-| `Answered at first, then nothing usable` | The module is there and the scan of it failed |
+| `No answer from` | The transport confirmed the probe send and the response deadline passed. The module may be absent or unreachable |
+| `Scan failures` | Check the reported error. `transmit confirmation timed out` means the transport could not confirm the send |
 
 The word in brackets after a fault (`active`, `stored`, `pending`, `info`)
 comes from a simple provisional rule in [the DTC parser](../src/dtc.rs).
 The status byte beside it is what the module said.
 
-The exit status is 0 when at least one module answered and none failed
-outright, 1 when nothing answered or a module answered the probe and then
-gave nothing usable, and 2 for a usage error. A scan that exits 0 can still
-report `incomplete` fields or `faults not read`.
+A whole-car scan exits 1 if no module yielded data or any module read
+failed outright. An unconfirmed probe send counts as an outright failure
+even if another module yielded data. The scan retains available
+observations. Invalid usage exits 2. Otherwise the scan exits 0.
+
+The JSON `complete` field tracks report completeness separately from
+the process exit status. Missing responses, outright failures and
+warnings set `complete: false`. A confirmed probe send followed by
+silence can therefore produce `complete: false` and exit 0 when
+another module yielded data and no read failed outright. Check the
+report for incomplete fields and unread fault lists even after exit 0.
+
+Send confirmation describes the evidence available to the application.
+The simulator provides that evidence by echoing sent frames. Actual CAN
+transmission and adapter confirmation behavior require bench verification.
 
 ## Source layout
 
