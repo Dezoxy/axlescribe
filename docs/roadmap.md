@@ -56,6 +56,8 @@ distinguishes observed identification from unverified protocol and read support.
 
 Step 23 is implemented for the built-in MQB simulator. Step 24 is
 partially implemented there for primary controller identification.
+Step 25 covers saved fault details and step 26 covers supported-code
+lookup for the synthetic engine.
 
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
@@ -132,7 +134,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     Repeated readings and unlabeled lines keep their place in each frame.
     The MQB simulator supplies fault codes and raw status bytes. Live
     descriptions and freeze frames still need a supported source.
-26. **Add supported-code lookup.** A CLI query distinguishes codes a controller supports from codes it has reported and identifies unavailable coverage.
+26. **Add supported-code lookup.** Implemented for the MQB simulator.
+    The [module lookup](diagnostics.md#look-up-supported-codes-in-the-simulator)
+    shows the engine fixture's independent supported-code inventory
+    alongside its reported faults. Coverage for other modules is unknown.
+    Real controller coverage still requires an authorized data source.
 27. **Add generic OBD-II vehicle and measurement reads.** CLI fixtures cover vehicle information and available live data under the approved read policy.
 28. **Add generic OBD-II emissions status.** CLI fixtures cover readiness, freeze frames, current, pending and permanent DTCs, and monitor results under the approved read policy.
 29. **Read service intervals.** A supported controller reports available oil and inspection intervals and marks unavailable values explicitly.

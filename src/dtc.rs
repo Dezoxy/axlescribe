@@ -86,19 +86,7 @@ impl Dtc {
     /// Only a rendering: some modules number their faults differently, and
     /// the fault text always comes from a per-module catalogue, not from this.
     pub fn sae(&self) -> String {
-        let system = match self.code[0] >> 6 {
-            0 => 'P',
-            1 => 'C',
-            2 => 'B',
-            _ => 'U',
-        };
-        format!(
-            "{}{:X}{:X}{:02X}",
-            system,
-            (self.code[0] >> 4) & 0x3,
-            self.code[0] & 0xF,
-            self.code[1]
-        )
+        sae_code(self.code[0], self.code[1])
     }
 
     /// The failure-type byte (ISO 15031-6 / SAE J2012-DA).
@@ -109,6 +97,20 @@ impl Dtc {
     pub fn state(&self) -> DtcState {
         classify(self.status)
     }
+}
+
+pub(crate) fn sae_code(first: u8, second: u8) -> String {
+    let system = match first >> 6 {
+        0 => 'P',
+        1 => 'C',
+        2 => 'B',
+        _ => 'U',
+    };
+    format!(
+        "{system}{:X}{:X}{second:02X}",
+        (first >> 4) & 0x3,
+        first & 0xF
+    )
 }
 
 /// Raw hex, decimal as VW tools print it, the SAE reading, then the state.
