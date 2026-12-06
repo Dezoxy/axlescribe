@@ -109,6 +109,16 @@ cargo run --locked -- --sim --module 01 --json
 cargo run --locked -- --sim --module 01 --supported-codes
 ```
 
+Benchmark ten direct reads of the synthetic engine using default timings.
+Add `--json` for the versioned result.
+
+```bash
+cargo run --locked -- --sim --benchmark
+```
+
+The [benchmark reference](docs/diagnostics.md#benchmark-the-simulated-engine)
+explains the reported timings and exit status.
+
 An excerpt of the full `--sim` text report follows. `...` marks omitted lines.
 
 ```text
@@ -144,6 +154,7 @@ No answer from:
 |---|---|
 | Module discovery from the gateway's installation list, with a sweep of known addresses as the fallback | Implemented, tested against the simulation |
 | Gateway inventory and direct read of one logical module address | Implemented in the MQB simulator. [Module selection](docs/diagnostics.md#select-a-simulated-module) |
+| Direct-read benchmark | Ten guarded synthetic engine reads with default timings. [Simulator benchmark](docs/diagnostics.md#benchmark-the-simulated-engine) |
 | Identification: part number, software and hardware versions, system name, data set name, VIN | Implemented, tested against the simulation |
 | Stored faults with their status | Implemented, tested against the simulation |
 | The car | Simulated: five invented modules in `src/sim.rs` |

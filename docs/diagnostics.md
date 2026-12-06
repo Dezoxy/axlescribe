@@ -458,6 +458,34 @@ responds with zero faults and has unknown inventory. The lookup exits 0
 when both the inventory and a complete read are available, 1 when either
 is unavailable or the read is partial, and 2 for invalid usage.
 
+### Benchmark the simulated engine
+
+```bash
+axlescribe --sim --benchmark
+axlescribe --sim --benchmark --json
+```
+
+The benchmark runs ten sequential direct reads of engine address `01`
+on the in-process simulator. Each read uses the normal frame guard and
+default scan timings. The result measures this synthetic workload on
+the current host. Live benchmarking and expert timing overrides remain
+deferred.
+
+Text and JSON report attempts, successes, failures and elapsed
+milliseconds. A success is a complete direct read. Failures are attempts
+minus successes. Elapsed time is the monotonic duration of the entire
+sequence of ten reads, reported in whole milliseconds. Simulator setup
+and output formatting are outside the measured interval.
+
+JSON v1 uses source `simulation` and address `01`. The timing appears
+in `elapsed_ms`, and `complete` is true when all ten attempts succeeded.
+The benchmark exits 0 when all reads succeed and 1 if any read fails.
+Incorrect usage exits 2.
+
+The benchmark requires `--sim` and accepts `--json`. Combining it with
+`--module`, `--list-modules`, `--record-log`, `--supported-codes`, or
+`--extended-session` is invalid usage.
+
 ## How it works
 
 The car's diagnostic port ends at a gateway module, which passes requests

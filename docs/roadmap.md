@@ -184,21 +184,27 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 28. **Add generic OBD-II emissions status.** Pending protocol approval.
     Planned fixtures cover readiness, freeze frames, current, pending and
     permanent DTCs, and monitor results.
-29. **Read service intervals.** A supported controller reports available oil and inspection intervals and marks unavailable values explicitly.
+29. **Read service intervals.** Pending. A supported controller should
+    report available oil and inspection intervals and mark unavailable
+    values explicitly. The owner limited evidence gathering to the
+    existing VCDS catalog and saved logs. Those sources do not yet
+    establish a supported service-interval format.
 30. **Read and export channel maps.** Measurement and adaptation maps from
     supported controllers can be saved and compared offline, with
     incomplete reads identified. The first offline increment ships
     [classic measuring-block CSV inspection](diagnostics.md#inspect-a-classic-measuring-block-map)
     and [comparison](diagnostics.md#compare-classic-measuring-block-maps)
     with text, JSON v1 and no-clobber export. Row warnings retain
-    recoverable groups. Adaptation maps and vehicle collection remain
-    pending. Q3 UDS map compatibility needs its own sample.
+    recoverable groups. Adaptation maps remain pending under the owner's
+    existing-catalog-and-logs evidence scope. Vehicle collection remains
+    open. Q3 UDS map compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.**
     Partially implemented. Offline replay supports saved named readings
     and legacy Group A/B/C logs. Named readings retain signal IDs and
     per-signal timestamps. Legacy readings retain the printed group,
     one-based field and shared group timestamp. Legacy single-reading
-    formats still need independent evidence.
+    formats remain pending under the owner's existing-catalog-and-logs
+    evidence scope.
 32. **Record measurement logs.** Implemented for the deterministic
     [synthetic session](diagnostics.md#record-a-simulated-measurement-log).
     Its replay-compatible CSV preserves SIM signal labels, virtual
@@ -219,7 +225,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     lack an active mode indicator and independent evidence of dropped
     samples, such as a sequence counter or expected and received counts.
 35. **Add adapter status and support tools.** A connection test exposes available voltage and version details, plus a local debug export whose contents can be reviewed before sharing.
-36. **Add benchmarking and expert timing controls.** Benchmark a supported configuration and verify that timing overrides preserve the approved transmit policy.
+36. **Add benchmarking and expert timing controls.** Partially
+    implemented. The simulator benchmark measures ten direct, guarded
+    synthetic engine reads with the default scan timings.
+    [Benchmark format](diagnostics.md#benchmark-the-simulated-engine).
+    Expert timing overrides and live benchmarking remain deferred.
 
 ### Selected-module clearing and workshop functions
 
