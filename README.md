@@ -162,6 +162,7 @@ No answer from:
 | Stored faults with their status | Implemented, tested against the simulation |
 | The car | Simulated: five invented modules in `src/sim.rs` |
 | A USB CAN adapter | Not started |
+| Saved HEX-V2 USB traces | `inspect-hex-trace USB-Trace.log` shows host USB events and the elapsed time between input callbacks. [Trace format](docs/diagnostics.md#inspect-a-saved-hex-v2-usb-trace) |
 | Fault descriptions and freeze frames | Available when printed in a saved Auto-Scan. The simulator reports codes and status. [Fault details](docs/diagnostics.md#saved-auto-scan-import) |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
 | Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |

@@ -1,6 +1,6 @@
 //! File and output boundaries for the offline file commands.
 use axlescribe::{
-    autoscan, block_map, clear_run, compare::compare, inspect::inspect, measurement_log,
+    autoscan, block_map, clear_run, compare::compare, hex_trace, inspect::inspect, measurement_log,
     optical_report, profile, report::DiagnosticReport, workshop_html,
 };
 #[cfg(unix)]
@@ -198,6 +198,16 @@ fn execute_optical_report(
     Ok(report.complete)
 }
 
+fn execute_hex_trace(
+    path: &Path,
+    json: bool,
+    output: Option<&Path>,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = hex_trace::parse(&load_bytes(path)?)?;
+    emit(&report, json, output)?;
+    Ok(report.complete)
+}
+
 fn execute_inspect_profile(
     path: &Path,
     selector: &str,
@@ -317,6 +327,8 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
         inspect_clear_run(paths[0], json, output)
     } else if mode == "inspect-optical-report" {
         execute_optical_report(paths[0], json, output)
+    } else if mode == "inspect-hex-trace" {
+        execute_hex_trace(paths[0], json, output)
     } else {
         execute(&paths, json, output)
     };

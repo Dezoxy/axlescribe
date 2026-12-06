@@ -32,6 +32,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe compare-block-maps [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe inspect-profile <FILE> <CODE> [--json] [--output <PATH>]
        axlescribe inspect-optical-report <FILE> [--json] [--output <PATH>]
+       axlescribe inspect-hex-trace <FILE> [--json] [--output <PATH>]
        axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
@@ -54,6 +55,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   compare-block-maps   Compare groups and fields in two saved classic maps.
   inspect-profile      Show matching entries from a local VCDS chassis profile file.
   inspect-optical-report  Read a saved Standard optical-bus diagnostic table.
+  inspect-hex-trace    Show USB events and input gaps in a saved HEX-V2 Wine trace.
   replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
@@ -109,6 +111,7 @@ async fn main() -> ExitCode {
                 | "compare-block-maps"
                 | "inspect-profile"
                 | "inspect-optical-report"
+                | "inspect-hex-trace"
                 | "inspect-clear-run"
                 | "replay-log"
                 | "compare"

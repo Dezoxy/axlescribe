@@ -17,6 +17,7 @@ pub mod compare;
 mod csv_records;
 pub mod dtc;
 pub mod guard;
+pub mod hex_trace;
 pub mod ident;
 pub mod inspect;
 pub mod measurement_log;

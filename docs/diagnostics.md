@@ -261,6 +261,43 @@ They show [numbered labels in an A4 B8 report][optical-numbered] and
 [optical-numbered]: https://forums.ross-tech.com/index.php?threads/37759/
 [optical-unnumbered]: https://forums.ross-tech.com/index.php?threads/19507/
 
+## Inspect a saved HEX-V2 USB trace
+
+```bash
+axlescribe inspect-hex-trace USB-Trace.log
+axlescribe inspect-hex-trace USB-Trace.log --json --output trace.json
+```
+
+To try it without a private capture, use `tests/fixtures/sim-hex-trace.txt`.
+
+The input is a saved Wine log from the Badrax HEX-V2 trace build. The
+reader accepts the archive's Wine prefix
+`seconds.mmm:thread:trace:badraxusb:function`. It reports opens,
+removals, inputs, outputs, feature reads and feature writes in file order.
+The whole-file summary counts each kind, nonzero native result codes and
+input reports Wine could not queue. A successful output is a host USB
+completion. A queued input reached Wine's queue. The trace cannot
+establish which CAN frames reached the vehicle or which ECU replied.
+
+JSON v1 uses source `wine_badraxusb_trace`. Each entry in `events` has a
+one-based `line`, a Wine `timestamp_ms`, a `kind` and the metadata recorded
+for that operation. Result codes are unsigned integers in JSON and
+hexadecimal in text. The reader omits unrelated Wine messages and never
+copies arbitrary log lines into a report.
+
+`input_gap_ms` is the elapsed time since the preceding input callback.
+An open, removal, malformed trace event or backward timestamp starts a
+new interval. The first input in each interval has no gap. The summary
+includes `longest_input_gap_ms` when a pair exists. Whole-file gaps can
+include idle time outside a scan. The trace has no per-device identifier,
+so gaps describe the input stream in the file. The reader applies no
+timeout threshold.
+
+A fully parsed trace exits 0 even when it records USB errors. A partial
+parse retains the usable events, adds line-numbered warnings and exits 1.
+Unrecognized input exits 1 without a report. Incorrect usage exits 2.
+The existing 16 MiB input limit and no-overwrite export rules apply.
+
 ## Inspect a classic measuring-block map
 
 ```bash
@@ -631,6 +668,7 @@ report `incomplete` fields or `faults not read`.
 | [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
 | [src/measurement_log.rs](../src/measurement_log.rs) | Saved measurement-log parsing and replay ordering |
 | [src/optical_report.rs](../src/optical_report.rs) | Saved Standard optical bus report parsing and output |
+| [src/hex_trace.rs](../src/hex_trace.rs) | Saved HEX-V2 USB event timeline, summary and input gaps |
 | [src/profile.rs](../src/profile.rs) | Local scan-profile lookup by chassis selector |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |

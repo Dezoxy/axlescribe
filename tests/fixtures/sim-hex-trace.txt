@@ -1,0 +1,13 @@
+SIM synthetic Badrax USB trace
+1.000:004a:trace:badraxusb:handle_DeviceMatchingCallback open result=0x00000000
+1.005:004a:trace:badraxusb:handle_IOHIDDeviceIOHIDReportCallback input length=64 result=0x00000000 queued=1
+1.020:001a:trace:badraxusb:iohid_device_set_output_report output length=64 result=0xe00002c5
+1.030:001a:trace:badraxusb:iohid_device_set_output_report output length=16 result=0x00000000
+1.040:001a:trace:other:message SIM unrelated content
+1.080:001a:trace:badraxusb:iohid_device_get_feature_report feature-read requested=64 returned=16 result=0x00000000
+1.090:001a:trace:badraxusb:iohid_device_set_feature_report feature-write length=16 result=0x00000000
+1.205:004a:trace:badraxusb:handle_IOHIDDeviceIOHIDReportCallback input length=64 result=0x00000000 queued=0
+2.000:004a:trace:badraxusb:handle_RemovalCallback remove
+3.000:004a:trace:badraxusb:handle_IOHIDDeviceIOHIDReportCallback input length=64 result=0x00000000 queued=1
+4.000:004a:trace:badraxusb:handle_DeviceMatchingCallback open result=0x00000000
+5.000:004a:trace:badraxusb:handle_IOHIDDeviceIOHIDReportCallback input length=64 result=0x00000000 queued=1
