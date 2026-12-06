@@ -1,6 +1,6 @@
-# car-scan architecture
+# AxleScribe architecture
 
-`car-scan` is a local Rust diagnostic scanner. Today it discovers modules,
+AxleScribe is a local Rust diagnostic scanner. Today it discovers modules,
 reads identification and reads diagnostic trouble codes (DTCs) from an
 in-process MQB simulation. The first real-car target is the 2013 Audi Q3
 8U on macOS. Target milestones and open design choices live in the
@@ -11,7 +11,7 @@ shared view styles, Structurizr workspace fragments and ADR format.
 
 ## Reading paths
 
-- **Overview.** Start with [scope and current behavior](overview/01-car-scan.md)
+- **Overview.** Start with [scope and current behavior](overview/01-axlescribe.md)
   and open `SystemContext` in the workspace.
 - **Implementation.** Open `ScanComponents` and read [constraints](requirements/constraints.md)
   and [the simulator and frame guard decision](decisions/0001-simulator-and-frame-guard.md).

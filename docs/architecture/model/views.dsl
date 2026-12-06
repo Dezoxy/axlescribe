@@ -1,15 +1,15 @@
-systemContext carScan "SystemContext" "Who uses the current scanner and what does it provide?" {
-    include operator carScan
+systemContext axleScribe "SystemContext" "Who uses the current scanner and what does it provide?" {
+    include operator axleScribe
     autoLayout lr
 }
 
-container carScan "Containers" "What application does the operator run?" {
-    include operator carScan.cli
+container axleScribe "Containers" "What application does the operator run?" {
+    include operator axleScribe.cli
     autoLayout lr
 }
 
-component carScan.cli "ScanComponents" "How does a diagnostic request reach a simulated module?" {
-    include carScan.cli.command carScan.cli.scan carScan.cli.protocol
-    include carScan.cli.guard carScan.cli.bus carScan.cli.car
+component axleScribe.cli "ScanComponents" "How does a diagnostic request reach a simulated module?" {
+    include axleScribe.cli.command axleScribe.cli.scan axleScribe.cli.protocol
+    include axleScribe.cli.guard axleScribe.cli.bus axleScribe.cli.car
     autoLayout tb 120 90
 }

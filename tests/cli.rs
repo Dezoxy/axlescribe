@@ -7,8 +7,8 @@
 
 use std::process::{Command, Output};
 
-fn car_scan(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_car-scan"))
+fn axlescribe(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_axlescribe"))
         .args(args)
         .output()
         .expect("the binary runs")
@@ -26,7 +26,7 @@ const AIRBAG_FAULTS_UNREAD: &str = "faults       not read";
 
 #[test]
 fn a_simulated_scan_says_so_first_and_exits_0() {
-    let output = car_scan(&["--sim"]);
+    let output = axlescribe(&["--sim"]);
 
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
     let report = stdout(&output);
@@ -42,7 +42,7 @@ fn a_simulated_scan_says_so_first_and_exits_0() {
 
 #[test]
 fn the_extended_session_flag_reads_the_list_the_default_scan_cannot() {
-    let output = car_scan(&["--sim", "--extended-session"]);
+    let output = axlescribe(&["--sim", "--extended-session"]);
 
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
     let report = stdout(&output);
@@ -56,11 +56,11 @@ fn the_extended_session_flag_reads_the_list_the_default_scan_cannot() {
 #[test]
 fn help_goes_to_stdout_and_exits_0() {
     for flag in ["-h", "--help"] {
-        let output = car_scan(&[flag]);
+        let output = axlescribe(&[flag]);
 
         assert_eq!(output.status.code(), Some(0), "{flag}");
         assert!(
-            stdout(&output).contains("Usage: car-scan --sim"),
+            stdout(&output).contains("Usage: axlescribe --sim"),
             "{flag}: {}",
             stdout(&output)
         );
@@ -72,27 +72,27 @@ fn help_goes_to_stdout_and_exits_0() {
 fn an_unknown_argument_is_named_and_exits_2_before_any_scan() {
     // Also after --sim: the arguments are checked before anything runs.
     for args in [&["--bogus"][..], &["--sim", "--bogus"]] {
-        let output = car_scan(args);
+        let output = axlescribe(args);
 
         assert_eq!(output.status.code(), Some(2), "{args:?}");
         let message = stderr(&output);
         assert!(
-            message.starts_with("car-scan: unknown argument '--bogus'"),
+            message.starts_with("axlescribe: unknown argument '--bogus'"),
             "{args:?}: {message}"
         );
-        assert!(message.contains("Usage: car-scan --sim"), "{message}");
+        assert!(message.contains("Usage: axlescribe --sim"), "{message}");
         assert_eq!(stdout(&output), "", "{args:?}: no scan output");
     }
 }
 
 #[test]
 fn without_sim_it_refuses_and_exits_2_since_no_adapter_is_supported() {
-    let output = car_scan(&[]);
+    let output = axlescribe(&[]);
 
     assert_eq!(output.status.code(), Some(2));
     let message = stderr(&output);
     assert!(
-        message.starts_with("car-scan: no hardware adapter is supported yet; run with --sim"),
+        message.starts_with("axlescribe: no hardware adapter is supported yet; run with --sim"),
         "{message}"
     );
     assert_eq!(stdout(&output), "", "no scan output");

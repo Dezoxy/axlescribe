@@ -1,4 +1,4 @@
-# VCDS feature scope for car-scan
+# VCDS feature scope for AxleScribe
 
 The starting point is the owner's 2013 Audi Q3 8U, Mac, HEX-V2 and Badrax
 pack. The [roadmap](roadmap.md) already includes whole-car fault reading,
@@ -12,7 +12,7 @@ These are product scope decisions from 6 December 2026. Features marked
 “later” have no scheduled release. The Q3 report baseline and hardware
 milestones remain the starting point.
 
-| Decision | Scope chosen for car-scan |
+| Decision | Scope chosen for AxleScribe |
 | --- | --- |
 | 1. Controller selection | Show the installed-module list and allow manual logical-address selection. |
 | 2. Fault detail | Show descriptions, status and available freeze frames. Include lookup of the faults a controller supports. |
@@ -46,11 +46,11 @@ interface and authorization. Vehicle-specific repair procedures are grouped
 under their underlying functions. [Manual index][manual] · [Function chart][chart] ·
 [Desktop release][release] · [Q3 evidence](q3-coverage.md)
 
-| Area | Documented capabilities and relevance to car-scan |
+| Area | Documented capabilities and relevance to AxleScribe |
 | --- | --- |
 | Discovery and selection | Auto-Scan, chassis detection, custom chassis lists, gateway installation list, module finder, manual address selection, opening and closing controller sessions. A listed Q3 controller can remain unread. [Auto-Scan][autoscan] |
 | Identification and faults | Controller and subsystem identity, advanced identification, DTC descriptions and status, supported DTC list, freeze-frame conditions, single-controller and whole-car clearing. [Manual index][manual] |
-| Reports | Save, copy and print results. A local comparison of successive scans is a proposed car-scan addition. [Auto-Scan][autoscan] |
+| Reports | Save, copy and print results. A local comparison of successive scans is a proposed AxleScribe addition. [Auto-Scan][autoscan] |
 | Measurements and logging | Legacy single readings, grouped measuring blocks, named advanced values, selectable signals, high-rate logging on supported modules, CSV logs, replay, graphs, gauges and acceleration timing. [Function chart][chart] · [Desktop plug-ins][release] |
 | Emissions | Generic OBD-II modes 01–07, 09 and 0A cover sensor readings, readiness, freeze frames, current/pending/permanent faults, clearing, monitor results and vehicle identification. Emissions clearing resets readiness. VAG guided readiness routines are a separate operation. [Generic OBD-II][obd] · [Function chart][chart] |
 | Maintenance and tests | Oil/inspection reminder reads and resets, basic settings and recalibration, sequential or selective actuator tests, and transport mode for vehicle storage or shipping. Available routines vary by controller. [Manual index][manual] |

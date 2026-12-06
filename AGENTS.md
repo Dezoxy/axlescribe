@@ -1,4 +1,4 @@
-# car-scan
+# AxleScribe
 
 This Rust CLI scans a simulated Volkswagen-group MQB car. See the
 [README](README.md) for current capabilities and the
@@ -53,8 +53,8 @@ Report which checks ran and distinguish simulation from hardware evidence.
 - Get explicit confirmation for destructive operations such as a force
   push, and before checking out untrusted changes to agent instructions,
   agent configuration or CI workflows.
-- Codex skills are in `.agents/skills/`. Use `car-scan-build-fix` for Cargo
-  build and lint failures and `car-scan-docs-sync` for documentation drift.
+- Codex skills are in `.agents/skills/`. Use `axlescribe-build-fix` for Cargo
+  build and lint failures and `axlescribe-docs-sync` for documentation drift.
 - When delegation is authorized, `.codex/agents/` supplies an implementer
   and general, security and silent-failure review roles. Choose the role
   that matches the work. [CLAUDE.md](CLAUDE.md) is the companion entry point

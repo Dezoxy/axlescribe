@@ -1,9 +1,9 @@
 ---
-name: car-scan-build-fix
-description: Diagnose and fix Rust compilation or Clippy failures in car-scan when asked to repair a local Cargo build or its Rust CI job.
+name: axlescribe-build-fix
+description: Diagnose and fix Rust compilation or Clippy failures in AxleScribe when asked to repair a local Cargo build or its Rust CI job.
 ---
 
-# Fix a car-scan build
+# Fix an AxleScribe build
 
 Adapted from the Claude `build-fix` command for this Rust repository.
 

@@ -3,7 +3,7 @@
 The owner's HEX-V2 and VCDS on Wine reached 20 controllers on this Q3.
 The gateway listed 22. These observations establish a baseline for module
 discovery and identification. Native macOS communication, CAN addressing and
-per-controller fault reads still need verification in car-scan.
+per-controller fault reads still need verification in AxleScribe.
 
 ## Evidence and scope
 
@@ -66,7 +66,7 @@ even though VCDS reported no label.
 
 ## Scan outcomes to exercise
 
-| Sibling observation on this vehicle | Expected behavior for car-scan |
+| Sibling observation on this vehicle | Expected behavior for AxleScribe |
 | --- | --- |
 | Successful discovery returned 22 gateway entries and 20 detailed identifications. | Keep “listed”, “queried” and “identified” counts separate. A gateway status alone cannot establish the result of a fault read. |
 | The 15:35 auto-detect run returned 21 sections, with 12 identified and nine unreachable. Engine and transmission reachability changed between runs. | Preserve partial results and record each unread controller in that scan. |
@@ -91,7 +91,7 @@ size and SHA-256 digest matched its entry in
 `captures/vcds-catalog-inventory.tsv`. Git ignores both the local catalog
 and its inventory. A fresh clone requires its own local data.
 
-| Installed paths | Observed contents | Relevance to car-scan |
+| Installed paths | Observed contents | Relevance to AxleScribe |
 | --- | --- | --- |
 | `AutoScan.txt`, `MyAutoScan.txt` | Bundled chassis catalog and custom-profile file | Candidate controller lists. A vehicle's observed installation list can differ. The sibling's manual Q3 profile is documented in its investigation. |
 | `Labels/` | 2,885 files including 1,200 LBL and 1,631 CLB | Controller-specific metadata. The table above identifies the filenames selected on this Q3. |

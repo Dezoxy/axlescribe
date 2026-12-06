@@ -1,4 +1,4 @@
-# car-scan
+# AxleScribe
 
 A read-only diagnostic scan for Volkswagen group MQB cars: a small Rust
 command-line tool that speaks UDS over ISO-TP on CAN and runs, for now,
@@ -98,7 +98,7 @@ re-copy.
   - There is no `architecture-docs` skill: record a decision in README.md.
   - Exposed credentials are reported to the owner; rotation is the
     owner's decision.
-  - The remote is `Dezoxy/car-scan` on GitHub. The `protect-main` ruleset
+  - The remote is `Dezoxy/axlescribe` on GitHub. The `protect-main` ruleset
     allows no direct push to `main`: a change arrives as a squash-merged
     pull request once `rust` and `secret scan` pass. Merge one only when
     the owner asked for the merge.

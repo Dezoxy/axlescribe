@@ -9,11 +9,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use automotive::can::{CanAdapter, Frame};
-use car_scan::ident;
-use car_scan::modules;
-use car_scan::scan::{ScanOptions, scan};
-use car_scan::sim::{self, SimCar, SimEcu};
-use car_scan::vbus;
+use axlescribe::ident;
+use axlescribe::modules;
+use axlescribe::scan::{ScanOptions, scan};
+use axlescribe::sim::{self, SimCar, SimEcu};
+use axlescribe::vbus;
 
 type Sent = Arc<Mutex<Vec<(u32, Vec<u8>)>>>;
 

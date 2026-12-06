@@ -1,5 +1,5 @@
 name = "silent-failure-hunter"
-description = "Review car-scan for misleading success, swallowed errors, timeouts and fallbacks that hide incomplete results."
+description = "Review AxleScribe for misleading success, swallowed errors, timeouts and fallbacks that hide incomplete results."
 developer_instructions = """
 Read AGENTS.md and trace error handling into the scan report and CLI exit
 status. Check that unread, refused, malformed, silent and unsupported results

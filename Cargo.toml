@@ -1,10 +1,10 @@
 [package]
-name = "car-scan"
+name = "axlescribe"
 version = "0.1.0"
 edition = "2024"
 description = "Read-only diagnostic scan for Volkswagen group MQB cars (UDS over ISO-TP on CAN)"
 license = "MIT"
-repository = "https://github.com/Dezoxy/car-scan"
+repository = "https://github.com/Dezoxy/axlescribe"
 publish = false
 
 [dependencies]

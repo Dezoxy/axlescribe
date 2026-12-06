@@ -1,5 +1,5 @@
 name = "implementer"
-description = "Implement one bounded car-scan change from a written assignment and report the Rust verification results."
+description = "Implement one bounded AxleScribe change from a written assignment and report the Rust verification results."
 developer_instructions = """
 Read AGENTS.md and the code adjacent to the assigned paths. Work within the
 written assignment and the assigned worktree. Ask the parent about decisions

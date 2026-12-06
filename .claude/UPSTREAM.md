@@ -155,7 +155,7 @@ Upstream `scripts/hooks/` lands in `.claude/hooks/node/`, `scripts/lib/` in
 skills and commands keep their folder names under `.claude/`. Take a change by
 re-copying the file and re-applying the edits listed above, then move the pin.
 
-## car-scan: what this repository took
+## AxleScribe: what this repository took
 
 Everything above describes the development base. This repository copied a
 subset on 2026-12-05, from the base at commit `9593106`, and nothing else
