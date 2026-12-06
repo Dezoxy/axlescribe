@@ -17,7 +17,21 @@ JSON schema version 1 has `schema_version`, `source`, `vin`, `license_plate`,
 `chassis`, `planned_addresses`, `complete`, `warnings` and `controllers`.
 The source is `vcds_auto_scan` or `simulation`. Imported controllers have
 logical addresses and optional gateway status. CAN IDs are null in imports.
-The primary controller identity is reported separately from the fault read.
+The primary controller's software part number, hardware number, component
+and ASAM dataset remain in `identification`, with the ASAM text in
+`identification.odx_name`. The primary serial stays in `serial_number`.
+
+When available, `saved_identification` carries the primary controller's
+`label`, `rod` and `revision`, plus `subsystems` in the order they appear.
+Each subsystem has a printed `number` (a string that retains leading zeros)
+and may include `part_number`, `hardware_number`, `component`, `revision`,
+`serial_number`, `asam_dataset`, `label` and `rod`. An omitted field means
+the parser found no value. Explicit marker text in these fields is retained
+as printed. JSON omits absent saved fields, empty subsystem lists and the
+whole `saved_identification` object when it has no fields.
+
+Detailed text places the saved fields and numbered subsystem blocks before
+the fault section, including when faults are unread.
 Fault state is `unknown`, `partial` (with the records available) or `read`
 (an empty list means the controller explicitly reported no faults).
 Each record retains its printed code, optional SAE code, description,
@@ -52,7 +66,8 @@ address, name, read state, available gateway status and fault count or
 unread state. Partial counts are labelled. List JSON includes the full
 controller objects from the import schema. With an address, both formats
 show the available controller identity and fault records, including
-reported status and freeze frames.
+saved identification, reported status and freeze frames. The detailed
+text uses the same controller rendering as import.
 
 An observed controller (a detail section or gateway status entry) takes
 precedence over the `Scan:` line. A gateway-only controller is an
@@ -84,6 +99,8 @@ warning and permits comparison by logical controller address. If both
 reports give a part number (software or hardware) or serial and the values
 conflict, the output shows each controller's identifiers and fault records
 separately. A conflict alone cannot establish that someone replaced a module.
+Controller identity matching uses the primary part numbers and serial.
+Saved identification metadata and subsystem fields do not affect matching.
 
 For matching addresses, the comparison groups observations by the printed
 fault code, preserving leading zeros. Each address shows both controller read

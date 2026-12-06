@@ -37,8 +37,45 @@ pub struct Controller {
     pub response_id: Option<u32>,
     pub identification: Identification,
     pub serial_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub saved_identification: Option<SavedIdentification>,
     pub read: ReadState,
     pub faults: FaultRead,
+}
+
+/// Identification fields printed in a saved Auto-Scan.
+#[derive(Debug, Serialize, Default)]
+pub struct SavedIdentification {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rod: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub subsystems: Vec<SavedSubsystem>,
+}
+
+#[derive(Debug, Serialize, Default)]
+pub struct SavedSubsystem {
+    /// Printed subsystem number, including any leading zeroes.
+    pub number: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub part_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hardware_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub component: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revision: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub serial_number: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asam_dataset: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rod: Option<String>,
 }
 
 #[derive(Debug, Serialize, Default, PartialEq, Eq)]
@@ -179,6 +216,34 @@ impl fmt::Display for Controller {
         ] {
             if let Some(value) = value {
                 writeln!(f, "  {field}: {value}")?;
+            }
+        }
+        if let Some(saved) = &self.saved_identification {
+            for (field, value) in [
+                ("Labels", &saved.label),
+                ("ROD", &saved.rod),
+                ("Revision", &saved.revision),
+            ] {
+                if let Some(value) = value {
+                    writeln!(f, "  {field}: {value}")?;
+                }
+            }
+            for subsystem in &saved.subsystems {
+                writeln!(f, "  Subsystem {}", subsystem.number)?;
+                for (field, value) in [
+                    ("Part number", &subsystem.part_number),
+                    ("Hardware", &subsystem.hardware_number),
+                    ("Component", &subsystem.component),
+                    ("Revision", &subsystem.revision),
+                    ("Serial", &subsystem.serial_number),
+                    ("ASAM Dataset", &subsystem.asam_dataset),
+                    ("Labels", &subsystem.label),
+                    ("ROD", &subsystem.rod),
+                ] {
+                    if let Some(value) = value {
+                        writeln!(f, "    {field}: {value}")?;
+                    }
+                }
             }
         }
         let faults = match &self.faults {
