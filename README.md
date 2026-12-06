@@ -110,14 +110,15 @@ Scan a parked car, never a moving one.
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
-CI runs the same three gates on every pull request, with the compiler
-version pinned in `.github/workflows/ci.yml`, and scans every commit for
-secrets. [CONTRIBUTING.md](CONTRIBUTING.md) says what a change must keep
-and what needs a decision first; [SECURITY.md](SECURITY.md) says how to
+CI runs these checks on Linux on every pull request, with the compiler
+version pinned in `.github/workflows/ci.yml`. It also runs the test suite on
+macOS, requires at least 90% source line coverage, scans commits for secrets,
+and lints the Actions workflows. [CONTRIBUTING.md](CONTRIBUTING.md) covers
+contribution and approval rules. [SECURITY.md](SECURITY.md) explains how to
 report a vulnerability.
 
 Recordings from a real car (a VIN, a fault list, a CAN trace) are personal

@@ -38,8 +38,12 @@ data-directory root for the owner's manual Q3 profile.
 ## Verification
 
 Use the Rust version pinned in `.github/workflows/ci.yml`. The `rust` job
-runs the same three gates listed below. `secret scan` checks PR commits.
-Keep the CI job names in sync with the required checks on `main`.
+runs the three local checks below on Linux. `secret scan` checks PR commits,
+`coverage` requires at least 90% source line coverage and publishes a job
+summary and LCOV, `macOS tests` runs the Rust test suite on macOS, and
+`workflow lint` checks Actions workflows with actionlint. All five jobs
+are required on `main`. Keep their names in sync with the branch ruleset.
+GitHub Actions requires full-length commit SHAs for action references.
 
 ```bash
 cargo fmt --check

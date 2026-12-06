@@ -54,13 +54,17 @@ A change that violates one is wrong even if it works.
 
 - **Toolchain:** Rust, edition 2024, stable `cargo`. No Makefile: Cargo is
   the entry point.
-- **Gates,** all three before calling a change done:
-  `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-  `cargo test`.
-- **CI** (`.github/workflows/ci.yml`) runs the same three in the job `rust`,
-  with the compiler version pinned there, and gitleaks over every commit
-  in the job `secret scan`. Both are required checks on `main`; rename a
-  job and the ruleset entry together.
+- **Local checks,** all three before calling a change done:
+  `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
+  `cargo test --locked`.
+- **CI** (`.github/workflows/ci.yml`) pins the compiler and defines five
+  required checks on `main`. The `rust` job runs the local checks on Linux.
+  The `secret scan` job scans commits with gitleaks. The `coverage` job
+  requires at least 90% source line coverage and publishes a job summary
+  and LCOV. The `macOS tests` job runs the Rust test suite on macOS. The
+  `workflow lint` job validates Actions workflows with actionlint. Keep
+  check names in sync with the ruleset. GitHub Actions requires full-length
+  commit SHAs for action references.
 - **Version pins** are read by `.github/renovate.json`, which opens grouped
   pull requests monthly and merges none. The Renovate app is installed on
   the owner's account and reads it.
@@ -92,7 +96,6 @@ re-copy.
   at high effort in its frontmatter.
 - **Rules** in `.claude/rules/common/` always load. They were written for
   web stacks, so where they and this file disagree, this file wins:
-  - 80% coverage is not a gate here; no coverage tool is installed.
   - There is no end-to-end tier beyond the files in `tests/`.
   - `tdd-guide` is not shipped: tests-first work goes to `implementer`.
   - There is no `architecture-docs` skill: record a decision in README.md.
@@ -100,8 +103,8 @@ re-copy.
     owner's decision.
   - The remote is `Dezoxy/axlescribe` on GitHub. The `protect-main` ruleset
     allows no direct push to `main`: a change arrives as a squash-merged
-    pull request once `rust` and `secret scan` pass. Merge one only when
-    the owner asked for the merge.
+    pull request once all five required CI checks pass. Merge one only
+    when the owner asked for the merge.
 - **Hooks** in `.claude/settings.json`: `guard-bash.sh` denies force
   pushes, git hook bypasses and printing secret files, and asks before
   some others; the script's header lists what it does not see. GateGuard

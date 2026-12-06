@@ -36,16 +36,19 @@ fix, because some changes need the owner's decision before any code.
 ## Before you open a pull request
 
 Branch from `main`; do not stack one pull request on another. Run the
-three gates, which CI runs too:
+three local checks, which the Linux `rust` CI job also runs:
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
 CI pins the compiler version in `.github/workflows/ci.yml`. A newer local
-compiler may lint differently.
+compiler may lint differently. The other required checks on `main` are
+`secret scan`, `coverage`, `macOS tests` and `workflow lint`. The coverage job
+requires at least 90% source line coverage and publishes a job summary and
+LCOV. GitHub Actions requires full-length commit SHAs for action references.
 
 Add a test with a behaviour change. `tests/misbehaving.rs` shows how to
 script a module that refuses, answers badly or goes quiet.
