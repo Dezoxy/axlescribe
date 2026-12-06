@@ -373,14 +373,28 @@ reports give a part number (software or hardware) or serial and the values
 conflict, the output shows each controller's identifiers and fault records
 separately. A conflict alone cannot establish that someone replaced a module.
 Controller identity matching uses the primary part numbers and serial.
-Saved identification metadata and subsystem fields do not affect matching.
+Subsystem fields are used only for matching subsystem coding observations.
 When both reports include different primary controller coding values for
 the same address and the known identity fields have no conflict, the comparison
 shows both printed strings in caller-supplied order. JSON v1 includes
-`coding_change` with `before` and `after`. The comparison preserves case
-and leading zeros and skips absent values and placeholders such as
-`N/A` or `---`. Subsystem coding is available in import and inspection.
-Coding differences leave identity and fault comparisons unchanged.
+`coding_change` with `before` and `after`.
+
+Subsystem coding comparison requires a compatible parent controller and
+the same literal printed subsystem number occurring exactly once under that
+controller in each report. At least one known software part number, hardware
+part number or serial number must match, and all shared known identifiers
+must agree, ignoring case. When both observations have different printed
+coding strings and both strings are usable, the comparison shows them
+in the order of the subsystems in the before report. JSON v1 includes the
+optional controller field `subsystem_coding_changes`, an array of objects
+with string fields `number`, `before` and `after`.
+
+Both coding comparisons preserve case, leading zeros and all-zero values
+and skip absent values and placeholders such as `N/A` or `---`. A reported
+change describes the two saved observations. Physical part continuity
+remains unverified. An omitted change leaves open whether the coding stayed
+the same, since it can also reflect missing or ambiguous evidence. Coding
+differences leave identity and fault comparisons unchanged.
 
 For matching addresses, the comparison groups observations by the printed
 fault code, preserving leading zeros. Each address shows both controller read
