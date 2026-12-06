@@ -4,7 +4,7 @@ name: CI
 # Rename those jobs and their ruleset entries together. There are no path
 # filters: a required check that skips a PR never reports.
 #
-# `rust` runs the three gates of CLAUDE.md with a pinned compiler, so a
+# `rust` runs the three gates of AGENTS.md with a pinned compiler, so a
 # failure here is one a laptop on the same version shows too. A newer
 # compiler brings new lints, and the lint gate denies warnings.
 #

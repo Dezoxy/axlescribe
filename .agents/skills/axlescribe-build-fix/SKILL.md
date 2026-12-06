@@ -5,10 +5,9 @@ description: Diagnose and fix Rust compilation or Clippy failures in AxleScribe 
 
 # Fix an AxleScribe build
 
-Adapted from the Claude `build-fix` command for this Rust repository.
-
-1. Reproduce the failing CI step as recorded in `.github/workflows/ci.yml`.
-   For a local compile failure, run `cargo build --locked`.
+1. Reproduce the failing command using the Rust version pinned in
+   `.github/workflows/ci.yml`. Use the recorded CI step for CI failures and
+   `cargo build --locked` for local compile failures.
 2. Read the primary diagnostic, the affected code and its callers. Fix
    the cause before addressing diagnostics that follow from it. Keep
    `Cargo.lock` and dependency versions intact unless the owner approves a

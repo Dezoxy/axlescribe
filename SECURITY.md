@@ -25,9 +25,6 @@ or let a guardrail be bypassed. Two guardrails matter most here:
 Out of scope: what a car does with a permitted request. The tool has not
 been tried on a real car. The unconfirmed module addresses and identifiers
 are documented in the [diagnostic reference](docs/diagnostics.md#how-it-works).
-Also out of scope are the gaps the agent command guard lists in its own
-header (`.claude/hooks/guard-bash.sh`): it is a regex guard for agent
-sessions, not a security boundary, and it says so.
 
 ## Secrets
 

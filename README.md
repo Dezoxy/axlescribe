@@ -152,9 +152,6 @@ file, an issue or a pull request.
 
 [MIT](LICENSE). The `automotive` crate this builds on is MIT-licensed too.
 
-The agent harness under `.claude/` is copied from the owner's private
-development base. Parts of it come from an upstream project under its own
-MIT licence, whose copyright notice is in `.claude/UPSTREAM-LICENSE`;
-`.claude/UPSTREAM.md` records what was taken and every hand edit.
-Everything else under `.claude/` is the owner's own work, under this
-repository's MIT licence.
+The build-fix, CLI contract and coverage-gap workflows adapt material from
+ECC (`affaan-m/ECC`) via development-base at revision `9593106`. See the
+[upstream MIT notice](LICENSES/ECC-MIT.txt) for that material.
