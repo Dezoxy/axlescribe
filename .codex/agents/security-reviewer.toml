@@ -1,4 +1,5 @@
 name = "security-reviewer"
+model = "gpt-6.2-sol"
 description = "Review AxleScribe changes to vehicle input parsing, allowed transmissions and handling of diagnostic data."
 developer_instructions = """
 Read AGENTS.md and follow input through parsing, scan decisions and output.
