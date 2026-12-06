@@ -10,6 +10,9 @@ stored faults. It never writes to a module.
 **Status: it runs against a simulated car only.** No hardware adapter is
 supported yet, and nothing here has been tried on a real car.
 
+The [roadmap](ROADMAP.md) covers the first real-car target, macOS hardware,
+the desktop, terminal and local web interfaces, and fault clearing.
+
 ```bash
 cargo run -- --sim
 ```
