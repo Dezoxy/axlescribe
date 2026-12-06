@@ -3,8 +3,7 @@
   "description": [
     "Keeps pinned versions current. Renovate finds the crates in Cargo.toml and Cargo.lock and the GitHub Actions (which it pins to commit hashes) by itself; the one expression below reads the version lines in the workflows.",
     "One grouped pull request per group, on the first day of the month, of releases that are at least a week old. Nothing is merged by Renovate: updating a crate is the owner's decision (CLAUDE.md). There is no lock file maintenance: it would refresh every transitive crate to its newest release, whatever its age.",
-    "Advisories are GitHub's: Dependabot alerts and security updates open those pull requests, so Renovate's are off and no advisory gets two.",
-    "This file does nothing until the Renovate app is installed on the repository."
+    "Advisories are GitHub's: Dependabot alerts and security updates open those pull requests, so Renovate's are off and no advisory gets two."
   ],
   "extends": [
     "config:recommended",

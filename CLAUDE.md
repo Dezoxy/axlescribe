@@ -62,8 +62,8 @@ A change that violates one is wrong even if it works.
   in the job `secret scan`. Both are required checks on `main`; rename a
   job and the ruleset entry together.
 - **Version pins** are read by `.github/renovate.json`, which opens grouped
-  pull requests monthly and merges none. It does nothing until the owner
-  installs the Renovate app on the repository.
+  pull requests monthly and merges none. The Renovate app is installed on
+  the owner's account and reads it.
 - **Layout:** `src/` the library and the binary, `tests/` the end-to-end
   tests against the simulation. README.md says what each file holds.
 - **Dependencies:** adding or updating a crate is the owner's decision; say
