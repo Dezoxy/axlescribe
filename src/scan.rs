@@ -6,7 +6,7 @@
 //! module, and only when [`ScanOptions::extended_session_fallback`] is set.
 
 use std::fmt;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use automotive::can::{AsyncCanAdapter, CanAdapter, Identifier};
 use automotive::protocols::uds::{
@@ -198,13 +198,58 @@ pub async fn read_module(
     else {
         return SelectedModuleReport::unknown_address(address.to_ascii_uppercase());
     };
-    let target = Target::new(known.request_id);
     let guarded = ReadOnly::new(adapter, options.extended_session_fallback);
     let can = AsyncCanAdapter::new(guarded);
-    let result = scan_module(&can, target, options)
+    read_selected_module(&can, options, known).await
+}
+
+async fn read_selected_module(
+    can: &AsyncCanAdapter,
+    options: &ScanOptions,
+    known: &KnownModule,
+) -> SelectedModuleReport {
+    let target = Target::new(known.request_id);
+    let result = scan_module(can, target, options)
         .await
         .map_err(|error| error.to_string());
     SelectedModuleReport::from_read(known.address, target, result)
+}
+
+pub struct SimulatedEngineBenchmark {
+    pub address: &'static str,
+    pub attempts: usize,
+    pub successes: usize,
+    pub elapsed: Duration,
+}
+
+/// Time ten guarded direct engine reads against the virtual bus.
+pub async fn benchmark_simulated_engine(
+    adapter: crate::vbus::VirtualCan,
+) -> SimulatedEngineBenchmark {
+    run_engine_benchmark(adapter).await
+}
+
+async fn run_engine_benchmark(
+    adapter: impl CanAdapter + Send + 'static,
+) -> SimulatedEngineBenchmark {
+    const ATTEMPTS: usize = 10;
+    let known = modules::KNOWN
+        .iter()
+        .find(|module| module.address == "01")
+        .expect("engine address exists in the simulated module table");
+    let options = ScanOptions::default();
+    let can = AsyncCanAdapter::new(ReadOnly::new(adapter, false));
+    let mut successes = 0;
+    let start = Instant::now();
+    for _ in 0..ATTEMPTS {
+        successes += usize::from(read_selected_module(&can, &options, known).await.success());
+    }
+    SimulatedEngineBenchmark {
+        address: known.address,
+        attempts: ATTEMPTS,
+        successes,
+        elapsed: start.elapsed(),
+    }
 }
 
 struct Found {
@@ -585,5 +630,89 @@ impl fmt::Display for ScanReport {
             )?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod benchmark_tests {
+    use std::{
+        collections::VecDeque,
+        sync::{Arc, Mutex},
+    };
+
+    use automotive::can::Frame;
+
+    use super::*;
+    use crate::{sim, vbus};
+
+    struct Spy {
+        inner: vbus::VirtualCan,
+        sent: Arc<Mutex<Vec<Frame>>>,
+        fail_transmit: bool,
+    }
+
+    impl CanAdapter for Spy {
+        fn send(&mut self, frames: &mut VecDeque<Frame>) -> automotive::Result<()> {
+            self.sent.lock().unwrap().extend(frames.iter().cloned());
+            if self.fail_transmit && !frames.is_empty() {
+                return Err(std::io::Error::other("SIM benchmark transmit failure").into());
+            }
+            self.inner.send(frames)
+        }
+
+        fn recv(&mut self) -> automotive::Result<Vec<Frame>> {
+            self.inner.recv()
+        }
+    }
+
+    #[tokio::test]
+    async fn benchmark_sends_only_direct_read_frames_to_the_engine() {
+        let (inner, car) = vbus::pair();
+        let _car = sim::SimCar::start(car, sim::demo_car()).unwrap();
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let result = run_engine_benchmark(Spy {
+            inner,
+            sent: Arc::clone(&sent),
+            fail_transmit: false,
+        })
+        .await;
+        assert_eq!(result.attempts, 10);
+        assert_eq!(result.successes, result.attempts);
+
+        let sent = sent.lock().unwrap();
+        let mut probes = 0;
+        let mut fault_reads = 0;
+        for frame in sent.iter() {
+            assert_eq!(frame.id().unwrap().as_raw(), 0x7E0);
+            match frame.data() {
+                [0x02, 0x3E, 0x00, ..] => probes += 1,
+                [0x03, 0x19, 0x02, 0xAE, ..] => fault_reads += 1,
+                [
+                    0x03,
+                    0x22,
+                    0xF1,
+                    0x87 | 0x89 | 0x91 | 0xA3 | 0x97 | 0x9E | 0x90,
+                    ..,
+                ]
+                | [0x30, 0x00, 0x00, ..] => {}
+                data => panic!("unexpected benchmark frame: {data:02X?}"),
+            }
+        }
+        assert_eq!(probes, 10);
+        assert_eq!(fault_reads, probes);
+    }
+
+    #[tokio::test]
+    async fn benchmark_keeps_counting_attempts_after_a_transmit_failure() {
+        let (inner, car) = vbus::pair();
+        let _car = sim::SimCar::start(car, sim::demo_car()).unwrap();
+        let result = run_engine_benchmark(Spy {
+            inner,
+            sent: Arc::default(),
+            fail_transmit: true,
+        })
+        .await;
+        assert_eq!(result.attempts, 10);
+        assert_eq!(result.successes, 0);
     }
 }

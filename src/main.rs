@@ -1,4 +1,5 @@
 mod file_cli;
+mod sim_benchmark;
 #[cfg(test)]
 mod sim_cli_tests;
 mod workshop_config;
@@ -18,6 +19,7 @@ const USAGE: &str = "\
 AxleScribe: work with saved VCDS files and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
+       axlescribe --sim --benchmark [--json]
        axlescribe --sim --record-log <NEW.csv>
        axlescribe --sim --list-modules [--json]
        axlescribe --sim --module <ADDRESS> [--supported-codes] [--extended-session] [--json]
@@ -32,6 +34,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
 
   --sim                Scan the built-in simulated car.
+  --benchmark          Time ten guarded direct reads of simulated engine 01.
   --record-log <PATH>  Write a deterministic simulated measurement CSV for replay.
   --list-modules       Show the simulated gateway's installed module list.
   --module <ADDRESS>   Read one simulated module at a two- or four-digit
@@ -76,6 +79,7 @@ With --record-log, exit 0 means the CSV was saved. An output error exits 1.
 const SIMULATION_NOTICE: &str = "SIMULATED CAR: every value below is invented.";
 
 enum SimSelection {
+    Benchmark,
     ListModules,
     Module(String),
 }
@@ -132,11 +136,13 @@ async fn main() -> ExitCode {
             }
             "--supported-codes" => supported_codes = true,
             "--extended-session" => options.extended_session_fallback = true,
-            "--list-modules" | "--module" => {
+            "--benchmark" | "--list-modules" | "--module" => {
                 if selection.is_some() {
-                    return usage_error("use only one --list-modules or --module selector");
+                    return usage_error("choose one of --benchmark, --list-modules or --module");
                 }
-                selection = Some(if argument == "--list-modules" {
+                selection = Some(if argument == "--benchmark" {
+                    SimSelection::Benchmark
+                } else if argument == "--list-modules" {
                     SimSelection::ListModules
                 } else {
                     let Some(address) = args
@@ -177,6 +183,9 @@ async fn main() -> ExitCode {
     if matches!(selection, Some(SimSelection::ListModules)) && options.extended_session_fallback {
         return usage_error("--extended-session cannot be used with --list-modules");
     }
+    if matches!(selection, Some(SimSelection::Benchmark)) && options.extended_session_fallback {
+        return usage_error("--benchmark uses default session and timing options");
+    }
 
     let (tester, car_end) = vbus::pair();
     let _car = match SimCar::start(car_end, sim::demo_car()) {
@@ -189,6 +198,7 @@ async fn main() -> ExitCode {
 
     let mut output = io::stdout();
     let result = match selection {
+        Some(SimSelection::Benchmark) => sim_benchmark::run(tester, json, &mut output).await,
         None => run_simulation(tester, &options, json, &mut output).await,
         Some(SimSelection::ListModules) => {
             let result = list_modules(tester, &options).await;
