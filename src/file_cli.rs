@@ -54,6 +54,12 @@ fn save_report(
     })
 }
 
+pub fn save_simulated_log(destination: &Path) -> io::Result<()> {
+    save_report(destination, |out| {
+        axlescribe::sim_measurement::record(out).map_err(io::Error::from)
+    })
+}
+
 fn publish_report(
     destination: &Path,
     render: impl FnOnce(&mut BufWriter<File>) -> io::Result<()>,

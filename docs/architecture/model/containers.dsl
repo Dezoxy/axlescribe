@@ -1,9 +1,10 @@
-axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS reports, logs and profiles and simulates diagnostic scans." {
+axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS reports, logs and profiles and simulates diagnostic scans and records a synthetic measurement session." {
     cli = container "Diagnostic CLI" "Works with saved diagnostic files and runs simulated scans in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
         blockMap = component "Measuring-block map parser and comparison" "Parses classic VCDS CSV, preserves metadata and ordered field observations, and compares saved maps by printed group identifier." "Rust and serde" "Layer Scan"
         measurementLog = component "Measurement log parser and replay" "Reads saved VCDS logs and orders readings by signal timestamp within each recording section." "Rust and serde" "Layer Scan"
+        measurementRecorder = component "Synthetic measurement recorder" "Serializes synthetic observations and virtual timestamps in the replay CSV format." "Rust and csv" "Layer Simulation"
         profile = component "Chassis profile inspection" "Shows matching profile rows and literal entry tokens from a caller-selected local file." "Rust and serde" "Layer Scan"
         csvRecords = component "CSV record reader" "Decodes CSV records and checks quoting while tracking physical line numbers." "Rust and csv" "Layer Scan"
         report = component "Diagnostic report" "Holds source, controller evidence and faults for rendering or JSON." "Rust and serde" "Layer Scan"
@@ -27,6 +28,7 @@ axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulato
 axleScribe.cli.command -> axleScribe.cli.importer "Passes saved report bytes" "Rust function call"
 axleScribe.cli.command -> axleScribe.cli.blockMap "Parses saved map bytes and formats the result" "Rust function call, text or JSON"
 axleScribe.cli.command -> axleScribe.cli.measurementLog "Parses and orders saved measurement readings for output" "Rust function call, text or JSON"
+axleScribe.cli.command -> axleScribe.cli.measurementRecorder "Provides a staging writer for a new local CSV" "Rust function call"
 axleScribe.cli.command -> axleScribe.cli.profile "Selects profile rows by chassis code" "Rust function call, text or JSON"
 axleScribe.cli.blockMap -> axleScribe.cli.csvRecords "Reads map records" "Rust function call"
 axleScribe.cli.measurementLog -> axleScribe.cli.csvRecords "Reads recording headers and sample records" "Rust function call"

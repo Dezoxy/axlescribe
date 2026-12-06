@@ -76,8 +76,8 @@ Both operate on local files.
   Use synthetic fixtures for
   repeated headers, differing timestamps, text readings and empty units.
   Test missing samples synthetically as well.
-  Keep the original exports local. Step 32 covers AxleScribe recording
-  its own session. Step 34 needs separate sampling-rate and drop evidence.
+  Keep the original exports local. Step 32 ships synthetic recording and
+  replay. Step 34 records offline cadence from these exports.
 - **Q3 profiles (follow-up to step 13).** Read the bundled `8U` profile
   and the owner's `8UM` profile locally. Preserve the literal `00` in
   the factory row until its meaning is verified. The manual profile has
@@ -197,12 +197,24 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     Partially implemented. Saved VCDS named readings retain signal IDs,
     names, units and per-signal timestamps in offline replay. Legacy
     measuring-block logs and single-reading formats need separate evidence.
-32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
+32. **Record measurement logs.** Implemented for the deterministic
+    [synthetic session](diagnostics.md#record-a-simulated-measurement-log).
+    Its replay-compatible CSV preserves SIM signal labels, virtual
+    timestamps, units and a timed missing sample. The recorder publishes
+    only to a new local file.
 33. **Verify replay through the CLI.** Implemented for saved Advanced
     Measuring Values CSVs. The CLI replays each section in file order,
     sorts its readings by their individual timestamps and preserves
     recoverable observations with diagnostics in text and JSON exports.
-34. **Validate high-rate logging where supported.** Record observed sampling rate and dropped samples for a supported configuration.
+34. **Validate high-rate logging where supported.** Offline cadence
+    measured in six saved CSVs is 0.669–1.619 Hz across all 69 eligible
+    signal recordings in seven sections. For each signal within its
+    section, divide N−1 by the elapsed seconds from its first to last
+    timestamp in CSV row order. All 17,890 exported readings had values
+    and timestamps, with no duplicate or backward timestamps within a
+    signal recording. High-rate validation remains open. These exports
+    lack an active mode indicator and independent evidence of dropped
+    samples, such as a sequence counter or expected and received counts.
 35. **Add adapter status and support tools.** A connection test exposes available voltage and version details, plus a local debug export whose contents can be reviewed before sharing.
 36. **Add benchmarking and expert timing controls.** Benchmark a supported configuration and verify that timing overrides preserve the approved transmit policy.
 
