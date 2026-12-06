@@ -66,6 +66,10 @@ By contributing you agree that your contribution is licensed under the
 
 ## Working with an AI agent
 
+For Codex, [AGENTS.md](AGENTS.md) gives the project instructions. The
+project skills are under `.agents/skills/` and the optional custom agents
+are under `.codex/agents/`.
+
 [CLAUDE.md](CLAUDE.md) is the instruction file agent sessions read here,
 and `.claude/` holds the hooks, agents and rules they run with. Opening
 the repository in Claude Code runs the hooks in `.claude/hooks/` on every
