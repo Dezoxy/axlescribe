@@ -108,6 +108,9 @@ Scan a parked car, never a moving one.
 
 ## Development
 
+[AGENTS.md](AGENTS.md#roadmap-workflow) describes how Codex advances the
+roadmap, delegates to Sol workers and consults the Astra advisor.
+
 ```bash
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings

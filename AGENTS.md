@@ -13,6 +13,30 @@ It returns the shared data directory in the main checkout. Open
 `DS356.3-English/` for the installed catalog or `MyAutoScan.txt` at the
 data-directory root for the owner's manual Q3 profile.
 
+## Roadmap workflow
+
+- The main Codex agent runs the roadmap work. It checks the current state,
+  selects the next ready item in scope, coordinates dependencies, integrates
+  results, and continues while there is authorized work that can advance the
+  roadmap. Keep independent work moving while an item waits for a decision.
+- Delegate bounded research, implementation, testing, and review to
+  `gpt-6.2-sol` workers. Use the matching role in `.codex/agents/` when one
+  is available. Consult the read-only `gpt-6.2-astra` advisor on important
+  technical trade-offs.
+- Make routine, reversible decisions within the approved scope. Ask the owner
+  one focused question for each consequential choice that lacks prior
+  authorization. Explain what depends on the answer and give the advisor's
+  recommendation when available. Wait for the owner's choice before starting
+  the dependent work. Real CAN hardware requires separate authorization.
+- Verify integrated changes against the project checks below. Record the
+  completed work, verification results, and any open decisions or blockers
+  in the PR or handoff. Update the roadmap when an item's status changes.
+- The owner authorizes delivery of verified, in-scope roadmap increments:
+  commit and push a topic branch, open a PR against `main`, wait for every
+  required check to pass, then squash-merge. Verify the merged tree and its
+  CI run on `main` before continuing. Honor any narrower instruction for a
+  particular increment.
+
 ## Project boundaries
 
 - Keep ordinary scans behind the frame-level guard in `src/guard.rs`.
@@ -65,10 +89,5 @@ Report which checks ran and distinguish simulation from hardware evidence.
   agent configuration or CI workflows.
 - Codex skills are in `.agents/skills/`. Use `axlescribe-build-fix` for Cargo
   build and lint failures and `axlescribe-docs-sync` for documentation drift.
-- The main Codex agent orchestrates the work, integrates results, and brings
-  consequential decisions to the owner. When delegation is authorized, use
-  `gpt-6.2-sol` for every worker, including implementation, research, and
-  reviews. Use `gpt-6.2-astra` for the advisor. Choose the matching role in
-  `.codex/agents/` when one is available.
 - [CLAUDE.md](CLAUDE.md) is the companion entry point for Claude Code. Keep
   shared project boundaries consistent across both.
