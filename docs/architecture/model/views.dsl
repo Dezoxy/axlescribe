@@ -14,8 +14,8 @@ component axleScribe.cli "ScanComponents" "How does a diagnostic request reach a
     autoLayout tb 120 90
 }
 
-component axleScribe.cli "ImportComponents" "How does the CLI process saved Auto-Scans and measuring-block maps?" {
+component axleScribe.cli "ImportComponents" "How does the CLI process saved diagnostic files?" {
     include axleScribe.cli.command axleScribe.cli.importer axleScribe.cli.report axleScribe.cli.comparison
-    include axleScribe.cli.blockMap
+    include axleScribe.cli.blockMap axleScribe.cli.measurementLog axleScribe.cli.csvRecords
     autoLayout lr
 }
