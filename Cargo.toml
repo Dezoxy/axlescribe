@@ -10,5 +10,7 @@ publish = false
 [dependencies]
 # ISO-TP transport and UDS client. No adapter features: hardware support is added per platform later.
 automotive = { version = "0.6.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
 # Async runtime the automotive crate is built on; only the parts used directly here.
 tokio = { version = "1", features = ["rt", "macros", "time"] }

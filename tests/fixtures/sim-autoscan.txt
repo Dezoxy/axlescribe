@@ -1,0 +1,37 @@
+VCDS -- Windows Based VAG/VAS Emulator
+VCDS Version: 24.7.1
+VIN: SIM00000000000001   License Plate: SIM-001
+Chassis Type: SIM-8U
+Scan: 01 04
+      17
+
+01-Engine -- Status: Malfunction 0010
+04-Steering Angle -- Status: OK 0000
+17-Instruments -- Status: OK 0000
+
+Address 01: Engine (SIM)       Labels: SIM.clb
+   Part No SW: SIM-ENG-1    HW: SIM-HW-1
+   Component: SIM Engine
+   Revision: SIM01    Serial number: SIM-SERIAL-1
+   Subsystem 1 - Part No SW: SIM-SUB
+   Component: SIM Subsystem
+
+2 Faults Found:
+01234 - SIM temperature signal
+            008 - Implausible Signal
+             Freeze Frame:
+                    Fault Status: 01101000
+                    Fault Priority: 3
+                    Temperature: 24 °C
+                    Temperature: 26 °C
+24567 - SIM sensor response
+          P1234 00 [101] - Intermittent
+          Confirmed - Tested Since Memory Clear
+             Freeze Frame:
+                    Mileage: 120 km
+
+Address 17: Instruments       Labels: None
+   Part No: SIM-DASH
+No fault code found.
+
+End----------(Elapsed Time: 00:01)----------

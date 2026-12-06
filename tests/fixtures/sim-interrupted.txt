@@ -1,0 +1,4 @@
+VCDS Version: 24.7.1
+Scan: Auto-detect
+Function not supported by the gateway
+End----------(Elapsed Time: 00:01)----------

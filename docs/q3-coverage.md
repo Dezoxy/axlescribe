@@ -123,8 +123,8 @@ Use the vehicle observations and file inventory to record coverage gaps and
 design synthetic cases. The installed license and Ross-Tech's published terms
 call for prior written consent for use of VCDS as a reference tool to develop
 a similar product and for redistribution. The reviewed material contains
-no separate grant for those uses. The scanner currently runs against its
-simulator and has no reader for the local VCDS catalog. [Ross-Tech terms][terms]
+no separate grant for those uses. The CLI reads saved Auto-Scan reports independently of this catalog.
+Vendor catalog decoding remains outside the importer. [Ross-Tech terms][terms]
 
 ## Coverage beyond this Q3
 

@@ -67,8 +67,9 @@ under `Documents/VCDS Logs`. That gives AxleScribe a file it can read while
 the cable is disconnected. The [Q3 coverage inventory](q3-coverage.md)
 records which controllers appeared in complete and interrupted scans.
 
-The proposed first integration is to let the owner select an exported
-Auto-Scan. Test it offline with synthetic complete and interrupted reports.
+The CLI now accepts a saved English Auto-Scan by path. Synthetic tests cover
+complete and interrupted reports, and the importer was checked privately
+against an exported Q3 scan.
 Support means showing the report source, identified controllers and any
 unread results, including the case where discovery ended before the first
 controller section. This workflow uses the owner's existing installation.
@@ -81,10 +82,25 @@ option with the owner before choosing a live integration. Native access
 remains unverified. Ross-Tech documents USB HID enumeration for the HEX-V2
 and says it lacks generic serial pass-through. [HEX-V2 specifications][hex-v2]
 
+## Rust layers and CLI delivery
+
+The owner selected one Cargo package with a Rust library and a thin CLI.
+The file importer and simulated scan engine are independent sources. Both
+can supply a versioned diagnostic report to future desktop and web views.
+The CLI reads one file, prints text or JSON with available identifiers, and
+exits. It holds the report in memory for that invocation.
+
+| Stage | Result and next evidence |
+| --- | --- |
+| Saved report import | Implemented in the CLI. Read English UTF-8 or Windows-1252 reports, preserve unread results, fault status and freeze frames, and expose schema version 1. See the [CLI contract](diagnostics.md#saved-auto-scan-import). |
+| Compare reports | Next offline feature. Compare the same controller across two reports and keep missing evidence explicit. |
+| Live transport | The remaining milestone 2a question is whether the installed pack offers a supported interface for live reads. Milestone 2b covers bench verification. |
+| Desktop and web | Reuse the Rust report and comparison logic. Pick UI frameworks at the corresponding milestones. |
+
 ## Proposed implementation order
 
-1. **CLI first.** The current CLI already runs a simulated scan. Start
-   with one offline task: read one saved Badrax report and print a summary.
+1. **CLI first.** The current CLI already runs a simulated scan. Its first offline task
+   is reading one saved Badrax report and printing a summary.
    An interrupted scan must leave unread fault results unknown. Next,
    compare two saved scans locally. Use the CLI again for the approved
    HEX-V2 bench checks and the first read-only Q3 scan.

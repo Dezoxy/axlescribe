@@ -2,7 +2,7 @@
 
 A read-only diagnostic scan for Volkswagen group MQB cars: a small Rust
 command-line tool that speaks UDS over ISO-TP on CAN and runs, for now,
-only against a simulated car. See [README.md](README.md) for what exists
+against a simulated car. It also imports saved English Auto-Scan files. See [README.md](README.md) for what exists
 today and the [diagnostic reference](docs/diagnostics.md) for scan behavior.
 
 ## Working with untrusted content

@@ -7,8 +7,18 @@ Golf 7, Octavia 3, Leon 3, A3 8V and their siblings). It finds the control
 modules a car has, reads what each one says about itself, and reads its
 stored faults. It never writes to a module.
 
-**Status: it runs against a simulated car only.** No hardware adapter is
-supported yet, and nothing here has been tried on a real car.
+AxleScribe runs an MQB simulation and imports saved English VCDS/Badrax
+Auto-Scan files. Live adapter support is planned. The import runs offline
+and displays available vehicle identifiers by default.
+
+Read a saved report as text or versioned JSON:
+
+```bash
+cargo run --locked -- import tests/fixtures/sim-autoscan.txt
+cargo run --locked -- import --json tests/fixtures/sim-autoscan.txt
+```
+
+Run the simulated scanner:
 
 ```bash
 cargo run --locked --bin axlescribe -- --sim
@@ -53,7 +63,8 @@ No answer from:
 | The car | Simulated: five invented modules in `src/sim.rs` |
 | A USB CAN adapter | Not started |
 | Fault text ("what does 9453074 mean") | Not started; needs a catalogue per module |
-| JSON output | Not started |
+| Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
+| JSON output | Schema version 1 for import and simulation |
 | Coding, adaptation, clearing faults, anything that writes | Out of scope |
 
 ## Documentation
@@ -73,8 +84,7 @@ This is an independent hobby project. It is not affiliated with, endorsed
 by or supported by Volkswagen AG or any of its brands; their names appear
 only to say which cars the tool is written for.
 
-Today the tool cannot reach a car at all: it has no hardware adapter, and
-`--sim` is the only mode. When that changes, remember that a diagnostic
+The CLI imports files and runs a simulation offline. Hardware access is planned. When that changes, remember that a diagnostic
 request is a message to a control module of a vehicle. This tool sends
 reads only and refuses everything else, but nothing here has been tried on
 a real car, and the software comes with no warranty (see the licence).

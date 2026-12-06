@@ -2,11 +2,22 @@
 
 The operator runs a local command and receives a text report of discovered
 modules, identification fields and diagnostic trouble codes (DTCs). The
-current application starts an in-process simulated car. A real vehicle,
+CLI can import a saved report or start an in-process simulated car. A real vehicle,
 CAN adapter, desktop app, terminal UI, web app and fault clearing are
 roadmap items.
 
 ![Operator and current scanner](embed:SystemContext)
+
+### How a saved file becomes a report
+
+The CLI reads a bounded file and passes its bytes to the importer.
+The Rust library decodes the text and assembles a report with its source,
+logical controller addresses and fault-read outcomes. The CLI writes text
+or versioned JSON to stdout. This path requires no catalog, database or
+vehicle connection. The simulated engine can project its results into the
+same report for JSON consumers.
+
+![Saved report import path](embed:ImportComponents)
 
 ### How a simulated scan runs
 

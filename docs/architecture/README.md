@@ -2,7 +2,8 @@
 
 AxleScribe is a local Rust diagnostic scanner. Today it discovers modules,
 reads identification and reads diagnostic trouble codes (DTCs) from an
-in-process MQB simulation. The first real-car target is the 2013 Audi Q3
+in-process MQB simulation. It also imports saved English Auto-Scans into
+a report shared with the JSON output for simulation. The first real-car target is the 2013 Audi Q3
 8U on macOS. Target milestones and open design choices live in the
 [roadmap](../roadmap.md).
 
@@ -19,12 +20,32 @@ shared view styles, Structurizr workspace fragments and ADR format.
   [architecture risks](risks/architecture-risks.md) and the
   [roadmap](../roadmap.md).
 
+## Proposed architecture plan
+
+Keep the current C4 model tied to the executable. The CLI is one runtime
+container. Its Rust library shares that process. The component views explain
+the two paths that have different responsibilities: importing a file and
+sending guarded diagnostic requests. The [shared-report decision](decisions/0002-shared-diagnostic-report.md)
+records how the paths expose their evidence to callers.
+
+| Upcoming change | Design question to settle | Evidence of a working boundary |
+| --- | --- | --- |
+| Compare two saved scans | How do we match controllers and express a fault whose later status is unknown? | A Rust comparison test follows the same fault across two synthetic reports, including a later unread controller. The CLI displays the result. |
+| Add the Mac desktop app | Which Rust operations and report types does the UI need? | A file chosen in the desktop app produces the same controller and fault results as the CLI. Add the desktop runtime to the container view when implemented. |
+| Add the local web UI | Where does the server run, who may connect, and which report fields leave the process? | Record the access decision before exposing a listener. Show the browser, server and data crossing between them in the container view. |
+| Connect the HEX-V2 | Where can we enforce the frame guard and observe transmit confirmation? | Use a dynamic diagram to review one proposed read, timeout and disconnect against bench evidence before a real-car trial. |
+
+For each milestone, the roadmap owns scope and acceptance criteria. Record
+a consequential choice and its trade-off in an ADR. Update a C4 view when
+a runtime boundary, responsibility or data flow changes. Module-only edits
+can be reviewed against the Rust code and its tests.
+
 ## Model and viewer
 
 [workspace.dsl](workspace.dsl) is the entry point. Structurizr reads
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
-The model represents the current simulated build.
+The model covers the simulated scan and the offline file import.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -60,8 +81,14 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 | Containers | Engineer. What application does the operator run? | One local CLI process. Internal modules appear in `ScanComponents`. | [CLI entry point](../../src/main.rs). Update when another process or store is added. | Reviewed using the pinned renderer |
 | ScanComponents | Engineer. How does a diagnostic request reach a simulated module? | One process and its outbound request path. The overview explains responses and failure behavior. | [Scan entry](../../src/scan.rs), [guard](../../src/guard.rs), [virtual bus](../../src/vbus.rs) and [simulator](../../src/sim.rs). Update when responsibilities or paths change. | Reviewed using the pinned renderer |
 
+## Saved report import view
+
+`ImportComponents` shows file parsing and report formatting within the CLI.
+The import path is documented in the [diagnostic reference](../diagnostics.md#saved-auto-scan-import).
+
 ## Decision records
 
 - [0001 Start with simulation and guard outgoing frames](decisions/0001-simulator-and-frame-guard.md)
+- [0002 Share diagnostic evidence across inputs](decisions/0002-shared-diagnostic-report.md)
 - [ADR template](templates/adr.md). Add numbered records under `decisions/`
   and link them here. Keep the directory limited to importable ADRs.

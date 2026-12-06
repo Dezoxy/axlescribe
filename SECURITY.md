@@ -1,8 +1,8 @@
 # Security policy
 
-AxleScribe is a command-line tool that reads diagnostic data from a car. Today
-it runs against a built-in simulated car only. Nothing is deployed, and the
-repository holds invented data only.
+AxleScribe reads saved diagnostic reports and runs a simulated scan locally.
+An imported file is untrusted input. Its text and JSON output contain
+available vehicle identifiers. Keep real outputs private.
 
 ## Reporting a vulnerability
 

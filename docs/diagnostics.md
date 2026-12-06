@@ -1,7 +1,35 @@
 # Diagnostic reference
 
-The current CLI scans a simulated MQB car. For the quick start and capability
+The CLI imports saved English Auto-Scans and scans a simulated MQB car. For the quick start and capability
 status, see the [repository README](../README.md).
+
+## Saved Auto-Scan import
+
+Run `axlescribe import <FILE>` for text or `axlescribe import --json <FILE>`
+for JSON. Use `--` before a filename beginning with a dash. The command
+reads one English VCDS/Badrax text report up to 16 MiB, in UTF-8 (optional
+BOM) or Windows-1252 with LF or CRLF line endings. It prints available VIN,
+license plate and controller serials by default. Output goes to stdout and
+errors to stderr. It creates no scan history or copy of the input.
+
+JSON schema version 1 has `schema_version`, `source`, `vin`, `license_plate`,
+`chassis`, `planned_addresses`, `complete`, `warnings` and `controllers`.
+The source is `vcds_auto_scan` or `simulation`. Imported controllers have
+logical addresses and optional gateway status. CAN IDs are null in imports.
+The primary controller identity is reported separately from the fault read.
+Fault state is `unknown`, `partial` (with the records available) or `read`
+(an empty list means the controller explicitly reported no faults).
+Each record retains its printed code, optional SAE code, description,
+detail lines and reported status. Freeze frames preserve ordered name/value
+fields, duplicate names and original units. Vendor status text and bits
+remain in their source representation.
+
+For an import, exit 0 means the file has an end marker and every detailed
+controller section has a consistent fault result. Listed-only controllers
+may still be unread. Exit 1 means an incomplete report (still printed),
+or invalid/unreadable input (error on stderr). Exit 2 means invalid usage.
+A complete report may contain faults. `--sim --json` uses the same schema
+with available wire IDs. Simulation retains its original exit semantics.
 
 ## How it works
 
@@ -56,6 +84,9 @@ report `incomplete` fields or `faults not read`.
 
 | File | What it holds |
 |---|---|
+| [src/autoscan.rs](../src/autoscan.rs) | English text decoding and offline report parsing |
+| [src/report.rs](../src/report.rs) | Shared report, simulation projection and schema version |
+| [src/import_cli.rs](../src/import_cli.rs) | File input, output formats and import exit status |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |
 | [src/lib.rs](../src/lib.rs) | The crate's module declarations |
 | [src/scan.rs](../src/scan.rs) | The scan and the text report |

@@ -1,3 +1,5 @@
+mod import_cli;
+
 use std::process::ExitCode;
 
 use axlescribe::scan::{ScanOptions, scan};
@@ -5,18 +7,21 @@ use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
 
 const USAGE: &str = "\
-AxleScribe: read-only diagnostic scan for Volkswagen group MQB cars
+AxleScribe: import saved VCDS Auto-Scans and scan a simulated MQB car
 
-Usage: axlescribe --sim [--extended-session]
+Usage: axlescribe --sim [--extended-session] [--json]
+       axlescribe import [--json] <FILE>
 
-  --sim                Scan the built-in simulated car. Required for now:
-                       no hardware adapter is supported yet.
+  --sim                Scan the built-in simulated car.
+  import <FILE>        Read an English saved VCDS Auto-Scan locally.
+  --json               Emit versioned JSON including available identifiers.
   --extended-session   Let the scan open the extended diagnostic session on a
                        module that refuses a read in the default one. Never on
                        a moving car.
   -h, --help           Show this help.
 
-Exit status: 0 when a module answered and none failed outright; 1 when
+Import exit status: 0 complete, 1 incomplete or unreadable, 2 invalid usage.
+Simulation exit status: 0 when a module answered and none failed outright; 1 when
 nothing answered or a module answered and then gave nothing usable; 2 for a
 usage error. Exit 0 does not mean every field or fault list was read: look
 for 'incomplete' and 'faults not read' in the report.
@@ -24,10 +29,16 @@ for 'incomplete' and 'faults not read' in the report.
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|a| a == "import") {
+        return import_cli::run(&args[1..]);
+    }
+    let mut json = false;
     let mut simulated = false;
     let mut options = ScanOptions::default();
-    for argument in std::env::args().skip(1) {
-        match argument.as_str() {
+    for argument in &args {
+        match argument.to_string_lossy().as_ref() {
+            "--json" => json = true,
             "--sim" => simulated = true,
             "--extended-session" => options.extended_session_fallback = true,
             "-h" | "--help" => {
@@ -54,9 +65,18 @@ async fn main() -> ExitCode {
         }
     };
 
-    println!("SIMULATED CAR: every value below is invented.\n");
     let report = scan(tester, &options).await;
-    print!("{report}");
+    if json {
+        if let Err(e) = import_cli::emit_json(
+            &axlescribe::report::DiagnosticReport::from_simulation(&report),
+        ) {
+            eprintln!("axlescribe: JSON output: {e}");
+            return ExitCode::FAILURE;
+        }
+    } else {
+        println!("SIMULATED CAR: every value below is invented.\n");
+        print!("{report}");
+    }
     if report.is_unreliable() {
         ExitCode::FAILURE
     } else {
