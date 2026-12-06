@@ -59,6 +59,35 @@ partially implemented there for primary controller identification.
 Step 25 covers saved fault details and step 26 covers supported-code
 lookup for the synthetic engine.
 
+### Next offline work
+
+The owner selected **saved measurement-log import and replay first**, then
+**Q3 profile inspection**. Both use local files and can proceed while
+live HEX-V2 work waits for evidence.
+
+- **Measurement logs (steps 31 and 33).** Six local VCDS CSV exports
+  contain seven recording sections and 1,637 sample rows. One file repeats
+  its header and starts a new timeline. Sections contain 5, 7, 9 or 12
+  signals, each paired with a `TIME` column. Preserve each signal's name,
+  timestamp, printed value, unit when supplied, and recording section.
+  Use synthetic fixtures for
+  repeated headers, differing timestamps, text readings and empty units.
+  Test missing samples synthetically as well.
+  Keep the original exports local. Step 32 covers AxleScribe recording
+  its own session. Step 34 needs separate sampling-rate and drop evidence.
+- **Q3 profiles (follow-up to step 13).** Read the bundled `8U` profile
+  and the owner's `8UM` profile locally. Preserve the literal `00` in
+  the factory row until its meaning is verified. The manual profile has
+  27 explicit candidate addresses and its recorded run produced 13
+  detailed sections. A separate auto-detect run listed 22 gateway
+  entries and identified all 20 queried controllers. Show the profile
+  and run behind each observation. The [Q3 inventory](q3-coverage.md#scan-outcomes-to-exercise)
+  records these runs.
+
+Step 30 covers saved classic block maps. Its inspection and export
+command has shipped, and comparing two maps remains open. The public
+command and output contract for time-series replay still need agreement.
+
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
 request, response format and CAN address pairs. Leave the Q3 wire fixture
@@ -154,9 +183,16 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     with text, JSON v1 and no-clobber export. Row warnings retain
     recoverable groups. Comparison, adaptation maps and vehicle collection
     remain pending. Q3 UDS map compatibility needs its own sample.
-31. **Support named measurements, measuring blocks and legacy single readings.** Synthetic inputs exercise the available reading types, timestamps, units and unavailable values.
+31. **Support named measurements, measuring blocks and legacy single readings.**
+    Start with named readings in saved time-series CSVs using the
+    [local log evidence](#next-offline-work). Cover measuring-block and
+    legacy single-reading formats as evidence becomes available.
 32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
-33. **Verify replay through the CLI.** Replaying a saved log emits readings in time order and diagnoses malformed records under the approved output contract.
+33. **Verify replay through the CLI.** Use saved logs to verify replay
+    before the AxleScribe recorder is available. Replay each section in
+    file order and emit its readings in timestamp order using each
+    signal's own time. Diagnose malformed records under the agreed output
+    contract.
 34. **Validate high-rate logging where supported.** Record observed sampling rate and dropped samples for a supported configuration.
 35. **Add adapter status and support tools.** A connection test exposes available voltage and version details, plus a local debug export whose contents can be reviewed before sharing.
 36. **Add benchmarking and expert timing controls.** Benchmark a supported configuration and verify that timing overrides preserve the approved transmit policy.
