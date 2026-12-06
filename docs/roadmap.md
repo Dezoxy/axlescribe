@@ -139,10 +139,21 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     shows the engine fixture's independent supported-code inventory
     alongside its reported faults. Coverage for other modules is unknown.
     Real controller coverage still requires an authorized data source.
-27. **Add generic OBD-II vehicle and measurement reads.** CLI fixtures cover vehicle information and available live data under the approved read policy.
-28. **Add generic OBD-II emissions status.** CLI fixtures cover readiness, freeze frames, current, pending and permanent DTCs, and monitor results under the approved read policy.
+27. **Add generic OBD-II vehicle and measurement reads.** Deferred by the
+    owner. The proposed simulator VIN and engine RPM reads require new
+    OBD-II requests. Keep the current transmit policy until the owner
+    reopens this decision.
+28. **Add generic OBD-II emissions status.** Pending protocol approval.
+    Planned fixtures cover readiness, freeze frames, current, pending and
+    permanent DTCs, and monitor results.
 29. **Read service intervals.** A supported controller reports available oil and inspection intervals and marks unavailable values explicitly.
-30. **Read and export channel maps.** Measurement and adaptation maps from supported controllers can be saved and compared offline, with incomplete reads identified.
+30. **Read and export channel maps.** Measurement and adaptation maps from
+    supported controllers can be saved and compared offline, with
+    incomplete reads identified. An offline candidate is inspection of a
+    saved classic measuring-block CSV, using the
+    [documented format and example](https://www.ross-tech.com/vcds/tour/controller-channels-map.php).
+    The input format and CLI contract need an owner decision. Q3 UDS map
+    compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.** Synthetic inputs exercise the available reading types, timestamps, units and unavailable values.
 32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
 33. **Verify replay through the CLI.** Replaying a saved log emits readings in time order and diagnoses malformed records under the approved output contract.
