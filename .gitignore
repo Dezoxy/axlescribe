@@ -1,0 +1,6 @@
+/target
+.DS_Store
+._*
+
+# Recordings from a real car (VIN, fault lists, CAN traces) are personal data.
+/captures/
