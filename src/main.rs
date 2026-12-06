@@ -1,4 +1,4 @@
-mod import_cli;
+mod file_cli;
 
 use std::process::ExitCode;
 
@@ -7,20 +7,22 @@ use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
 
 const USAGE: &str = "\
-AxleScribe: import saved VCDS Auto-Scans and scan a simulated MQB car
+AxleScribe: import or compare saved VCDS Auto-Scans and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe import [--json] <FILE>
+       axlescribe compare [--json] <BEFORE> <AFTER>
 
   --sim                Scan the built-in simulated car.
   import <FILE>        Read an English saved VCDS Auto-Scan locally.
+  compare              Compare an earlier and a later saved Auto-Scan.
   --json               Emit versioned JSON including available identifiers.
   --extended-session   Let the scan open the extended diagnostic session on a
                        module that refuses a read in the default one. Never on
                        a moving car.
   -h, --help           Show this help.
 
-Import exit status: 0 complete, 1 incomplete or unreadable, 2 invalid usage.
+File commands: 0 complete (including differences), 1 partial or invalid input, 2 invalid usage.
 Simulation exit status: 0 when a module answered and none failed outright; 1 when
 nothing answered or a module answered and then gave nothing usable; 2 for a
 usage error. Exit 0 does not mean every field or fault list was read: look
@@ -30,8 +32,12 @@ for 'incomplete' and 'faults not read' in the report.
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.first().is_some_and(|a| a == "import") {
-        return import_cli::run(&args[1..]);
+    if let Some(mode) = args
+        .first()
+        .and_then(|a| a.to_str())
+        .filter(|a| matches!(*a, "import" | "compare"))
+    {
+        return file_cli::run(mode, &args[1..]);
     }
     let mut json = false;
     let mut simulated = false;
@@ -67,9 +73,9 @@ async fn main() -> ExitCode {
 
     let report = scan(tester, &options).await;
     if json {
-        if let Err(e) = import_cli::emit_json(
-            &axlescribe::report::DiagnosticReport::from_simulation(&report),
-        ) {
+        if let Err(e) = file_cli::emit_json(&axlescribe::report::DiagnosticReport::from_simulation(
+            &report,
+        )) {
             eprintln!("axlescribe: JSON output: {e}");
             return ExitCode::FAILURE;
         }

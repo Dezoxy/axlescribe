@@ -2,7 +2,7 @@
 
 AxleScribe is a local Rust diagnostic scanner. Today it discovers modules,
 reads identification and reads diagnostic trouble codes (DTCs) from an
-in-process MQB simulation. It also imports saved English Auto-Scans into
+in-process MQB simulation. It compares two saved scans and imports English Auto-Scans into
 a report shared with the JSON output for simulation. The first real-car target is the 2013 Audi Q3
 8U on macOS. Target milestones and open design choices live in the
 [roadmap](../roadmap.md).
@@ -30,7 +30,6 @@ records how the paths expose their evidence to callers.
 
 | Upcoming change | Design question to settle | Evidence of a working boundary |
 | --- | --- | --- |
-| Compare two saved scans | How do we match controllers and express a fault whose later status is unknown? | A Rust comparison test follows the same fault across two synthetic reports, including a later unread controller. The CLI displays the result. |
 | Add the Mac desktop app | Which Rust operations and report types does the UI need? | A file chosen in the desktop app produces the same controller and fault results as the CLI. Add the desktop runtime to the container view when implemented. |
 | Add the local web UI | Where does the server run, who may connect, and which report fields leave the process? | Record the access decision before exposing a listener. Show the browser, server and data crossing between them in the container view. |
 | Connect the HEX-V2 | Where can we enforce the frame guard and observe transmit confirmation? | Use a dynamic diagram to review one proposed read, timeout and disconnect against bench evidence before a real-car trial. |
@@ -45,7 +44,7 @@ can be reviewed against the Rust code and its tests.
 [workspace.dsl](workspace.dsl) is the entry point. Structurizr reads
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
-The model covers the simulated scan and the offline file import.
+The model covers the simulated scan, offline file import and comparison.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -83,12 +82,13 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 ## Saved report import view
 
-`ImportComponents` shows file parsing and report formatting within the CLI.
+`ImportComponents` shows file parsing, comparison and report formatting within the CLI.
 The import path is documented in the [diagnostic reference](../diagnostics.md#saved-auto-scan-import).
 
 ## Decision records
 
 - [0001 Start with simulation and guard outgoing frames](decisions/0001-simulator-and-frame-guard.md)
 - [0002 Share diagnostic evidence across inputs](decisions/0002-shared-diagnostic-report.md)
+- [0003 Compare faults using reported controller evidence](decisions/0003-saved-scan-comparison.md)
 - [ADR template](templates/adr.md). Add numbered records under `decisions/`
   and link them here. Keep the directory limited to importable ADRs.

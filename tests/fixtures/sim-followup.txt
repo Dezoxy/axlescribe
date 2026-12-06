@@ -1,0 +1,26 @@
+VCDS Version: 24.7.1
+VIN: SIM00000000000001
+Scan: 01 04 17
+
+01-Engine -- Status: Malfunction 0010
+04-Steering Angle -- Status: Malfunction 0010
+17-Instruments -- Status: OK 0000
+
+Address 01: Engine (SIM)
+   Part No SW: SIM-ENG-1    HW: SIM-HW-1
+   Revision: SIM01    Serial number: SIM-SERIAL-1
+2 Faults Found:
+24567 - SIM sensor response
+          P1234 00 [010] - Intermittent
+32100 - SIM pressure signal
+          P1600 00 [101] - Signal High
+
+Address 04: Steering Angle
+1 Fault Found:
+03500 - SIM steering signal
+
+Address 17: Instruments
+   Part No: SIM-DASH
+No fault code found.
+
+End----------(Elapsed Time: 00:01)----------

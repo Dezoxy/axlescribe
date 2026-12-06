@@ -258,6 +258,10 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
                 report
                     .warnings
                     .push(format!("Duplicate controller section {code}"));
+                c.read = ReadState::Incomplete;
+                if let FaultRead::Read(records) = &mut c.faults {
+                    c.faults = FaultRead::Partial(std::mem::take(records));
+                }
                 continue;
             }
             c.address = Some(code.clone());

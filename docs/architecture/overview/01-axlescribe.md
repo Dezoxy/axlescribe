@@ -2,7 +2,7 @@
 
 The operator runs a local command and receives a text report of discovered
 modules, identification fields and diagnostic trouble codes (DTCs). The
-CLI can import a saved report or start an in-process simulated car. A real vehicle,
+CLI can import or compare saved reports and start an in-process simulated car. A real vehicle,
 CAN adapter, desktop app, terminal UI, web app and fault clearing are
 roadmap items.
 
@@ -17,7 +17,11 @@ or versioned JSON to stdout. This path requires no catalog, database or
 vehicle connection. The simulated engine can project its results into the
 same report for JSON consumers.
 
-![Saved report import path](embed:ImportComponents)
+For comparison, the CLI passes two imported reports to the Rust library.
+The library matches controller addresses and classifies the fault evidence.
+Future interfaces can consume the same result.
+
+![Saved report import and comparison path](embed:ImportComponents)
 
 ### How a simulated scan runs
 
