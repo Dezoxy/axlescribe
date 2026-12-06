@@ -12,6 +12,7 @@
 
 pub mod autoscan;
 pub mod block_map;
+pub mod clear_run;
 pub mod compare;
 mod csv_records;
 pub mod dtc;
@@ -25,6 +26,7 @@ pub mod profile;
 pub mod report;
 pub mod scan;
 pub mod sim;
+pub mod sim_clear;
 pub mod sim_measurement;
 pub mod vbus;
 pub mod workshop_html;

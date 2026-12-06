@@ -1,7 +1,7 @@
 //! File and output boundaries for the offline file commands.
 use axlescribe::{
-    autoscan, block_map, compare::compare, inspect::inspect, measurement_log, optical_report,
-    profile, report::DiagnosticReport, workshop_html,
+    autoscan, block_map, clear_run, compare::compare, inspect::inspect, measurement_log,
+    optical_report, profile, report::DiagnosticReport, workshop_html,
 };
 #[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
@@ -229,6 +229,7 @@ fn execute_preview(
 pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
     let preview = mode == "preview";
     let (min, max, operands) = match mode {
+        "inspect-clear-run" => (1, 1, "<DIR>"),
         "compare" | "compare-block-maps" => (2, 2, "<BEFORE> <AFTER>"),
         "inspect" => (1, 2, "<FILE> [<ADDRESS>]"),
         "inspect-profile" => (2, 2, "<FILE> <CODE>"),
@@ -312,6 +313,8 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
         execute_inspect_profile(paths[0], &selector, json, output)
     } else if mode == "replay-log" {
         execute_replay_log(paths[0], json, output)
+    } else if mode == "inspect-clear-run" {
+        inspect_clear_run(paths[0], json, output)
     } else if mode == "inspect-optical-report" {
         execute_optical_report(paths[0], json, output)
     } else {
@@ -325,4 +328,14 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn inspect_clear_run(
+    directory: &Path,
+    json: bool,
+    output: Option<&Path>,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = clear_run::inspect(directory)?;
+    emit(&report, json, output)?;
+    Ok(report.success())
 }

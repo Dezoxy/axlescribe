@@ -4,8 +4,10 @@ The operator runs a local command and receives a text report of discovered
 modules, identification fields and diagnostic trouble codes (DTCs). The
 CLI can import, inspect or compare saved reports, replay saved measurement
 logs, record a synthetic measurement session and start an in-process
-simulated car. A real vehicle, CAN adapter,
-desktop app, terminal UI, web app and fault clearing are roadmap items.
+simulated car. A separate workflow clears confirmed fault records from
+selected simulation fixtures and records action and readback locally.
+Real vehicle access, CAN adapters, desktop, terminal and web interfaces,
+and live clearing are roadmap items.
 
 ![Operator and current scanner](embed:SystemContext)
 
@@ -86,12 +88,32 @@ module table and sends the scan's guarded reads to that controller only.
 
 ![Diagnostic request path inside the CLI](embed:ScanComponents)
 
+### How simulated clearing records evidence
+
+The CLI starts one virtual car for preflight, confirmation and readback.
+The clearing session uses the guarded direct read path throughout.
+Before prompting, it stores the selected identities, mask and fault
+records in a new local run directory. After ordered confirmation,
+it rechecks the full selection. For each controller, a synchronized
+intent precedes the in-memory action. The session matches the confirmed
+identity and fault records under the fixture lock before removing visible
+records. The action changes fixture state directly. It sends no clearing
+frame.
+
+The journal stores action and readback separately. Inspection reconstructs
+observed progress from the saved evidence and exposes missing or uncertain
+results. It performs no actions and starts no virtual car.
+
+![Simulated clearing and local run evidence](embed:ClearComponents)
+
 ### Evidence and next milestone
 
 Simulation tests exercise discovery, frame restrictions, response errors
-and CLI behavior. The simulated devices and scanner encode shared protocol
-assumptions. Confirm the Q3's gateway and module behavior against a reference
-scan or trace before treating the simulation as evidence of car coverage.
+and CLI behavior. Clearing tests exercise fixture state, guarded readback,
+scripted stops and journal recovery. The simulated devices and scanner encode
+shared protocol assumptions. Confirm the Q3's gateway and module behavior
+against a reference scan or trace before treating the simulation as evidence
+of car coverage.
 See the [roadmap][roadmap].
 
 [roadmap]: https://github.com/Dezoxy/axlescribe/blob/main/docs/roadmap.md

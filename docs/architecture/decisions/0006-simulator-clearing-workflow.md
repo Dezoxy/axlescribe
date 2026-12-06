@@ -3,8 +3,8 @@
 ## Status
 
 Accepted for the simulator design on 6 December 2026 (roadmap step 37).
-Implementation is a separate milestone. The current CLI supports
-read-only scans.
+Step 38 implements [the simulator workflow](../../diagnostics.md#clear-selected-simulated-faults).
+The scan transport remains read-only.
 
 ## Context
 

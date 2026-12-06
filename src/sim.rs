@@ -6,7 +6,7 @@
 //!
 //! Every value in [`demo_car`] is invented and says `SIM` where it can.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use automotive::can::{AsyncCanAdapter, CanAdapter, Identifier};
 use automotive::transports::isotp::{IsoTP, IsoTPConfig};
@@ -112,12 +112,25 @@ impl SimCar {
         can: impl CanAdapter + Send + 'static,
         ecus: Vec<SimEcu>,
     ) -> automotive::Result<Self> {
+        Self::start_shared(
+            can,
+            ecus.into_iter()
+                .map(|ecu| Arc::new(Mutex::new(ecu)))
+                .collect(),
+        )
+    }
+
+    pub(crate) fn start_shared(
+        can: impl CanAdapter + Send + 'static,
+        ecus: Vec<Arc<Mutex<SimEcu>>>,
+    ) -> automotive::Result<Self> {
         // Check every address before starting anything, so a bad one cannot
         // leave the modules before it running with nobody to stop them.
         let mut configs = Vec::with_capacity(ecus.len());
         for ecu in &ecus {
-            let answer_on = Identifier::standard(modules::response_id(ecu.request_id))?;
-            let listen_on = Identifier::standard(ecu.request_id)?;
+            let request_id = ecu.lock().expect("simulated ECU before serving").request_id;
+            let answer_on = Identifier::standard(modules::response_id(request_id))?;
+            let listen_on = Identifier::standard(request_id)?;
             let config = IsoTPConfig::builder(answer_on)
                 .rx_id(listen_on)
                 .padding(ECU_PADDING)
@@ -147,7 +160,7 @@ impl Drop for SimCar {
 }
 
 async fn serve(
-    ecu: SimEcu,
+    ecu: Arc<Mutex<SimEcu>>,
     transport: IsoTP<'static>,
     mut requests: impl Stream<Item = automotive::Result<Vec<u8>>> + Unpin,
 ) {
@@ -155,7 +168,11 @@ async fn serve(
     while let Some(item) = requests.next().await {
         match item {
             Ok(request) => {
-                for answer in ecu.respond(&mut extended, &request) {
+                let answers = match ecu.lock() {
+                    Ok(ecu) => ecu.respond(&mut extended, &request),
+                    Err(_) => break,
+                };
+                for answer in answers {
                     // The tester may have gone away mid-answer; keep serving.
                     let _ = transport.send(&answer).await;
                 }

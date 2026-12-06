@@ -238,8 +238,19 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     for explicitly selected `01` and `09` fixtures, confirmed visible faults,
     a synchronized pre-clear report and journal, and a stop on the first
     unsuccessful or unverified result. Step 38 covers implementation.
-38. **Implement and test the approved clearing flow in simulation.** One confirmed selection from a fresh scan saves a pre-clear report and records each eligible module's result and fault readback. Timeouts and partial success are visible, and uncertain retries require fresh confirmation.
-39. **Validate bulk clearing on an approved bench.** Demonstrate selection enforcement, per-module outcomes and interrupted-operation handling before requesting approval for any parked-car trial.
+38. **Implement and test the approved clearing flow in simulation.**
+    [Simulated clearing](diagnostics.md#clear-selected-simulated-faults)
+    saves pre-clear evidence before asking for ordered confirmation of
+    Engine, Central Electrics or both. The simulator removes only
+    matching visible fixture faults and records action and guarded
+    readback in a journal that can be inspected after the run. Synthetic
+    and scripted tests exercise selection, cancellation, stale evidence,
+    refusal, incomplete readback and journal recovery.
+39. **Validate bulk clearing on an approved bench.** Requires a separate
+    owner decision on the bench, transport and operation policy.
+    Demonstrate selection enforcement, per-module outcomes and
+    interrupted-operation handling before requesting approval for any
+    parked-car trial.
 40. **Validate and release clearing for the approved scope.** A separately authorized parked-Q3 trial confirms results with a reference tool. Document supported eligibility, partial outcomes and retry behavior before release.
 41. **Show protected-function restrictions and handoff.** CLI help directs
     operators to an authorized tool for Login/Coding II, Security Access,

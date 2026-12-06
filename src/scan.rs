@@ -29,6 +29,7 @@ const TESTER_PADDING: u8 = 0x55;
 const REQUEST_CAP: Duration = Duration::from_secs(10);
 /// Modules asked for the vehicle identification number, in this order.
 const VIN_SOURCES: [u32; 2] = [GATEWAY_REQUEST_ID, 0x7E0];
+pub(crate) const DEFAULT_DTC_STATUS_MASK: u8 = 0xAE;
 
 #[derive(Debug, Clone, Copy)]
 pub struct ScanOptions {
@@ -59,7 +60,7 @@ impl Default for ScanOptions {
         Self {
             probe_timeout: Duration::from_millis(500),
             response_timeout: Duration::from_secs(2),
-            dtc_status_mask: 0xAE,
+            dtc_status_mask: DEFAULT_DTC_STATUS_MASK,
             extended_session_fallback: false,
         }
     }
@@ -316,7 +317,7 @@ async fn read_installation_list(
 
 /// `Ok(None)` when nothing answers at this address, `Err` when a module
 /// answered the first request and gave nothing after it.
-async fn scan_module(
+pub(crate) async fn scan_module(
     can: &AsyncCanAdapter,
     target: Target,
     options: &ScanOptions,

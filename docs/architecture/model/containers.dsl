@@ -1,4 +1,4 @@
-axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS reports, logs and profiles and simulates diagnostic scans and records a synthetic measurement session." {
+axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS files, simulates diagnostics and selected fault clearing, and records synthetic measurements." {
     cli = container "Diagnostic CLI" "Works with saved diagnostic files and runs simulated scans in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
@@ -11,6 +11,8 @@ axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS reports, logs an
         report = component "Diagnostic report" "Holds source, controller evidence and faults for rendering or JSON." "Rust and serde" "Layer Scan"
         comparison = component "Saved scan comparison" "Matches addresses and classifies differences using available evidence." "Rust" "Layer Scan"
         scan = component "Scan engine" "Discovers modules and reads identification and fault codes." "Rust" "Layer Scan"
+        clearing = component "Simulated clearing session" "Reads selected controllers through the scan engine and rechecks evidence before changing matching fixture faults in memory." "Rust" "Layer Simulation"
+        clearRun = component "Clearing run evidence" "Saves pre-clear evidence, journals intent, action and readback, and reconstructs results for inspection." "Rust and local files" "Layer Scan"
         protocol = component "Tester protocol stack" "Encodes requests and decodes replies." "automotive, UDS over ISO-TP" "Layer Scan"
         guard = component "Frame guard" "Checks outgoing frames against the allowlist." "CanAdapter wrapper" "Layer Scan"
         bus = component "Virtual CAN bus" "Delivers frames to the peer and echoes sends to the sender." "In-process channels" "Layer Simulation"
@@ -25,6 +27,10 @@ axleScribe.cli.scan -> axleScribe.cli.protocol "Issues targeted diagnostic reque
 axleScribe.cli.protocol -> axleScribe.cli.guard "Submits outgoing tester frames" "Classic CAN"
 axleScribe.cli.guard -> axleScribe.cli.bus "Forwards allowed frames" "CanAdapter"
 axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulator" "Virtual CAN"
+axleScribe.cli.command -> axleScribe.cli.clearing "Reviews the selection, confirms and coordinates clearing" "Rust function call"
+axleScribe.cli.command -> axleScribe.cli.clearRun "Records and inspects local run evidence" "Rust function call"
+axleScribe.cli.clearing -> axleScribe.cli.scan "Reads identity and faults before and after the action" "Rust function call"
+axleScribe.cli.clearing -> axleScribe.cli.car "Matches evidence and changes only the selected in-memory records" "Shared fixture state"
 
 axleScribe.cli.command -> axleScribe.cli.importer "Passes saved report bytes" "Rust function call"
 axleScribe.cli.command -> axleScribe.cli.opticalReport "Parses a saved Standard table for local output" "Rust function call, text or JSON"

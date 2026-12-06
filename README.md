@@ -2,10 +2,13 @@
 
 [![CI](https://github.com/Dezoxy/axlescribe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dezoxy/axlescribe/actions/workflows/ci.yml)
 
-A read-only diagnostic scan for Volkswagen group MQB cars (2013 and later:
+A diagnostic scan tool for Volkswagen group MQB cars (2013 and later:
 Golf 7, Octavia 3, Leon 3, A3 8V and their siblings). It finds the control
 modules a car has, reads what each one says about itself, and reads its
-stored faults. It never writes to a module.
+stored faults. Scans are read-only.
+
+A separate clearing workflow changes only the in-memory fault fixtures.
+See [simulated clearing](docs/diagnostics.md#clear-selected-simulated-faults).
 
 AxleScribe runs an MQB simulation and imports, inspects and compares saved
 English VCDS/Badrax Auto-Scan files. It also inspects and compares saved classic
@@ -167,7 +170,8 @@ No answer from:
 | Saved Standard optical bus diagnostics | Inspect the printed MOST controller labels and electrical and optical outcomes. [Optical report format](docs/diagnostics.md#inspect-a-saved-optical-bus-report) |
 | JSON output | Versioned diagnostic report for import and simulation, and versioned inspection and comparison results |
 | Saved coding | Import and inspect display the printed coding for a controller and its numbered subsystems. |
-| Coding changes, adaptation changes and fault clearing | Planned workshop functions. The current CLI supports read-only diagnostics. |
+| Selected fault clearing | Simulated Engine and Central Electrics only, with confirmed selection, guarded readback and a local run journal |
+| Live fault clearing, coding changes and adaptation changes | Planned workshop functions |
 
 ## Documentation
 
