@@ -14,7 +14,7 @@ component axleScribe.cli "ScanComponents" "How does a diagnostic request reach a
     autoLayout tb 120 90
 }
 
-component axleScribe.cli "ImportComponents" "How does the CLI import a saved report?" {
-    include axleScribe.cli.command axleScribe.cli.importer axleScribe.cli.report
+component axleScribe.cli "ImportComponents" "How does the CLI import and compare saved reports?" {
+    include axleScribe.cli.command axleScribe.cli.importer axleScribe.cli.report axleScribe.cli.comparison
     autoLayout lr
 }

@@ -1,8 +1,9 @@
-axleScribe = softwareSystem "AxleScribe" "Reads saved Auto-Scans and simulates diagnostic scans." {
-    cli = container "Diagnostic CLI" "Imports files and runs simulated scans in one local process." "Rust" "Layer Scan" {
+axleScribe = softwareSystem "AxleScribe" "Reads and compares saved Auto-Scans and simulates diagnostic scans." {
+    cli = container "Diagnostic CLI" "Imports and compares files and runs simulated scans in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, prints the report and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
         report = component "Diagnostic report" "Holds source, controller evidence and faults for rendering or JSON." "Rust and serde" "Layer Scan"
+        comparison = component "Saved scan comparison" "Matches addresses and classifies differences using available evidence." "Rust" "Layer Scan"
         scan = component "Scan engine" "Discovers modules and reads identification and fault codes." "Rust" "Layer Scan"
         protocol = component "Tester protocol stack" "Encodes requests and decodes replies." "automotive, UDS over ISO-TP" "Layer Scan"
         guard = component "Frame guard" "Checks outgoing frames against the allowlist." "CanAdapter wrapper" "Layer Scan"
@@ -11,7 +12,7 @@ axleScribe = softwareSystem "AxleScribe" "Reads saved Auto-Scans and simulates d
     }
 }
 
-operator -> axleScribe.cli "Opens a saved Auto-Scan or starts a simulated scan" "Terminal"
+operator -> axleScribe.cli "Imports or compares saved Auto-Scans or starts a simulated scan" "Terminal"
 
 axleScribe.cli.command -> axleScribe.cli.scan "Starts a scan" "Rust function call"
 axleScribe.cli.scan -> axleScribe.cli.protocol "Issues targeted diagnostic requests" "Rust library API"
@@ -22,3 +23,6 @@ axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulato
 axleScribe.cli.command -> axleScribe.cli.importer "Passes saved report bytes" "Rust function call"
 axleScribe.cli.importer -> axleScribe.cli.report "Builds a versioned report" "Rust data"
 axleScribe.cli.command -> axleScribe.cli.report "Formats evidence from import or simulation" "Text or JSON"
+
+axleScribe.cli.command -> axleScribe.cli.comparison "Requests a before and after comparison" "Rust function call"
+axleScribe.cli.comparison -> axleScribe.cli.report "Reads two imported reports" "Rust data"

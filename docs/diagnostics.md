@@ -1,6 +1,6 @@
 # Diagnostic reference
 
-The CLI imports saved English Auto-Scans and scans a simulated MQB car. For the quick start and capability
+The CLI imports and compares saved English Auto-Scans and scans a simulated MQB car. For the quick start and capability
 status, see the [repository README](../README.md).
 
 ## Saved Auto-Scan import
@@ -27,9 +27,49 @@ remain in their source representation.
 For an import, exit 0 means the file has an end marker and every detailed
 controller section has a consistent fault result. Listed-only controllers
 may still be unread. Exit 1 means an incomplete report (still printed),
-or invalid/unreadable input (error on stderr). Exit 2 means invalid usage.
+or invalid/unreadable input (error on stderr). If a controller section
+repeats, its first section supplies the available observations and its fault
+list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
+
+## Compare saved scans
+
+Run `axlescribe compare [--json] <BEFORE> <AFTER>`. Supply the earlier
+file first. Both inputs use the import format and size limit above.
+The command reads both files locally and prints the comparison.
+
+Different known VINs reject the comparison. A missing VIN produces a
+warning and permits comparison by logical controller address. If both
+reports give a part number (software or hardware) or serial and the values
+conflict, the output shows each controller's identifiers and fault records
+separately. A conflict alone cannot establish that someone replaced a module.
+
+For matching addresses, the comparison groups observations by the printed
+fault code, preserving leading zeros. Each address shows both controller read
+states and gateway statuses. A missing address means the file contains no
+observation for it. A scan plan alone supplies no controller or fault evidence.
+
+| Outcome | Evidence |
+| --- | --- |
+| `new` | Seen after and absent from a fully read earlier fault list |
+| `still_reported` | Seen on both sides, including in a partial list |
+| `no_longer_reported` | Seen before and absent from a fully read later fault list |
+| `unknown_before` or `unknown_after` | Seen on one side and the other side has insufficient evidence |
+
+Comparison JSON version 1 contains `schema_version`, `complete`,
+`before_vin`, `after_vin`, `warnings` and `controllers`. Each controller
+has nullable before/after observations and read-state and gateway-status
+change flags. An unavailable comparison yields a null flag. The `faults.kind`
+field is `compared` with a list of codes, or `identity_changed` with separate
+before/after records. Repeated codes retain every observation. A code's
+`status_changed` is available only for one reported status on each side.
+
+Exit 0 means both files imported completely, including when faults differ,
+identity changes, or a gateway entry has no detailed read. Exit 1 prints a
+partial comparison on stdout if either recognized file was incomplete.
+Unreadable files, invalid reports and VIN mismatches produce an error on
+stderr and no comparison. Exit 2 indicates incorrect usage.
 
 ## How it works
 
@@ -86,7 +126,8 @@ report `incomplete` fields or `faults not read`.
 |---|---|
 | [src/autoscan.rs](../src/autoscan.rs) | English text decoding and offline report parsing |
 | [src/report.rs](../src/report.rs) | Shared report, simulation projection and schema version |
-| [src/import_cli.rs](../src/import_cli.rs) | File input, output formats and import exit status |
+| [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
+| [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |
 | [src/lib.rs](../src/lib.rs) | The crate's module declarations |
 | [src/scan.rs](../src/scan.rs) | The scan and the text report |

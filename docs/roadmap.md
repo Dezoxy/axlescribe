@@ -87,23 +87,22 @@ and says it lacks generic serial pass-through. [HEX-V2 specifications][hex-v2]
 The owner selected one Cargo package with a Rust library and a thin CLI.
 The file importer and simulated scan engine are independent sources. Both
 can supply a versioned diagnostic report to future desktop and web views.
-The CLI reads one file, prints text or JSON with available identifiers, and
-exits. It holds the report in memory for that invocation.
+The CLI reads one saved file for import or two for comparison. It keeps
+the reports in memory and prints text or JSON with available identifiers.
 
 | Stage | Result and next evidence |
 | --- | --- |
 | Saved report import | Implemented in the CLI. Read English UTF-8 or Windows-1252 reports, preserve unread results, fault status and freeze frames, and expose schema version 1. See the [CLI contract](diagnostics.md#saved-auto-scan-import). |
-| Compare reports | Next offline feature. Compare the same controller across two reports and keep missing evidence explicit. |
+| Compare reports | Implemented in the CLI. Match vehicle and controller identity, compare gateway and fault status, and preserve unknown results. See the [comparison contract](diagnostics.md#compare-saved-scans). |
 | Live transport | The remaining milestone 2a question is whether the installed pack offers a supported interface for live reads. Milestone 2b covers bench verification. |
 | Desktop and web | Reuse the Rust report and comparison logic. Pick UI frameworks at the corresponding milestones. |
 
 ## Proposed implementation order
 
-1. **CLI first.** The current CLI already runs a simulated scan. Its first offline task
-   is reading one saved Badrax report and printing a summary.
-   An interrupted scan must leave unread fault results unknown. Next,
-   compare two saved scans locally. Use the CLI again for the approved
-   HEX-V2 bench checks and the first read-only Q3 scan.
+1. **CLI first.** The CLI runs a simulated scan, imports a saved Badrax
+   report and compares two saved scans locally. An interrupted scan
+   preserves unknown fault results. The live milestones use the CLI for
+   approved HEX-V2 bench checks and the first read-only Q3 scan.
 2. **Mac desktop UI next.** Add a file picker, controller and fault details,
    and a side-by-side comparison using the same Rust report data. The
    desktop workflow can start with saved files while hardware work continues.

@@ -7,7 +7,7 @@ Golf 7, Octavia 3, Leon 3, A3 8V and their siblings). It finds the control
 modules a car has, reads what each one says about itself, and reads its
 stored faults. It never writes to a module.
 
-AxleScribe runs an MQB simulation and imports saved English VCDS/Badrax
+AxleScribe runs an MQB simulation and imports and compares saved English VCDS/Badrax
 Auto-Scan files. Live adapter support is planned. The import runs offline
 and displays available vehicle identifiers by default.
 
@@ -16,6 +16,12 @@ Read a saved report as text or versioned JSON:
 ```bash
 cargo run --locked -- import tests/fixtures/sim-autoscan.txt
 cargo run --locked -- import --json tests/fixtures/sim-autoscan.txt
+```
+
+Compare an earlier and a later scan. Add `--json` for script output.
+
+```bash
+cargo run --locked -- compare tests/fixtures/sim-autoscan.txt tests/fixtures/sim-followup.txt
 ```
 
 Run the simulated scanner:
@@ -64,7 +70,8 @@ No answer from:
 | A USB CAN adapter | Not started |
 | Fault text ("what does 9453074 mean") | Not started; needs a catalogue per module |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
-| JSON output | Schema version 1 for import and simulation |
+| Saved scan comparison | Compare controller reads, gateway status and reported faults across two English exports |
+| JSON output | Versioned diagnostic report for import and simulation, and a separate versioned comparison |
 | Coding, adaptation, clearing faults, anything that writes | Out of scope |
 
 ## Documentation
