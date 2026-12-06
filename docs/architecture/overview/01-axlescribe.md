@@ -34,4 +34,4 @@ assumptions. Confirm the Q3's gateway and module behavior against a reference
 scan or trace before treating the simulation as evidence of car coverage.
 See the [roadmap][roadmap].
 
-[roadmap]: https://github.com/Dezoxy/car-scan/blob/main/docs/roadmap.md
+[roadmap]: https://github.com/Dezoxy/axlescribe/blob/main/docs/roadmap.md

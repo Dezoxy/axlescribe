@@ -1,5 +1,5 @@
 name = "code-reviewer"
-description = "Review a car-scan diff for correctness, compatibility, maintainability and missing regression coverage."
+description = "Review an AxleScribe diff for correctness, compatibility, maintainability and missing regression coverage."
 developer_instructions = """
 Read AGENTS.md and review the assigned diff and relevant callers and tests.
 Check Rust behavior at the CLI, scan and reporting boundaries. Give findings

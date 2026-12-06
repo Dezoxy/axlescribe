@@ -1,9 +1,9 @@
 ---
-name: car-scan-docs-sync
-description: Audit a car-scan diff for stale documentation after changing CLI behavior, tests, CI gates, diagnostic capabilities, or agent instructions.
+name: axlescribe-docs-sync
+description: Audit an AxleScribe diff for stale documentation after changing CLI behavior, tests, CI gates, diagnostic capabilities, or agent instructions.
 ---
 
-# Sync car-scan documentation
+# Sync AxleScribe documentation
 
 Adapted from the development base's `docs-sync` skill.
 

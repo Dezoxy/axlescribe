@@ -1,6 +1,6 @@
 # Security policy
 
-car-scan is a command-line tool that reads diagnostic data from a car. Today
+AxleScribe is a command-line tool that reads diagnostic data from a car. Today
 it runs against a built-in simulated car only. Nothing is deployed, and the
 repository holds invented data only.
 

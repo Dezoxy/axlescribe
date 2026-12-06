@@ -9,9 +9,9 @@ use std::time::Duration;
 use automotive::StreamExt;
 use automotive::can::{AsyncCanAdapter, Identifier};
 use automotive::transports::isotp::{IsoTP, IsoTPConfig};
-use car_scan::modules::{self, GATEWAY_REQUEST_ID};
-use car_scan::scan::{Discovery, ModuleReport, ScanOptions, ScanReport, scan};
-use car_scan::vbus;
+use axlescribe::modules::{self, GATEWAY_REQUEST_ID};
+use axlescribe::scan::{Discovery, ModuleReport, ScanOptions, ScanReport, scan};
+use axlescribe::vbus;
 
 const CLUSTER: u32 = 0x714;
 

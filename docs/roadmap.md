@@ -17,8 +17,8 @@ still need verification. [Platform background][q3-platform] ·
 | Milestone | Done when |
 | --- | --- |
 | **1. Establish Q3 diagnostic coverage** | Review the sibling project evidence below. Record the source for each controller identity, address and protocol, and mark unknowns. Exercise successful and interrupted gateway discovery with synthetic fixtures. Report unsupported and unread modules explicitly. |
-| **2a. Use the existing Badrax pack with car-scan** | Demonstrate an offline workflow for reading a saved scan from the pack. Show its source and preserve partial results. Document whether the installed pack offers a supported interface for requesting a live read. |
-| **2b. Prove live HEX-V2 access from car-scan** | Establish how the selected integration lets car-scan enforce its frame guard. On an approved bench, verify one read request and response, disconnect handling, and whether the cable can distinguish an unconfirmed send from a confirmed send with no reply. |
+| **2a. Use the existing Badrax pack with AxleScribe** | Demonstrate an offline workflow for reading a saved scan from the pack. Show its source and preserve partial results. Document whether the installed pack offers a supported interface for requesting a live read. |
+| **2b. Prove live HEX-V2 access from AxleScribe** | Establish how the selected integration lets AxleScribe enforce its frame guard. On an approved bench, verify one read request and response, disconnect handling, and whether the cable can distinguish an unconfirmed send from a confirmed send with no reply. |
 | **3. Read faults on the parked Q3** | Run a separately approved, narrowly scoped read-only scan. Compare module identification and DTCs with a reference tool. The scan reports refused, unread and unsupported results explicitly. |
 | **4. Deliver the interfaces** | The desktop app, terminal UI and local web app each use the same Rust scan engine and report. Start in simulation, then validate each interface against the supported read-only workflow. |
 | **5. Validate and release bulk clearing** | After the owner approves a separate clearing design, test the operation against simulation and a bench before any approved trial on the parked Q3. The operator can select multiple eligible modules and see the outcome for each one. |
@@ -63,7 +63,7 @@ and redistribution, and the limits of the HEX-V2.
 
 The sibling project records a completed Q3 scan with the installed Badrax
 VCDS v1.6 app and this cable. On session close, the pack exports its scans
-under `Documents/VCDS Logs`. That gives car-scan a file it can read while
+under `Documents/VCDS Logs`. That gives AxleScribe a file it can read while
 the cable is disconnected. The [Q3 coverage inventory](q3-coverage.md)
 records which controllers appeared in complete and interrupted scans.
 
@@ -74,7 +74,7 @@ unread results, including the case where discovery ended before the first
 controller section. This workflow uses the owner's existing installation.
 
 For live scanning, first establish whether the pack exposes a documented
-interface that car-scan may use and what control it gives over outgoing
+interface that AxleScribe may use and what control it gives over outgoing
 requests. The existing export demonstrates file exchange only. If the
 pack cannot provide the required frame control, review the native adapter
 option with the owner before choosing a live integration. Native access

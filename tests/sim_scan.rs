@@ -2,11 +2,11 @@
 
 use std::time::Duration;
 
-use car_scan::dtc::DtcState;
-use car_scan::ident;
-use car_scan::scan::{Discovery, ModuleReport, ScanOptions, ScanReport, scan};
-use car_scan::sim::{self, SimCar, SimEcu};
-use car_scan::vbus;
+use axlescribe::dtc::DtcState;
+use axlescribe::ident;
+use axlescribe::scan::{Discovery, ModuleReport, ScanOptions, ScanReport, scan};
+use axlescribe::sim::{self, SimCar, SimEcu};
+use axlescribe::vbus;
 
 fn quick() -> ScanOptions {
     ScanOptions {
@@ -164,7 +164,7 @@ async fn an_empty_bus_gives_an_empty_report_not_an_error() {
     assert_eq!(report.discovery, Discovery::TableSweep);
     assert!(report.modules.is_empty());
     assert_eq!(report.vin, None);
-    assert_eq!(report.silent.len(), car_scan::modules::KNOWN.len());
+    assert_eq!(report.silent.len(), axlescribe::modules::KNOWN.len());
     // An empty answer is said out loud and is not a scan to rely on.
     assert_eq!(report.sweep_reason.as_deref(), Some("no answer"));
     assert!(report.is_unreliable());

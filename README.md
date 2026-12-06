@@ -1,6 +1,6 @@
-# car-scan
+# AxleScribe
 
-[![CI](https://github.com/Dezoxy/car-scan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dezoxy/car-scan/actions/workflows/ci.yml)
+[![CI](https://github.com/Dezoxy/axlescribe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dezoxy/axlescribe/actions/workflows/ci.yml)
 
 A read-only diagnostic scan for Volkswagen group MQB cars (2013 and later:
 Golf 7, Octavia 3, Leon 3, A3 8V and their siblings). It finds the control
@@ -11,7 +11,7 @@ stored faults. It never writes to a module.
 supported yet, and nothing here has been tried on a real car.
 
 ```bash
-cargo run -- --sim
+cargo run --locked --bin axlescribe -- --sim
 ```
 
 An excerpt of what that prints; `...` marks lines left out:

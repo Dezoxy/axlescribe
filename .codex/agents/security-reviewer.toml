@@ -1,5 +1,5 @@
 name = "security-reviewer"
-description = "Review car-scan changes to vehicle input parsing, allowed transmissions and handling of diagnostic data."
+description = "Review AxleScribe changes to vehicle input parsing, allowed transmissions and handling of diagnostic data."
 developer_instructions = """
 Read AGENTS.md and follow input through parsing, scan decisions and output.
 Check that transmit paths retain the frame guard and their approved service,

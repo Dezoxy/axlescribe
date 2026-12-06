@@ -1,4 +1,4 @@
-carScan = softwareSystem "car-scan" "Reads identification and fault codes from a simulated car." {
+axleScribe = softwareSystem "AxleScribe" "Reads identification and fault codes from a simulated car." {
     cli = container "Diagnostic CLI" "Runs the scanner and the simulated car in one process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, prints the report and sets the exit status." "Rust CLI" "Layer Scan"
         scan = component "Scan engine" "Discovers modules and reads identification and fault codes." "Rust" "Layer Scan"
@@ -9,10 +9,10 @@ carScan = softwareSystem "car-scan" "Reads identification and fault codes from a
     }
 }
 
-operator -> carScan.cli "Starts a simulated scan and reads the report" "Terminal"
+operator -> axleScribe.cli "Starts a simulated scan and reads the report" "Terminal"
 
-carScan.cli.command -> carScan.cli.scan "Starts a scan" "Rust function call"
-carScan.cli.scan -> carScan.cli.protocol "Issues targeted diagnostic requests" "Rust library API"
-carScan.cli.protocol -> carScan.cli.guard "Submits outgoing tester frames" "Classic CAN"
-carScan.cli.guard -> carScan.cli.bus "Forwards allowed frames" "CanAdapter"
-carScan.cli.bus -> carScan.cli.car "Delivers tester frames to the simulator" "Virtual CAN"
+axleScribe.cli.command -> axleScribe.cli.scan "Starts a scan" "Rust function call"
+axleScribe.cli.scan -> axleScribe.cli.protocol "Issues targeted diagnostic requests" "Rust library API"
+axleScribe.cli.protocol -> axleScribe.cli.guard "Submits outgoing tester frames" "Classic CAN"
+axleScribe.cli.guard -> axleScribe.cli.bus "Forwards allowed frames" "CanAdapter"
+axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulator" "Virtual CAN"

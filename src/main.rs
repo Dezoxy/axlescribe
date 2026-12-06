@@ -1,13 +1,13 @@
 use std::process::ExitCode;
 
-use car_scan::scan::{ScanOptions, scan};
-use car_scan::sim::{self, SimCar};
-use car_scan::vbus;
+use axlescribe::scan::{ScanOptions, scan};
+use axlescribe::sim::{self, SimCar};
+use axlescribe::vbus;
 
 const USAGE: &str = "\
-car-scan: read-only diagnostic scan for Volkswagen group MQB cars
+AxleScribe: read-only diagnostic scan for Volkswagen group MQB cars
 
-Usage: car-scan --sim [--extended-session]
+Usage: axlescribe --sim [--extended-session]
 
   --sim                Scan the built-in simulated car. Required for now:
                        no hardware adapter is supported yet.
@@ -35,13 +35,13 @@ async fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             other => {
-                eprintln!("car-scan: unknown argument '{other}'\n\n{USAGE}");
+                eprintln!("axlescribe: unknown argument '{other}'\n\n{USAGE}");
                 return ExitCode::from(2);
             }
         }
     }
     if !simulated {
-        eprintln!("car-scan: no hardware adapter is supported yet; run with --sim\n\n{USAGE}");
+        eprintln!("axlescribe: no hardware adapter is supported yet; run with --sim\n\n{USAGE}");
         return ExitCode::from(2);
     }
 
@@ -49,7 +49,7 @@ async fn main() -> ExitCode {
     let _car = match SimCar::start(car_end, sim::demo_car()) {
         Ok(car) => car,
         Err(error) => {
-            eprintln!("car-scan: could not start the simulated car: {error}");
+            eprintln!("axlescribe: could not start the simulated car: {error}");
             return ExitCode::FAILURE;
         }
     };
