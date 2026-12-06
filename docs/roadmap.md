@@ -57,11 +57,13 @@ selects the USB configuration used for Windows RNDIS networking. In the sibling
 `vag-cars-upgrade` repository, see `docs/odis/vnci-mac-usb-fix.md` and the
 quirk source at `scripts/macos/VNCIPreferRNDIS.kext/Contents/Info.plist`.
 
-The sibling repository's `sessions/2026-10-19-vnci-cache-bypass-success.md`
+The sibling checkout's local archive at
+`sessions/2026-10-19-vnci-cache-bypass-success.md`
 records an ODIS Engineering PC-to-interface connection through Parallels
 with the OBD plug disconnected. That test used Windows RNDIS and a modified
-VW D-PDU 34.0.0 driver. AxleScribe has no verified VNCI transport. Raw CAN visibility, pre-send frame control and CAN send
-confirmation remain unverified. Step 19 requires a transport that lets the
+VW D-PDU 34.0.0 driver. AxleScribe has no verified VNCI transport. Raw CAN
+visibility, pre-send frame control and CAN send confirmation remain unverified.
+Step 19 requires a transport that lets the
 current guard check raw frames before transmission and distinguishes an
 unconfirmed send from a confirmed send with no reply.
 
