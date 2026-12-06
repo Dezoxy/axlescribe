@@ -2,6 +2,7 @@ axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS reports, logs an
     cli = container "Diagnostic CLI" "Works with saved diagnostic files and runs simulated scans in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
+        opticalReport = component "Optical bus report parser" "Reads a saved Standard diagnostic table and preserves printed controller labels and electrical and optical outcomes." "Rust and serde" "Layer Scan"
         blockMap = component "Measuring-block map parser and comparison" "Parses classic VCDS CSV, preserves metadata and ordered field observations, and compares saved maps by printed group identifier." "Rust and serde" "Layer Scan"
         measurementLog = component "Measurement log parser and replay" "Reads saved named and legacy VCDS logs and orders readings by timestamp within each recording section." "Rust and serde" "Layer Scan"
         measurementRecorder = component "Synthetic measurement recorder" "Serializes synthetic observations and virtual timestamps in the replay CSV format." "Rust and csv" "Layer Simulation"
@@ -26,6 +27,7 @@ axleScribe.cli.guard -> axleScribe.cli.bus "Forwards allowed frames" "CanAdapter
 axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulator" "Virtual CAN"
 
 axleScribe.cli.command -> axleScribe.cli.importer "Passes saved report bytes" "Rust function call"
+axleScribe.cli.command -> axleScribe.cli.opticalReport "Parses a saved Standard table for local output" "Rust function call, text or JSON"
 axleScribe.cli.command -> axleScribe.cli.blockMap "Parses saved map bytes and formats the result" "Rust function call, text or JSON"
 axleScribe.cli.command -> axleScribe.cli.measurementLog "Parses and orders saved measurement readings for output" "Rust function call, text or JSON"
 axleScribe.cli.command -> axleScribe.cli.measurementRecorder "Provides a staging writer for a new local CSV" "Rust function call"

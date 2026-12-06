@@ -150,6 +150,54 @@ require K-line, while Ross-Tech documents HEX-V2 coverage exceptions such
 as Lamborghini models requiring HEX-NET. Start with this Q3 and record
 adapter limitations as coverage expands. [HEX-V2 compatibility][hex]
 
+## Specialist diagnostics and post-Q3 evidence
+
+For roadmap step 48, MOST has the clearest public evidence for an offline
+result fixture. Each live function requires a compatible controller and
+a separately verified case.
+
+- **MOST optical bus.** The Q3 report identifies gateway `19` and
+  infotainment `5F`. The MOST ring and optical test remain unverified.
+  Ross-Tech requires an actual MOST network and specifies HEX-V2 or
+  HEX-NET for UDS gateways. It documents plain-text export. The linked
+  A4 B8 report is pasted public output with electrical and optical
+  columns. A raw export and Q3 case remain unavailable.
+  [Optical bus manual][optical] · [Pasted A4 B8 report][optical-case]
+- **Battery history.** A controller must store supported history data,
+  usually at `19` or `61`. The Q3 inventory includes `19` and has no
+  observed `61`. History capability at `19` is unverified. Ross-Tech
+  documents raw export to Logs and shows the Toolbox UI. A usable raw
+  sample remains unavailable. [History data manual][history-data]
+- **EDC15/16 mileage.** Ross-Tech supports selected EDC15/16 engine ECUs.
+  The Q3 report identifies a UDS 2.0 TDI engine ECU. A compatible controller
+  variant and separate ECU mileage result remain unverified. The manual
+  shows the UI without a saved-result format. [Mileage manual][mileage]
+- **Legacy TDI timing graph.** The graph requires a supported VE
+  rotary-pump TDI and matching timing curve. It uses Basic Settings,
+  which is outside the approved frame policy. The Q3 evidence contains
+  no matching case or saved graph result. [Timing checker][timing]
+
+For roadmap step 49, all four post-Q3 candidates lack a target-specific
+vehicle capture in the repository. The HEX-V2 is vendor-supported for
+dual K-line. Legacy CSV replay supplies file-format evidence, and its
+samples do not establish the vehicle transport. Ross-Tech documents
+HEX-V2 support for Crafter 2E/2F, whose CAN/UDS diagnostics use different
+logical addresses and lack the conventional VW gateway. Dual-ECU support
+needs a target with both engine controllers observed. Ross-Tech shows
+combined measurements at `31` on a dual-ECU vehicle. DoIP requires a
+compatible interface, such as the HN2 HEX-NET for VCDS. The next vehicle
+and adapter remain owner decisions. [HEX-V2 compatibility][hex] ·
+[Crafter 2E/2F][crafter] · [Dual-ECU measuring blocks][dual-ecu] ·
+[HEX-NET DoIP][hex-net]
+
 [autoscan]: https://www.ross-tech.com/vcds/tour/autoscan.php
 [hex]: https://www.ross-tech.com/vcds/hex-v2.php
 [terms]: https://store.ross-tech.com/store-terms-and-conditions/
+[optical]: https://www.ross-tech.com/vcds/tour/optical-bus.html
+[optical-case]: https://forums.ross-tech.com/index.php?threads/37759/
+[history-data]: https://www.ross-tech.com/vcds/tour/history-data.php
+[mileage]: https://register.ross-tech.com/vcds/tour/EDC-15-Mileage.php
+[timing]: https://www.register.ross-tech.com/vag-scope/TDIGraph.php
+[crafter]: https://wiki.ross-tech.com/wiki/index.php/VW_Crafter_%282E%29
+[dual-ecu]: https://www.register.ross-tech.com/vcds/tour/m-blocks.php
+[hex-net]: https://www.register.ross-tech.com/vcds/hex-net.php

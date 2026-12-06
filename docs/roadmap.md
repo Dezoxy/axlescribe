@@ -250,8 +250,17 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 
 ### Specialist and wider vehicle coverage
 
-48. **Prioritize specialist diagnostics by controller evidence.** Record compatibility and exercise an available supported case for each selected tool among MOST optical-bus diagnostics, battery history, EDC15/16 mileage and the legacy TDI timing graph.
-49. **Prioritize post-Q3 vehicle families.** Rank K-line, dual-ECU, Crafter/LT3 and DoIP/HEX-NET by available vehicle evidence and record the next owner-approved target and adapter.
+48. **Prioritize specialist diagnostics by controller evidence.** The
+    [Q3 inventory](q3-coverage.md#specialist-diagnostics-and-post-q3-evidence)
+    records prerequisites for all four tools.
+    [Saved Standard optical bus report inspection](diagnostics.md#inspect-a-saved-optical-bus-report)
+    is implemented and verified on two public outputs. Other modes,
+    live specialist diagnostics and verification against an equipped
+    target vehicle remain open.
+49. **Prioritize post-Q3 vehicle families.** The inventory records
+    available evidence for K-line, dual-ECU, Crafter/LT3 and DoIP/HEX-NET.
+    No family has a validated target-specific scan in this repository.
+    The next vehicle and adapter await an owner selection.
 50. **Validate the next read-only vehicle target.** Record coverage per chassis, controller variant, adapter and operation. Validate synthetic cases and compare approved live results with a reference tool before claiming coverage.
 
 ## Product milestones and interface order
