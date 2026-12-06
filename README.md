@@ -79,6 +79,7 @@ adds what is specific to Volkswagen and the scan itself.
 | `tests/sim_scan.rs` | End-to-end tests: the real scan against the simulated car |
 | `tests/readonly.rs` | Records every frame a scan transmits and checks each is a read |
 | `tests/misbehaving.rs` | Modules that refuse, answer badly or go quiet |
+| `tests/cli.rs` | The built binary: flags, output streams and exit status |
 
 The module addresses and data identifiers come from public sources
 (open-source tools and published traces), not from a car of ours. Treat

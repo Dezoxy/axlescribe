@@ -92,7 +92,7 @@ re-copy.
 - **Rules** in `.claude/rules/common/` always load. They were written for
   web stacks, so where they and this file disagree, this file wins:
   - 80% coverage is not a gate here; no coverage tool is installed.
-  - There is no end-to-end tier beyond the three files in `tests/`.
+  - There is no end-to-end tier beyond the files in `tests/`.
   - `tdd-guide` is not shipped: tests-first work goes to `implementer`.
   - There is no `architecture-docs` skill: record a decision in README.md.
   - Exposed credentials are reported to the owner; rotation is the
