@@ -1,4 +1,8 @@
-//! Offline importer for VCDS classic measuring-block CSV maps.
+//! Offline importer and comparison for VCDS classic measuring-block CSV maps.
+
+mod comparison;
+
+pub use comparison::{BlockMapComparison, compare};
 
 use std::fmt;
 
@@ -36,7 +40,7 @@ struct Group {
     fields: Vec<Field>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 struct Field {
     value: String,
     data_type: String,

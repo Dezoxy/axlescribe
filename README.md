@@ -8,7 +8,7 @@ modules a car has, reads what each one says about itself, and reads its
 stored faults. It never writes to a module.
 
 AxleScribe runs an MQB simulation and imports, inspects and compares saved
-English VCDS/Badrax Auto-Scan files. It also reads saved classic
+English VCDS/Badrax Auto-Scan files. It also inspects and compares saved classic
 measuring-block maps and replays saved VCDS measurement logs. Live
 adapter support is planned. File commands run
 offline and may display vehicle identifiers.
@@ -45,6 +45,15 @@ cargo run --locked -- inspect-block-map tests/fixtures/sim-classic-block-map.csv
 
 Use `--json` for the ordered field/type pairs and `--output <PATH>` to
 save the result. See the [block-map format](docs/diagnostics.md#inspect-a-classic-measuring-block-map).
+
+Compare two saved classic maps by supplying the earlier capture first.
+
+```bash
+cargo run --locked -- compare-block-maps before.csv after.csv
+```
+
+See [classic map comparison](docs/diagnostics.md#compare-classic-measuring-block-maps)
+for how the command handles duplicate groups and partial files.
 
 Replay a saved measurement log in timestamp order. If a file contains
 several recordings, each section keeps its own timeline.
@@ -132,6 +141,7 @@ No answer from:
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
 | Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |
 | Saved scan comparison | Compare controller reads, gateway status and reported faults across two English exports |
+| Saved classic measuring-block maps | Inspect or compare English classic CSV maps offline |
 | JSON output | Versioned diagnostic report for import and simulation, and versioned inspection and comparison results |
 | Coding, adaptation, clearing faults, anything that writes | Out of scope |
 

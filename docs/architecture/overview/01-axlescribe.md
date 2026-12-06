@@ -31,6 +31,10 @@ For measuring-block map inspection, the command passes classic VCDS CSV
 bytes to the block-map parser. It preserves the file metadata, ordered
 group rows, field values and parsing completeness in a map report. The CLI
 uses the existing text, JSON and local export path for that report.
+For map comparison, the same parser reads both inputs. The block-map
+component matches printed group identifiers, compares fields by position
+where each capture has one occurrence, and retains duplicates and
+warnings for review.
 
 For measurement replay, the parser processes sections in file order and
 orders readings inside each section by each signal's own timestamp. The

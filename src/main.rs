@@ -23,6 +23,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
        axlescribe inspect-block-map [--json] [--output <PATH>] <FILE>
+       axlescribe compare-block-maps [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe inspect-profile <FILE> <CODE> [--json] [--output <PATH>]
        axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
@@ -38,6 +39,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
   inspect-block-map    Read a saved classic VCDS measuring-block CSV map.
+  compare-block-maps   Compare groups and fields in two saved classic maps.
   inspect-profile      Show matching entries from a local VCDS chassis profile file.
   replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
@@ -87,6 +89,7 @@ async fn main() -> ExitCode {
             "import"
                 | "inspect"
                 | "inspect-block-map"
+                | "compare-block-maps"
                 | "inspect-profile"
                 | "replay-log"
                 | "compare"

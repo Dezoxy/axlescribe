@@ -148,6 +148,36 @@ row, and earlier valid groups remain available. Incorrect usage exits 2.
 The usual `--output` behavior saves complete or partial results to a new
 file and refuses an occupied destination.
 
+## Compare classic measuring-block maps
+
+```bash
+axlescribe compare-block-maps before.csv after.csv
+axlescribe compare-block-maps --json --output map-changes.json before.csv after.csv
+```
+
+Both inputs use the [classic CSV layout](#inspect-a-classic-measuring-block-map).
+Supply the earlier capture first. The comparison matches printed group
+identifiers exactly, including leading zeros. Groups follow their first
+appearance in the earlier capture, followed by new identifiers in the
+later capture's order. A group with one row in each capture is compared
+by field position using the printed value and data type. Differences in
+controller labels produce a warning so you can verify the source.
+
+JSON v1 uses source `vcds_classic_measuring_block_csv_comparison`.
+The top-level `before` and `after` retain controller text, date,
+completeness and parser warnings. Each group reports its `state` and
+the ordered occurrences on both sides. A group can be `unchanged`,
+`changed`, `observed_before_only`, `observed_after_only`, or
+`ambiguous` when either file repeats its identifier. One-sided groups
+describe the saved observations. For changed fields, `field_changes`
+uses a one-based `position` and a JSON null for an absent field.
+
+Exit 0 means both files parsed completely. A recoverable partial file
+still produces a comparison with `complete: false` and exit 1. An
+unreadable or unrecognized file or a failed output write also exits 1
+with an error on stderr. Incorrect usage exits 2. `--output` writes
+complete and partial results to a new file and refuses occupied paths.
+
 ## Inspect saved controllers
 
 Run `axlescribe inspect [--json] <FILE> [<ADDRESS>]`. The command uses the
