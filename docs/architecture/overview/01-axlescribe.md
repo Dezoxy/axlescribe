@@ -45,6 +45,11 @@ Future interfaces can consume the same result.
    its exit status. Missing fields or unread faults can still appear in a
    report with a successful exit status. An unread fault list is unknown.
 
+The CLI also exposes two narrower operations on the same virtual bus.
+Listing modules reads the gateway installation list without a fallback
+sweep. Direct selection resolves a logical address through the known
+module table and sends the scan's guarded reads to that controller only.
+
 ![Diagnostic request path inside the CLI](embed:ScanComponents)
 
 ### Evidence and next milestone

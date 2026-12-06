@@ -203,3 +203,108 @@ fn without_sim_it_refuses_and_exits_2_since_no_adapter_is_supported() {
     );
     assert_eq!(stdout(&output), "", "no scan output");
 }
+
+#[test]
+fn the_simulator_lists_gateway_entries_with_their_logical_addresses() {
+    let output = axlescribe(&["--sim", "--list-modules"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains("08") && text.contains("Climate control"),
+        "{text}"
+    );
+    assert!(text.contains("0x90"), "{text}");
+    assert!(!text.contains("P0301"), "{text}");
+
+    let output = axlescribe(&["--sim", "--list-modules", "--json"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON installation list");
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["source"], "simulation");
+    assert_eq!(json["outcome"], "available");
+    let nodes = json["nodes"].as_array().unwrap();
+    assert!(nodes.iter().any(|entry| {
+        entry["node"] == 0x46 && entry["address"] == "08" && entry["status"] == "known"
+    }));
+    assert!(nodes.iter().any(|entry| {
+        entry["node"] == 0x90 && entry["status"] == "unsupported" && entry["address"].is_null()
+    }));
+    assert!(!nodes.iter().any(|entry| entry["node"] == 0));
+}
+
+#[test]
+fn a_simulator_selection_reports_only_the_selected_engine_and_its_faults() {
+    let output = axlescribe(&["--sim", "--module", "01"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(text.contains("01 Engine"), "{text}");
+    assert!(text.contains("P0301") && text.contains("P0171"), "{text}");
+    assert!(!text.contains("Central electrics"), "{text}");
+
+    let output = axlescribe(&["--sim", "--module", "01", "--json"]);
+    assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON controller report");
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["source"], "simulation");
+    assert_eq!(json["outcome"], "complete");
+    assert_eq!(json["address"], "01");
+    assert_eq!(
+        json["controller"]["identification"]["part_number"],
+        "SIM906016A"
+    );
+    let faults = json["controller"]["faults"]["records"].as_array().unwrap();
+    let codes: Vec<_> = faults
+        .iter()
+        .map(|record| record["sae_code"].as_str().unwrap())
+        .collect();
+    assert_eq!(codes, ["P0301", "P0171"]);
+}
+
+#[test]
+fn a_simulator_selection_distinguishes_unavailable_controllers_from_partial_reads() {
+    for (address, outcome) in [
+        ("08", "no_response"),
+        ("a5", "no_response"),
+        ("FF", "unknown_address"),
+        ("15", "partial"),
+    ] {
+        let output = axlescribe(&["--sim", "--module", address, "--json"]);
+        assert_eq!(
+            output.status.code(),
+            Some(1),
+            "{address}: {}",
+            stderr(&output)
+        );
+        let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON controller report");
+        assert_eq!(json["outcome"], outcome, "{address}: {json}");
+        assert_eq!(json["address"], address.to_ascii_uppercase());
+    }
+}
+
+#[test]
+fn invalid_simulator_selection_arguments_produce_a_usage_error() {
+    for args in [
+        &["--sim", "--module"][..],
+        &["--sim", "--module", "xyz"],
+        &["--sim", "--module", "7E0"],
+        &["--sim", "--module", "0x7E0"],
+        &["--sim", "--module", "01", "--list-modules"],
+        &["--sim", "--module", "01", "--module", "08"],
+        &["--list-modules"],
+        &["--module", "01"],
+    ] {
+        let output = axlescribe(args);
+        assert_eq!(
+            output.status.code(),
+            Some(2),
+            "{args:?}: {}",
+            stderr(&output)
+        );
+        assert_eq!(stdout(&output), "", "{args:?}");
+        assert!(
+            stderr(&output).contains("Usage:"),
+            "{args:?}: {}",
+            stderr(&output)
+        );
+    }
+}

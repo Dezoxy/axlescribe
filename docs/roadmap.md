@@ -54,6 +54,9 @@ cover save, copy and print with synthetic scans. Simulator checks exercise the
 CLI's report and exit handling. The [Q3 inventory](q3-coverage.md#controllers-and-matching-files)
 distinguishes observed identification from unverified protocol and read support.
 
+Step 23 is also implemented for the built-in MQB simulator. It can run
+independently of the Q3 wire fixture and live-adapter work.
+
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
 request, response format and CAN address pairs. Leave the Q3 wire fixture
@@ -117,7 +120,7 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 
 ### Read-only diagnostics and measurements
 
-23. **Support module selection.** The shared engine exposes the installed list and accepts a manual logical address within the approved policy, with explicit outcomes for unavailable modules.
+23. **Support module selection.** The CLI and shared engine support [gateway inventory and direct module reads](diagnostics.md#select-a-simulated-module) in the MQB simulator. The inventory reads only the gateway. A manual selection reads only the mapped controller and preserves unavailable, partial and failed outcomes. Real-Q3 verification follows the live-transport milestones.
 24. **Add live advanced identification.** Supported fixtures expose hardware, software, subsystem and calibration identifiers where available and mark missing fields unknown.
 25. **Add fault detail output.** CLI results show source-backed descriptions, DTC status and available freeze frames for supported controllers.
 26. **Add supported-code lookup.** A CLI query distinguishes codes a controller supports from codes it has reported and identifies unavailable coverage.

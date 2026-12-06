@@ -11,9 +11,10 @@ use std::time::Duration;
 use automotive::can::{CanAdapter, Frame};
 use axlescribe::ident;
 use axlescribe::modules;
-use axlescribe::scan::{ScanOptions, scan};
+use axlescribe::report::{ReadState, SelectedModuleOutcome};
+use axlescribe::scan::{ScanOptions, list_modules, read_module, scan};
 use axlescribe::sim::{self, SimCar, SimEcu};
-use axlescribe::vbus;
+use axlescribe::vbus::{self, VirtualCan};
 
 type Sent = Arc<Mutex<Vec<(u32, Vec<u8>)>>>;
 
@@ -39,15 +40,20 @@ impl<A: CanAdapter> CanAdapter for Spy<A> {
     }
 }
 
-/// Every frame the tester transmitted during one scan of `car`.
-async fn frames_sent(car: Vec<SimEcu>, options: ScanOptions) -> Vec<(u32, Vec<u8>)> {
+fn spy_car(car: Vec<SimEcu>) -> (Spy<VirtualCan>, SimCar, Sent) {
     let (tester, car_end) = vbus::pair();
-    let _car = SimCar::start(car_end, car).expect("simulated car starts");
+    let car = SimCar::start(car_end, car).expect("simulated car starts");
     let sent = Sent::default();
     let spy = Spy {
         inner: tester,
         sent: sent.clone(),
     };
+    (spy, car, sent)
+}
+
+/// Every frame the tester transmitted during one scan of `car`.
+async fn frames_sent(car: Vec<SimEcu>, options: ScanOptions) -> Vec<(u32, Vec<u8>)> {
+    let (spy, _car, sent) = spy_car(car);
     scan(spy, &options).await;
     sent.lock().unwrap().clone()
 }
@@ -148,4 +154,161 @@ async fn the_address_sweep_transmits_nothing_but_its_read_requests() {
         .count();
     assert_eq!(probed, modules::KNOWN.len());
     assert_all_reads(&sent);
+}
+
+#[tokio::test]
+async fn the_installation_list_preserves_nodes_without_probing_them() {
+    let mut car = sim::demo_car();
+    let gateway = car
+        .iter_mut()
+        .find(|ecu| ecu.request_id == modules::GATEWAY_REQUEST_ID)
+        .unwrap();
+    let (_, bitmap) = gateway
+        .dids
+        .iter_mut()
+        .find(|(did, _)| *did == ident::INSTALLATION_LIST)
+        .unwrap();
+    *bitmap = sim::installation_list(&[0x00, 0x01, 0x46, 0x90]);
+    let (spy, _car, sent) = spy_car(car);
+
+    let result = list_modules(spy, &quick()).await;
+    assert!(result.success(), "{result}");
+    let json = serde_json::to_value(result).unwrap();
+    let nodes = json["nodes"].as_array().unwrap();
+    assert_eq!(nodes.len(), 3, "{json}");
+    assert_eq!(nodes[0]["node"], 0x01);
+    assert_eq!(nodes[0]["status"], "unknown");
+    assert_eq!(nodes[0]["request_id"], 0x701);
+    assert!(nodes[0]["address"].is_null());
+    assert_eq!(nodes[1]["node"], 0x46);
+    assert_eq!(nodes[1]["status"], "known");
+    assert_eq!(nodes[1]["address"], "08");
+    assert_eq!(nodes[2]["node"], 0x90);
+    assert_eq!(nodes[2]["status"], "unsupported");
+    assert!(nodes[2]["request_id"].is_null());
+
+    let sent = sent.lock().unwrap();
+    assert_eq!(sent.len(), 2, "{sent:?}");
+    assert_eq!(sent[0], (0x710, vec![0x03, 0x22, 0x2A, 0x26, P, P, P, P]));
+    assert_eq!(sent[1], (0x710, vec![0x30, 0x00, 0x00, P, P, P, P, P]));
+}
+
+#[tokio::test]
+async fn a_missing_installation_list_is_distinct_from_an_empty_one() {
+    for expected in ["unavailable", "available"] {
+        let mut gateway = SimEcu {
+            request_id: modules::GATEWAY_REQUEST_ID,
+            ..SimEcu::default()
+        };
+        if expected == "available" {
+            gateway
+                .dids
+                .push((ident::INSTALLATION_LIST, sim::installation_list(&[])));
+        }
+        let (spy, _car, sent) = spy_car(vec![gateway]);
+
+        let result = list_modules(spy, &quick()).await;
+        assert_eq!(result.success(), expected == "available", "{result}");
+        let json = serde_json::to_value(result).unwrap();
+        assert_eq!(json["outcome"], expected);
+        if expected == "available" {
+            assert!(json["nodes"].as_array().unwrap().is_empty(), "{json}");
+        } else {
+            assert!(json["reason"].as_str().is_some(), "{json}");
+        }
+        let sent = sent.lock().unwrap();
+        assert_eq!(sent[0], (0x710, vec![0x03, 0x22, 0x2A, 0x26, P, P, P, P]));
+        assert!(
+            sent[1..]
+                .iter()
+                .all(|(id, data)| { *id == 0x710 && data == &[0x30, 0x00, 0x00, P, P, P, P, P] })
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_direct_read_only_talks_to_the_selected_controller() {
+    for (address, outcome, expected_request_id) in [
+        ("01", "complete", Some(0x7E0)),
+        ("08", "no_response", Some(0x746)),
+        ("15", "partial", Some(0x715)),
+        ("FF", "unknown_address", None),
+        ("0x7E0", "unknown_address", None),
+    ] {
+        let (spy, _car, sent) = spy_car(sim::demo_car());
+
+        let result = read_module(spy, &quick(), address).await;
+        assert_eq!(result.success(), outcome == "complete", "{result}");
+        let json = serde_json::to_value(result).unwrap();
+        assert_eq!(json["outcome"], outcome, "{address}: {json}");
+        let sent = sent.lock().unwrap();
+        let Some(request_id) = expected_request_id else {
+            assert!(sent.is_empty(), "{address}: {sent:?}");
+            continue;
+        };
+        assert_eq!(sent[0], (request_id, vec![0x02, 0x3E, 0x00, P, P, P, P, P]));
+        assert!(
+            sent.iter().all(|(id, data)| {
+                *id == request_id && is_read_request(data) && data[..4] != [0x03, 0x22, 0x2A, 0x26]
+            }),
+            "{address}: {sent:?}"
+        );
+        if outcome == "no_response" {
+            assert_eq!(sent.len(), 1, "{sent:?}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_opted_in_direct_read_only_extends_the_selected_controller_session() {
+    let (spy, _car, sent) = spy_car(sim::demo_car());
+    let options = ScanOptions {
+        extended_session_fallback: true,
+        ..quick()
+    };
+    let result = read_module(spy, &options, "15").await;
+
+    assert!(result.success(), "{result}");
+    let sent = sent.lock().unwrap();
+    assert!(sent.iter().all(|(id, data)| {
+        *id == 0x715 && (is_read_request(data) || data[..] == OPEN_EXTENDED_SESSION)
+    }));
+    assert_eq!(
+        sent.iter()
+            .filter(|(_, data)| data[..] == OPEN_EXTENDED_SESSION)
+            .count(),
+        1
+    );
+}
+
+struct FailingTransmit(VirtualCan);
+
+impl CanAdapter for FailingTransmit {
+    fn send(&mut self, _: &mut VecDeque<Frame>) -> automotive::Result<()> {
+        Err(std::io::Error::other("simulated adapter transmit failure").into())
+    }
+
+    fn recv(&mut self) -> automotive::Result<Vec<Frame>> {
+        self.0.recv()
+    }
+}
+
+#[tokio::test]
+async fn a_direct_read_reports_transmit_failure_instead_of_module_silence() {
+    let (tester, _peer) = vbus::pair();
+    let result = read_module(FailingTransmit(tester), &quick(), "01").await;
+
+    assert!(matches!(result.outcome, SelectedModuleOutcome::Failed));
+    assert!(
+        result
+            .reasons
+            .iter()
+            .any(|reason| reason.contains("simulated adapter transmit failure")),
+        "{result}"
+    );
+    let controller = result
+        .controller
+        .expect("a known address retains its controller");
+    assert_eq!(controller.address.as_deref(), Some("01"));
+    assert_eq!(controller.read, ReadState::Incomplete);
 }
