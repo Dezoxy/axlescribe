@@ -13,3 +13,8 @@ component axleScribe.cli "ScanComponents" "How does a diagnostic request reach a
     include axleScribe.cli.guard axleScribe.cli.bus axleScribe.cli.car
     autoLayout tb 120 90
 }
+
+component axleScribe.cli "ImportComponents" "How does the CLI import a saved report?" {
+    include axleScribe.cli.command axleScribe.cli.importer axleScribe.cli.report
+    autoLayout lr
+}

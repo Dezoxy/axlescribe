@@ -1,6 +1,6 @@
 # AxleScribe
 
-This Rust CLI scans a simulated Volkswagen-group MQB car. See the
+This Rust CLI imports saved Auto-Scans and scans a simulated MQB car. See the
 [README](README.md) for current capabilities and the
 [diagnostic reference](docs/diagnostics.md) for allowed requests and report
 output. The [roadmap](docs/roadmap.md) covers the Audi Q3 8U target, macOS

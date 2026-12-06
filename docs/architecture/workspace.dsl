@@ -1,4 +1,4 @@
-workspace "AxleScribe" "Architecture of the current simulator-only diagnostic scanner." {
+workspace "AxleScribe" "Architecture of the local scanner and saved-report importer." {
 
     !identifiers hierarchical
 

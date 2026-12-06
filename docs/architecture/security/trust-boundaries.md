@@ -21,8 +21,9 @@ separately from decoded results. Formatting those results does not make an
 unknown fault list empty. The simulation tests include malformed and silent
 responses.
 
-The current simulator emits invented values to the local terminal. A future
-real-car report may contain a VIN or other diagnostic data. C-02 covers the
+The current simulator emits invented values to the local terminal. Imported files are untrusted and bounded to 16 MiB. The importer
+rejects unexpected control characters and prints available identifiers.
+Redirected output may contain a VIN, license plate and fault data. C-02 covers the
 boundary between private captures and public project artifacts. Phone access
 and any network exposure remain decisions for the local web app milestone.
 

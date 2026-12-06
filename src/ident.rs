@@ -19,7 +19,7 @@ pub const INSTALLATION_LIST: u16 = 0x2A26;
 
 /// What a module says about itself. A field is `None` when the module does not
 /// support that identifier or refused to answer.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct Identification {
     pub part_number: Option<String>,
     pub software_version: Option<String>,
