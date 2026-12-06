@@ -193,6 +193,13 @@ that controller and can read it even when the gateway list is unavailable.
 For example, `--module 08` selects the simulated climate controller,
 which gives no answer. Its fault list remains unknown.
 
+For a complete or partial direct read, the text report lists the part
+number, software version, hardware number and version, component name and
+dataset name. Versions retain leading zeros. A field without a value reads
+`unknown` in text and `null` in the JSON `controller.identification`
+object. For example, module `15` returns its part number but supplies no
+component name.
+
 Logical addresses use two or four hexadecimal digits, case-insensitively.
 Leading zeros matter: `01` selects the engine, while `0001` has no mapping
 in the simulator. The gateway itself can be selected as `19` even though

@@ -236,6 +236,7 @@ fn the_simulator_lists_gateway_entries_with_their_logical_addresses() {
 fn a_simulator_selection_reports_only_the_selected_engine_and_its_faults() {
     let output = axlescribe(&["--sim", "--module", "01"]);
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
     let text = stdout(&output);
     assert!(text.contains("01 Engine"), "{text}");
     assert!(text.contains("P0301") && text.contains("P0171"), "{text}");
@@ -243,15 +244,25 @@ fn a_simulator_selection_reports_only_the_selected_engine_and_its_faults() {
 
     let output = axlescribe(&["--sim", "--module", "01", "--json"]);
     assert_eq!(output.status.code(), Some(0), "{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
     let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON controller report");
     assert_eq!(json["schema_version"], 1);
     assert_eq!(json["source"], "simulation");
     assert_eq!(json["outcome"], "complete");
     assert_eq!(json["address"], "01");
-    assert_eq!(
-        json["controller"]["identification"]["part_number"],
-        "SIM906016A"
-    );
+    let identification = &json["controller"]["identification"];
+    for (label, key, value) in [
+        ("Part number", "part_number", "SIM906016A"),
+        ("Software version", "software_version", "0002"),
+        ("Hardware", "hardware_number", "HW-906016A"),
+        ("Hardware version", "hardware_version", "002"),
+        ("Component", "system_name", "SIM ENGINE"),
+        ("Dataset", "odx_name", "EV_SimEngine"),
+    ] {
+        assert_eq!(identification[key], value, "{key}");
+        let expected = format!("{label}: {value}");
+        assert!(text.lines().any(|line| line.trim() == expected), "{text}");
+    }
     let faults = json["controller"]["faults"]["records"].as_array().unwrap();
     let codes: Vec<_> = faults
         .iter()
@@ -266,7 +277,6 @@ fn a_simulator_selection_distinguishes_unavailable_controllers_from_partial_read
         ("08", "no_response"),
         ("a5", "no_response"),
         ("FF", "unknown_address"),
-        ("15", "partial"),
     ] {
         let output = axlescribe(&["--sim", "--module", address, "--json"]);
         assert_eq!(
@@ -279,6 +289,31 @@ fn a_simulator_selection_distinguishes_unavailable_controllers_from_partial_read
         assert_eq!(json["outcome"], outcome, "{address}: {json}");
         assert_eq!(json["address"], address.to_ascii_uppercase());
     }
+}
+
+#[test]
+fn a_partial_simulator_selection_keeps_known_identification() {
+    let output = axlescribe(&["--sim", "--module", "15"]);
+    assert_eq!(output.status.code(), Some(1), "{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    let text = stdout(&output);
+    assert!(text.contains("Selected module 15: partial"), "{text}");
+    assert!(text.contains("Software version: 0005"), "{text}");
+    assert!(text.contains("Component: unknown"), "{text}");
+    assert!(text.contains("Faults: unread"), "{text}");
+
+    let output = axlescribe(&["--sim", "--module", "15", "--json"]);
+    assert_eq!(output.status.code(), Some(1), "{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON controller report");
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["source"], "simulation");
+    assert_eq!(json["address"], "15");
+    assert_eq!(json["outcome"], "partial");
+    let identification = &json["controller"]["identification"];
+    assert_eq!(identification["software_version"], "0005");
+    assert_eq!(identification.get("system_name"), Some(&Value::Null));
+    assert_eq!(json["controller"]["faults"]["state"], "unknown");
 }
 
 #[test]
