@@ -55,11 +55,12 @@ cargo run --locked -- compare-block-maps before.csv after.csv
 See [classic map comparison](docs/diagnostics.md#compare-classic-measuring-block-maps)
 for how the command handles duplicate groups and partial files.
 
-Replay a saved measurement log in timestamp order. If a file contains
-several recordings, each section keeps its own timeline.
+Replay saved named readings or legacy Group A/B/C measuring-block logs
+in timestamp order. Each recording section keeps its own timeline.
 
 ```bash
 cargo run --locked -- replay-log tests/fixtures/sim-measurement-log.csv
+cargo run --locked -- replay-log tests/fixtures/sim-legacy-measurements.csv
 ```
 
 Add `--json` for script output or `--output <PATH>` to save a new file.

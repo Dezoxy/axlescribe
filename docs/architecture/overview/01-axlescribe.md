@@ -38,8 +38,9 @@ where each capture has one occurrence, and retains duplicates and
 warnings for review.
 
 For measurement replay, the parser processes sections in file order and
-orders readings inside each section by each signal's own timestamp. The
-command emits the resulting report immediately. Classic map inspection and
+orders readings inside each section by timestamp. Named readings carry
+a per-signal timestamp. Legacy fields share the timestamp of their
+measuring-block group. The command emits the resulting report immediately. Classic map inspection and
 measurement replay share CSV record decoding and quote checks.
 
 For synthetic recording, the CLI passes a staging writer to the
