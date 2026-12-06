@@ -59,6 +59,23 @@ In three failed gateway attempts, four USB writes completed during each
 roughly 4.8-second pause between input callbacks. Their CAN transmission
 outcomes are unknown.
 
+With the cable on Mac USB and its OBD plug disconnected, the observers
+counted zero reports in their idle windows at the VCDS controller picker.
+After one Engine selection, macOS accepted 33 writes of 64 bytes with HID
+report ID 1. All fit the single-fragment rule. A separate Engine selection
+produced 48 incoming 64-byte reports with ID 2. Of these, 37 fit the
+single-fragment rule and 11 formed four complete, ordered multipart runs.
+The four candidate header bytes are report ID, fragment payload length
+(at most 60 bytes), fragment number (starting at 1) and fragment count.
+Private evidence is in the main checkout under
+`captures/engine-outbound-01` and `captures/engine-aggregate-01`.
+
+The historical real-car evidence matches three successful scans from two
+archive sessions. Each report contains 20 controller sections and the same
+engine part number. The archives lack per-read timestamps and USB
+payloads, so the engine part number cannot be tied to a USB report. The timing
+comparison is in the main checkout under `captures/vcds-timing-evidence`.
+
 The macOS [USB descriptor probe](diagnostics.md#probe-the-hex-v2-usb-descriptor)
 was verified on the owner’s Mac with the black cable connected by USB
 and disconnected from the vehicle. It returned the matching VID/PID,
@@ -69,9 +86,9 @@ Live HEX-V2 scanning remains pending. It requires evidence defining how
 this cable represents a diagnostic request, response and error in its HID
 reports, which CAN frames the host controls and which the cable generates,
 and how to distinguish a confirmed CAN transmission with no ECU reply
-from an unconfirmed send. The archived lengths, timings and USB results
-supply none of those mappings. A future adapter must meet the existing
-frame guard and be verified on a separately approved bench.
+from an unconfirmed send. The USB framing observations leave those
+mappings open. A future adapter must meet the existing frame guard and be
+verified on a separately approved bench.
 
 ## Red VNCI 6154A on the Mac
 
