@@ -54,8 +54,8 @@ cover save, copy and print with synthetic scans. Simulator checks exercise the
 CLI's report and exit handling. The [Q3 inventory](q3-coverage.md#controllers-and-matching-files)
 distinguishes observed identification from unverified protocol and read support.
 
-Step 23 is also implemented for the built-in MQB simulator. It can run
-independently of the Q3 wire fixture and live-adapter work.
+Step 23 is implemented for the built-in MQB simulator. Step 24 is
+partially implemented there for primary controller identification.
 
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
@@ -121,7 +121,12 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 ### Read-only diagnostics and measurements
 
 23. **Support module selection.** The CLI and shared engine support [gateway inventory and direct module reads](diagnostics.md#select-a-simulated-module) in the MQB simulator. The inventory reads only the gateway. A manual selection reads only the mapped controller and preserves unavailable, partial and failed outcomes. Real-Q3 verification follows the live-transport milestones.
-24. **Add live advanced identification.** Supported fixtures expose hardware, software, subsystem and calibration identifiers where available and mark missing fields unknown.
+24. **Add live advanced identification.** Partially implemented in the MQB
+    simulator. Direct module reads show the primary controller's part number,
+    software version, hardware number and version, component and dataset in
+    text and JSON, including unavailable fields. Live subsystem and
+    calibration identifiers still need source-backed read definitions and
+    fixtures. Saved Auto-Scan subsystem records are covered by step 1.
 25. **Add fault detail output.** CLI results show source-backed descriptions, DTC status and available freeze frames for supported controllers.
 26. **Add supported-code lookup.** A CLI query distinguishes codes a controller supports from codes it has reported and identifies unavailable coverage.
 27. **Add generic OBD-II vehicle and measurement reads.** CLI fixtures cover vehicle information and available live data under the approved read policy.

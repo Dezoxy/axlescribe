@@ -325,7 +325,12 @@ impl fmt::Display for SelectedModuleReport {
             writeln!(f, "Extended diagnostic session requested")?;
         }
         if let Some(controller) = &self.controller {
-            write!(f, "\n{controller}")?;
+            let show_all_identification = matches!(
+                self.outcome,
+                SelectedModuleOutcome::Partial | SelectedModuleOutcome::Complete
+            );
+            writeln!(f)?;
+            controller.write_text(f, show_all_identification)?;
         }
         for reason in &self.reasons {
             writeln!(f, "  {reason}")?;
@@ -426,6 +431,12 @@ impl ReadState {
 
 impl fmt::Display for Controller {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.write_text(f, false)
+    }
+}
+
+impl Controller {
+    fn write_text(&self, f: &mut fmt::Formatter<'_>, show_all_identification: bool) -> fmt::Result {
         writeln!(
             f,
             "{} {}",
@@ -441,11 +452,23 @@ impl fmt::Display for Controller {
             ("Hardware", &self.identification.hardware_number),
             ("Component", &self.identification.system_name),
             ("Dataset", &self.identification.odx_name),
-            ("Serial", &self.serial_number),
         ] {
             if let Some(value) = value {
                 writeln!(f, "  {field}: {value}")?;
+            } else if show_all_identification {
+                writeln!(f, "  {field}: unknown")?;
             }
+        }
+        if show_all_identification {
+            for (field, value) in [
+                ("Software version", &self.identification.software_version),
+                ("Hardware version", &self.identification.hardware_version),
+            ] {
+                writeln!(f, "  {field}: {}", value.as_deref().unwrap_or("unknown"))?;
+            }
+        }
+        if let Some(value) = &self.serial_number {
+            writeln!(f, "  Serial: {value}")?;
         }
         if let Some(saved) = &self.saved_identification {
             for (field, value) in [
