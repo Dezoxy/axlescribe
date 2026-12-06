@@ -49,10 +49,17 @@ with no reply remains unverified. [HEX-V2 specifications][hex-v2] ·
 
 ## 50 forward CLI steps
 
-Steps 1–9 are complete. Saved-file commands export local reports, and
-`preview` generates printable HTML with an optional workshop name. The
-[runnable examples](diagnostics.md#save-and-copy-local-reports) use synthetic
-scans. Step 10 starts the simulator verification work.
+Steps 1–13 are complete. The [offline report examples](diagnostics.md#save-and-copy-local-reports)
+cover save, copy and print with synthetic scans. Simulator checks exercise the
+CLI's report and exit handling. The [Q3 inventory](q3-coverage.md#controllers-and-matching-files)
+distinguishes observed identification from unverified protocol and read support.
+
+**Next evidence needed (step 14).** The owner has no existing reference or
+capture for this gateway variant that establishes its installation-list
+request, response format and CAN address pairs. Leave the Q3 wire fixture
+and dependent discovery test pending until that evidence is available.
+Use the owner's HEX-V2 through saved files and wait for documented live
+interface support. Catalog-use rights remain open at step 16.
 
 ### Saved Auto-Scans and local reports
 
@@ -91,9 +98,9 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 
 ### Simulator and frame guard
 
-10. **Compare complete text and JSON simulation reports.** A proposed CLI test compares the controller evidence in both outputs across the simulated MQB car, including discovery, identification, reported DTCs and unread results.
-11. **Verify CLI behavior for degraded reads.** Proposed CLI tests reuse the existing gateway fallback, refused read and timeout cases and assert their diagnostics and exit statuses.
-12. **Verify transmit failure propagation through the CLI.** Proposed CLI tests assert diagnostics and exit statuses for a guard refusal and a transport failure. A frame spy confirms that the guard never forwards the rejected frame.
+10. **Compare complete text and JSON simulation reports.** Binary tests match controller evidence in text and JSON for the simulated MQB car, including discovered controllers, identification, reported DTCs and unread results.
+11. **Verify CLI behavior for degraded reads.** In-process tests run the CLI scan and output code against a simulated fallback, refused read and timeout, and verify diagnostics and exit status in both formats.
+12. **Verify transmit failure propagation through the CLI.** Simulated tests cover a stricter transport guard refusing an opted-in session request and a separate adapter send failure. Both render diagnostics and return exit 1. A frame spy below the stricter guard observes allowed traffic and zero rejected frames.
 
 ### Q3 diagnostic coverage and the Badrax integration
 
@@ -101,7 +108,7 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 14. **Establish the Q3 gateway-list format.** Record the evidence for the format and the per-controller addressing used in the synthetic Q3 fixture.
 15. **Exercise Q3 discovery offline.** The fixture covers successful and interrupted discovery and reports unsupported and unread controllers explicitly.
 16. **Resolve catalog-use rights.** Record permitted uses and redistribution limits for diagnostic descriptions and metadata before incorporating catalog content into the app.
-17. **Confirm whether Badrax has a supported live-read interface.** Record the documented interface and its capabilities or keep live access pending if the evidence supports only file exchange.
+17. **Confirm whether Badrax has a supported live-read interface.** File exchange is verified. Ross-Tech documents HEX-V2 for Windows VCDS and excludes third-party software support. The owner selected the file workflow pending documentation of a supported live interface. [HEX-V2 specifications][hex-v2] · [Third-party software FAQ][ross-tech-third-party]
 18. **Evaluate the HEX-V2 integration against the scan guard.** Document whether it exposes frames before transmission and can distinguish an unconfirmed send from a confirmed send with no reply.
 19. **Decide on the live transport and bench scope.** Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
 20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.

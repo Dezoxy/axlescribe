@@ -1,8 +1,13 @@
 mod file_cli;
+#[cfg(test)]
+mod sim_cli_tests;
 mod workshop_config;
 
+use std::io::{self, Write};
 use std::process::ExitCode;
 
+use automotive::can::CanAdapter;
+use axlescribe::report::DiagnosticReport;
 use axlescribe::scan::{ScanOptions, scan};
 use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
@@ -80,22 +85,34 @@ async fn main() -> ExitCode {
         }
     };
 
-    let report = scan(tester, &options).await;
-    if json {
-        if let Err(e) = file_cli::write_json(
-            &mut std::io::stdout().lock(),
-            &axlescribe::report::DiagnosticReport::from_simulation(&report),
-        ) {
-            eprintln!("axlescribe: JSON output: {e}");
-            return ExitCode::FAILURE;
+    match run_simulation(tester, &options, json, &mut io::stdout()).await {
+        Ok(status) => status,
+        Err(error) => {
+            let format = if json { "JSON" } else { "text" };
+            eprintln!("axlescribe: {format} output: {error}");
+            ExitCode::FAILURE
         }
-    } else {
-        println!("SIMULATED CAR: every value below is invented.\n");
-        print!("{report}");
     }
-    if report.is_unreliable() {
+}
+
+async fn run_simulation(
+    tester: impl CanAdapter + Send + 'static,
+    options: &ScanOptions,
+    json: bool,
+    output: &mut impl Write,
+) -> io::Result<ExitCode> {
+    let report = scan(tester, options).await;
+    if json {
+        file_cli::write_json(output, &DiagnosticReport::from_simulation(&report))?;
+    } else {
+        write!(
+            output,
+            "SIMULATED CAR: every value below is invented.\n\n{report}"
+        )?;
+    }
+    Ok(if report.is_unreliable() {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
-    }
+    })
 }

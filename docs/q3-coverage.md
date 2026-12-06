@@ -29,35 +29,43 @@ per-controller fault reads still need verification in AxleScribe.
 ## Controllers and matching files
 
 Addresses are the two-digit logical addresses in the successful scan. The
-part number identifies the reported controller variant. The last two columns
-give **filenames** found in the installed payload. A ROD entry is evidence
-for UDS at that address. A dash means the report supplied no such filename.
-For address 17 the report appends the selector `-SRI1` to the label basename.
+part number identifies the reported controller variant. Label and ROD entries
+give **filenames** found in the installed payload. A ROD entry supports a UDS
+classification at that address. A dash means the report supplied no such
+filename. For address 17 the report appends the selector `-SRI1` to the label
+basename.
 
-| Address | Controller | Reported part number | Label file | ROD file |
-| --- | --- | --- | --- | --- |
-| 01 | Engine | 03L 906 018 PH | 03L-906-018-CFF.clb | EV_ECM20TDI01103L906018PH.rod |
-| 02 | Transmission | 0BH 300 012 A | 0BH-927-711.clb | EV_TCMDQ500021_001_VW36.rod |
-| 03 | ABS | 5N0 614 109 AS | 5N0-614-109-C6.clb | — |
-| 04 | Steering angle | Gateway entry only | — | — |
-| 08 | Climate control | 8U0 820 043 E | 8P0-820-043.lbl | — |
-| 09 | Central electrics | 8X0 907 063 N | 8X0-907-063.clb | — |
-| 10 | Parking assistance | 8X0 919 475 N | 8X0-919-475.clb | EV_EPHVA18AU21X0000_003.rod |
-| 15 | Airbags | 8U0 959 655 B | 8X0-959-655.clb | EV_AirbaAU10SMEAU316_001.rod |
-| 16 | Steering wheel | 8X0 953 501 D | 8X0-953-569.clb | EV_VW360SteerWheelUDS.rod |
-| 17 | Instruments | 8U0 920 940 E | 8X0-920-KOM-V1.clb | EV_Kombi_UDS_VDD_AU10.rod |
-| 19 | CAN gateway | 8U0 907 468 Q | 8X0-907-468.clb | — |
-| 22 | All-wheel drive | 0BS 907 554 D | 0AY-907-554-V1.clb | — |
-| 25 | Immobilizer | 8U0 920 940 E | 5K0-920-xxx-25.clb | EV_Immo_UDS_VDD_AU10.rod |
-| 42 | Driver door | 8X0 959 793 H | 8X0-959-793.clb | — |
-| 44 | Steering assist | 5N1 909 144 R | 5N1-909-144.clb | — |
-| 46 | Central convenience | Gateway entry only | — | — |
-| 52 | Passenger door | 8X0 959 792 H | 8X0-959-792.clb | — |
-| 53 | Parking brake | 3AA 907 801 H | 3AA-907-801.clb | — |
-| 55 | Headlight range | 8X0 907 357 C | 8X0-907-357.clb | EV_HeadlRegulBasic.rod |
-| 5F | Infotainment | 8U0 035 193 R | — | — |
-| 62 | Left rear door | 8X0 959 795 C | 8X0-959-795.clb | — |
-| 72 | Right rear door | 8X0 959 795 C | 8X0-959-795.clb | — |
+Identification is observed when the successful report supplies a detailed
+controller section. A gateway-only entry establishes the logical address and
+display name. The controller variant, diagnostic protocol and supported reads
+are unknown for those entries. For all controllers, the specific on-wire
+identification requests and support for fault or other diagnostic reads are
+unknown in AxleScribe. The evidence records the vendor tool's results.
+
+| Address | Controller | Reported part number | Label file | ROD file | Diagnostic protocol | Identification read |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | Engine | 03L 906 018 PH | 03L-906-018-CFF.clb | EV_ECM20TDI01103L906018PH.rod | UDS (reported ROD) | Observed in saved scan |
+| 02 | Transmission | 0BH 300 012 A | 0BH-927-711.clb | EV_TCMDQ500021_001_VW36.rod | UDS (reported ROD) | Observed in saved scan |
+| 03 | ABS | 5N0 614 109 AS | 5N0-614-109-C6.clb | — | Unknown | Observed in saved scan |
+| 04 | Steering angle | Unknown (gateway entry only) | — | — | Unknown | Unknown |
+| 08 | Climate control | 8U0 820 043 E | 8P0-820-043.lbl | — | Unknown | Observed in saved scan |
+| 09 | Central electrics | 8X0 907 063 N | 8X0-907-063.clb | — | Unknown | Observed in saved scan |
+| 10 | Parking assistance | 8X0 919 475 N | 8X0-919-475.clb | EV_EPHVA18AU21X0000_003.rod | UDS (reported ROD) | Observed in saved scan |
+| 15 | Airbags | 8U0 959 655 B | 8X0-959-655.clb | EV_AirbaAU10SMEAU316_001.rod | UDS (reported ROD) | Observed in saved scan |
+| 16 | Steering wheel | 8X0 953 501 D | 8X0-953-569.clb | EV_VW360SteerWheelUDS.rod | UDS (reported ROD) | Observed in saved scan |
+| 17 | Instruments | 8U0 920 940 E | 8X0-920-KOM-V1.clb | EV_Kombi_UDS_VDD_AU10.rod | UDS (reported ROD) | Observed in saved scan |
+| 19 | CAN gateway | 8U0 907 468 Q | 8X0-907-468.clb | — | Unknown (CAN transport observed) | Observed in saved scan |
+| 22 | All-wheel drive | 0BS 907 554 D | 0AY-907-554-V1.clb | — | Unknown | Observed in saved scan |
+| 25 | Immobilizer | 8U0 920 940 E | 5K0-920-xxx-25.clb | EV_Immo_UDS_VDD_AU10.rod | UDS (reported ROD) | Observed in saved scan |
+| 42 | Driver door | 8X0 959 793 H | 8X0-959-793.clb | — | Unknown | Observed in saved scan |
+| 44 | Steering assist | 5N1 909 144 R | 5N1-909-144.clb | — | Unknown | Observed in saved scan |
+| 46 | Central convenience | Unknown (gateway entry only) | — | — | Unknown | Unknown |
+| 52 | Passenger door | 8X0 959 792 H | 8X0-959-792.clb | — | Unknown | Observed in saved scan |
+| 53 | Parking brake | 3AA 907 801 H | 3AA-907-801.clb | — | Unknown | Observed in saved scan |
+| 55 | Headlight range | 8X0 907 357 C | 8X0-907-357.clb | EV_HeadlRegulBasic.rod | UDS (reported ROD) | Observed in saved scan |
+| 5F | Infotainment | 8U0 035 193 R | — | — | Unknown | Observed in saved scan |
+| 62 | Left rear door | 8X0 959 795 C | 8X0-959-795.clb | — | Unknown | Observed in saved scan |
+| 72 | Right rear door | 8X0 959 795 C | 8X0-959-795.clb | — | Unknown | Observed in saved scan |
 
 The rear doors share a part number and label. Instruments and immobilizer
 share a part number but report different datasets. Preserve the logical
@@ -76,11 +84,17 @@ even though VCDS reported no label.
 Existing [simulator tests](../tests/sim_scan.rs) cover a gateway list, a silent
 target, an unsupported node and a table sweep. [Failure tests](../tests/misbehaving.rs)
 exercise refused and malformed gateway lists. The simulator uses an MQB
-installation-list identifier and address mapping. Before introducing a Q3
-wire fixture, obtain independently usable evidence for gateway discovery,
-request and response addressing, and one read-only service on an identified
-variant. The current [identifier definitions](../src/ident.rs) and
-[address table](../src/modules.rs) remain simulation evidence.
+installation-list identifier and address mapping.
+
+The Q3 report records decoded gateway statuses and logical addresses. The
+existing evidence does not establish the request service and identifier, the
+response record layout and status encoding, or the CAN request and response
+IDs for the gateway and each controller. Step 14 needs an independently
+usable source for those fields before a synthetic fixture can represent Q3
+discovery. The current [identifier definitions](../src/ident.rs) and
+[address table](../src/modules.rs) describe the MQB simulation. A later
+read-only fixture also needs evidence for the service on an identified
+controller variant.
 
 ## Installed file inventory and import status
 
