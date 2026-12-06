@@ -84,12 +84,32 @@ variant. The current [identifier definitions](../src/ident.rs) and
 
 ## Installed file inventory and import status
 
-The owner's worktree contains a private copy of the installed English vehicle
+The owner's main checkout contains a private copy of the installed English vehicle
 catalog at `local-data/vcds/DS356.3-English/`. The import preserves the
 original relative paths for the 18,373 files listed below. Each copied file's
 size and SHA-256 digest matched its entry in
 `captures/vcds-catalog-inventory.tsv`. Git ignores both the local catalog
 and its inventory. A fresh clone requires its own local data.
+
+The owner's saved `8UM` manual Q3 profile is in
+`local-data/vcds/MyAutoScan.txt`. The catalog directory contains its own
+bundled file with the same name. From a linked worktree, use
+`git config --local --get axlescribe.vcdsData` to locate the shared data
+directory on this Mac. The `8UM` profile lists 27 candidate controller
+addresses for the owner's Q3.
+
+The catalog files total **69,639,615 bytes (69.64 MB or 66.41 MiB)**.
+Counting nonblank, noncomment rows in the bundled `AutoScan.txt` gives
+**290 factory chassis profiles** with 259 distinct chassis codes. The
+290 rows include 137 VW, 68 Audi, 28 Škoda, 26 SEAT, five SEAT/CUPRA
+and 26 other entries. The custom `8UM` profile is counted separately.
+
+A chassis profile describes a scan configuration and may span models,
+years or a regional variant. For example, the 8U entry covers the Audi
+Q3 and RS Q3 from 2012 to 2018, including the owner's 2013 Q3. The file
+also has separate North American and later-generation Q3 entries.
+The catalog alone cannot establish an exact number of distinct car models
+or which operations AxleScribe supports on them. [Auto-Scan documentation][autoscan]
 
 | Installed paths | Observed contents | Relevance to AxleScribe |
 | --- | --- | --- |

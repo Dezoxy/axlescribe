@@ -7,6 +7,12 @@ output. The [roadmap](docs/roadmap.md) covers the Audi Q3 8U target, macOS
 hardware and future interfaces and clearing. Hardware support and clearing
 are planned capabilities.
 
+For jobs using the owner's VCDS files, run
+`git config --local --get axlescribe.vcdsData` from any linked worktree.
+It returns the shared data directory in the main checkout. Open
+`DS356.3-English/` for the installed catalog or `MyAutoScan.txt` at the
+data-directory root for the owner's manual Q3 profile.
+
 ## Project boundaries
 
 - Keep ordinary scans behind the frame-level guard in `src/guard.rs`.
