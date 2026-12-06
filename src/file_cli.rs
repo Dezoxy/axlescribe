@@ -1,7 +1,7 @@
 //! File and output boundaries for the offline file commands.
 use axlescribe::{
-    autoscan, block_map, compare::compare, inspect::inspect, report::DiagnosticReport,
-    workshop_html,
+    autoscan, block_map, compare::compare, inspect::inspect, measurement_log,
+    report::DiagnosticReport, workshop_html,
 };
 #[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
@@ -160,6 +160,16 @@ fn execute_inspect_block_map(
     Ok(report.complete)
 }
 
+fn execute_replay_log(
+    path: &Path,
+    json: bool,
+    output: Option<&Path>,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = measurement_log::parse(&load_bytes(path)?)?;
+    emit(&report, json, output)?;
+    Ok(report.complete)
+}
+
 fn execute_preview(
     path: &Path,
     output: &Path,
@@ -254,6 +264,8 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
         execute_inspect(paths[0], address.as_deref(), json, output)
     } else if mode == "inspect-block-map" {
         execute_inspect_block_map(paths[0], json, output)
+    } else if mode == "replay-log" {
+        execute_replay_log(paths[0], json, output)
     } else {
         execute(&paths, json, output)
     };

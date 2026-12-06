@@ -56,6 +56,33 @@ list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
 
+## Replay a saved measurement log
+
+```bash
+axlescribe replay-log tests/fixtures/sim-measurement-log.csv
+axlescribe replay-log --json --output replay.json tests/fixtures/sim-measurement-log.csv
+```
+
+Replay reads saved English VCDS Advanced Measuring Values CSVs offline,
+accepting UTF-8 or Windows-1252 files up to 16 MiB. It emits the result
+immediately. Each recording section has its own signal definitions and
+elapsed clock. Sections stay in file order. Within a section, a reading's
+own timestamp determines its place. Equal times retain source row order,
+then signal order. The Marker column belongs to the source row.
+
+JSON v1 uses source `vcds_measurement_log`. Each entry in `sections`
+has a `signals` list with the location ID, name and optional unit. Each
+entry in `readings` has the one-based `signal` position, source `row`,
+printed `time` in seconds and printed `value`. A missing value at a
+valid time appears as JSON null. Observations without a usable time
+appear under `untimed` with their row and signal. `markers` retain the
+source row for each marker.
+
+The CLI exits 0 for a complete parse. A recoverable malformed record
+produces warnings and exit 1, with usable observations still printed or
+saved. Unrecognized or unreadable files produce an error on stderr.
+Incorrect usage exits 2. `--output` refuses an occupied destination.
+
 ## Inspect a classic measuring-block map
 
 ```bash
@@ -335,6 +362,7 @@ report `incomplete` fields or `faults not read`.
 | [src/report.rs](../src/report.rs) | Shared report, simulation projection and schema version |
 | [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
 | [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
+| [src/measurement_log.rs](../src/measurement_log.rs) | Saved measurement-log parsing and replay ordering |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |

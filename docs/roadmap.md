@@ -93,8 +93,9 @@ controller report includes a voltage reading. These snapshots exercise
 saved diagnostic detail at step 25. For replay, use the CSV timestamps.
 
 Step 30 covers saved classic block maps. Its inspection and export
-command has shipped, and comparing two maps remains open. The public
-command and output contract for time-series replay still need agreement.
+command has shipped, and comparing two maps remains open. Saved
+[measurement-log replay](diagnostics.md#replay-a-saved-measurement-log)
+is available. Q3 profile inspection is the next selected offline increment.
 
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
@@ -192,15 +193,14 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     recoverable groups. Comparison, adaptation maps and vehicle collection
     remain pending. Q3 UDS map compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.**
-    Start with named readings in saved time-series CSVs using the
-    [local log evidence](#next-offline-work). Cover measuring-block and
-    legacy single-reading formats as evidence becomes available.
+    Partially implemented. Saved VCDS named readings retain signal IDs,
+    names, units and per-signal timestamps in offline replay. Legacy
+    measuring-block logs and single-reading formats need separate evidence.
 32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
-33. **Verify replay through the CLI.** Use saved logs to verify replay
-    before the AxleScribe recorder is available. Replay each section in
-    file order and emit its readings in timestamp order using each
-    signal's own time. Diagnose malformed records under the agreed output
-    contract.
+33. **Verify replay through the CLI.** Implemented for saved Advanced
+    Measuring Values CSVs. The CLI replays each section in file order,
+    sorts its readings by their individual timestamps and preserves
+    recoverable observations with diagnostics in text and JSON exports.
 34. **Validate high-rate logging where supported.** Record observed sampling rate and dropped samples for a supported configuration.
 35. **Add adapter status and support tools.** A connection test exposes available voltage and version details, plus a local debug export whose contents can be reviewed before sharing.
 36. **Add benchmarking and expert timing controls.** Benchmark a supported configuration and verify that timing overrides preserve the approved transmit policy.

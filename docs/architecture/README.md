@@ -5,8 +5,8 @@ reads identification and reads diagnostic trouble codes (DTCs) from an
 in-process MQB simulation. It imports English Auto-Scans into a report shared
 with the JSON output for simulation, inspects saved controllers and compares
 two saved scans. It also inspects saved classic VCDS measuring-block
-maps. The first real-car target is the 2013 Audi Q3
-8U on macOS. Target milestones and open design choices live in the
+maps and replays saved VCDS measurement logs. The first real-car target is
+the 2013 Audi Q3 8U on macOS. Target milestones and open design choices live in the
 [roadmap](../roadmap.md).
 
 This documentation uses the `development-base` layout, including its
@@ -46,7 +46,8 @@ can be reviewed against the Rust code and its tests.
 [workspace.dsl](workspace.dsl) is the entry point. Structurizr reads
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
-The model covers the simulated scan and offline import, inspection and comparison.
+The model covers the simulated scan and offline import, inspection,
+comparison and replay.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -85,8 +86,9 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 ## Saved report import view
 
 `ImportComponents` shows file parsing, controller inspection, comparison and
-report formatting within the CLI. The measuring-block map component has
-its own report and uses the same local command and export path.
+report formatting within the CLI. Measuring-block maps and measurement logs
+share a CSV record reader, and each has a report that uses the local
+command and export path.
 The import path is documented in the [diagnostic reference](../diagnostics.md#saved-auto-scan-import).
 
 ## Decision records
@@ -95,5 +97,6 @@ The import path is documented in the [diagnostic reference](../diagnostics.md#sa
 - [0002 Share diagnostic evidence across inputs](decisions/0002-shared-diagnostic-report.md)
 - [0003 Compare faults using reported controller evidence](decisions/0003-saved-scan-comparison.md)
 - [0004 Model saved measuring-block maps directly](decisions/0004-saved-measuring-block-maps.md)
+- [0005 Replay saved measurement logs immediately](decisions/0005-saved-measurement-log-replay.md)
 - [ADR template](templates/adr.md). Add numbered records under `decisions/`
   and link them here. Keep the directory limited to importable ADRs.

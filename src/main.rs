@@ -23,6 +23,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
        axlescribe inspect-block-map [--json] [--output <PATH>] <FILE>
+       axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
 
@@ -36,6 +37,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
   inspect-block-map    Read a saved classic VCDS measuring-block CSV map.
+  replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
   --json               Emit versioned JSON including available identifiers.
@@ -76,7 +78,7 @@ async fn main() -> ExitCode {
     if let Some(mode) = args.first().and_then(|a| a.to_str()).filter(|a| {
         matches!(
             *a,
-            "import" | "inspect" | "inspect-block-map" | "compare" | "preview"
+            "import" | "inspect" | "inspect-block-map" | "replay-log" | "compare" | "preview"
         )
     }) {
         return file_cli::run(mode, &args[1..]);

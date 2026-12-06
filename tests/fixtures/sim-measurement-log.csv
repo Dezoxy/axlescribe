@@ -1,0 +1,13 @@
+Friday,09,October,2026,12:34:56:00000,VCDS Version: SIM 0.1
+Marker,TIME,Loc. IDE00001,TIME,Loc. IDE00002-ENG000001,,,,
+,STAMP,SIM Temperature,STAMP,SIM State,,,,
+,, °C,, ,,,,
+,0.20,12.50,0.10,SIM Idle,,,,
+"SIM Mark, one",0.30,13.75,0.200,SIM Ready,,,,
+,0.40,14.00,0.40,,,,,
+
+Friday,09,October,2026,12:34:56:00000,VCDS Version: SIM 0.1
+Marker,TIME,Loc. IDE00001,TIME,Loc. IDE00002-ENG000001,,,,
+,STAMP,SIM Temperature,STAMP,SIM State,,,,
+,, °C,, ,,,,
+,0.00,15.00,0.01,SIM Idle,,,,

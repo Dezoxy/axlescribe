@@ -13,10 +13,12 @@
 pub mod autoscan;
 pub mod block_map;
 pub mod compare;
+mod csv_records;
 pub mod dtc;
 pub mod guard;
 pub mod ident;
 pub mod inspect;
+pub mod measurement_log;
 pub mod modules;
 pub mod report;
 pub mod scan;

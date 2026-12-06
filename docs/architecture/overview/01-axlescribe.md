@@ -2,9 +2,9 @@
 
 The operator runs a local command and receives a text report of discovered
 modules, identification fields and diagnostic trouble codes (DTCs). The
-CLI can import, inspect or compare saved reports and start an in-process
-simulated car. A real vehicle, CAN adapter, desktop app, terminal UI, web
-app and fault clearing are roadmap items.
+CLI can import, inspect or compare saved reports, replay saved measurement
+logs and start an in-process simulated car. A real vehicle, CAN adapter,
+desktop app, terminal UI, web app and fault clearing are roadmap items.
 
 ![Operator and current scanner](embed:SystemContext)
 
@@ -32,7 +32,12 @@ bytes to the block-map parser. It preserves the file metadata, ordered
 group rows, field values and parsing completeness in a map report. The CLI
 uses the existing text, JSON and local export path for that report.
 
-![Saved Auto-Scan and measuring-block map paths](embed:ImportComponents)
+For measurement replay, the parser processes sections in file order and
+orders readings inside each section by each signal's own timestamp. The
+command emits the resulting report immediately. Classic map inspection and
+measurement replay share CSV record decoding and quote checks.
+
+![Saved diagnostic file paths](embed:ImportComponents)
 
 ### How a simulated scan runs
 
