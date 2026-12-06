@@ -2,8 +2,9 @@
 
 AxleScribe is a local Rust diagnostic scanner. Today it discovers modules,
 reads identification and reads diagnostic trouble codes (DTCs) from an
-in-process MQB simulation. It compares two saved scans and imports English Auto-Scans into
-a report shared with the JSON output for simulation. The first real-car target is the 2013 Audi Q3
+in-process MQB simulation. It imports English Auto-Scans into a report shared
+with the JSON output for simulation, inspects saved controllers and compares
+two saved scans. The first real-car target is the 2013 Audi Q3
 8U on macOS. Target milestones and open design choices live in the
 [roadmap](../roadmap.md).
 
@@ -44,7 +45,7 @@ can be reviewed against the Rust code and its tests.
 [workspace.dsl](workspace.dsl) is the entry point. Structurizr reads
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
-The model covers the simulated scan, offline file import and comparison.
+The model covers the simulated scan and offline import, inspection and comparison.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -82,7 +83,8 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 ## Saved report import view
 
-`ImportComponents` shows file parsing, comparison and report formatting within the CLI.
+`ImportComponents` shows file parsing, controller inspection, comparison and
+report formatting within the CLI.
 The import path is documented in the [diagnostic reference](../diagnostics.md#saved-auto-scan-import).
 
 ## Decision records
