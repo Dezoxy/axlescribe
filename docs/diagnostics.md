@@ -10,8 +10,8 @@ Run `axlescribe import <FILE>` for text or `axlescribe import --json <FILE>`
 for JSON. Use `--` before a filename beginning with a dash. The command
 reads one English VCDS/Badrax text report up to 16 MiB, in UTF-8 (optional
 BOM) or Windows-1252 with LF or CRLF line endings. It prints available VIN,
-license plate and controller serials by default. Output goes to stdout and
-errors to stderr. It creates no scan history or copy of the input.
+license plate and controller serials. By default it writes results to stdout
+and errors to stderr. It creates no scan history or copy of the input.
 
 JSON schema version 1 has `schema_version`, `source`, `vin`, `license_plate`,
 `chassis`, `planned_addresses`, `complete`, `warnings` and `controllers`.
@@ -81,8 +81,8 @@ Inspection JSON version 1 includes `schema_version`, `source`, `complete`,
 describes the source report.
 
 Exit 0 means the source report is complete and the command listed
-controllers or found the requested observation. Exit 1 prints the result
-to stdout for an incomplete report, a planned-only address or an absent
+controllers or found the requested observation. Exit 1 returns a result
+for an incomplete report, a planned-only address or an absent
 address. Incomplete results retain the available observations and source
 warnings. Unreadable files or invalid reports exit 1 with an error on
 stderr and no result. Invalid arguments exit 2 before the command opens
@@ -92,7 +92,7 @@ the file.
 
 Run `axlescribe compare [--json] <BEFORE> <AFTER>`. Supply the earlier
 file first. Both inputs use the import format and size limit above.
-The command reads both files locally and prints the comparison.
+The command reads both files locally and renders the comparison.
 
 Different known VINs reject the comparison. A missing VIN produces a
 warning and permits comparison by logical controller address. If both
@@ -123,10 +123,59 @@ before/after records. Repeated codes retain every observation. A code's
 `status_changed` is available only for one reported status on each side.
 
 Exit 0 means both files imported completely, including when faults differ,
-identity changes, or a gateway entry has no detailed read. Exit 1 prints a
-partial comparison on stdout if either recognized file was incomplete.
+identity changes, or a gateway entry has no detailed read. Exit 1 produces a
+partial comparison if either recognized file was incomplete.
 Unreadable files, invalid reports and VIN mismatches produce an error on
 stderr and no comparison. Exit 2 indicates incorrect usage.
+
+## Save and copy local reports
+
+`import`, `inspect` and `compare` accept `--output <PATH>`. The new file
+contains exactly the text or version 1 JSON that the command would print.
+The destination's parent directory must exist and its filesystem must
+support hard links. AxleScribe finishes writing before it makes the new
+file visible. On Unix the new report is readable only by its owner by
+default. An existing file, including
+an input scan, is refused. A partial result, a planned-only inspection and
+an absent-address inspection can all be saved even though the command exits 1.
+Input, usage and destination errors yield no new report.
+Exports include the identifiers shown by the command. Keep real reports
+under `captures/`.
+
+Run these examples from the checkout root. The temporary directory keeps
+each run separate. On macOS, the final command copies the saved text to the
+clipboard.
+
+```bash
+report_dir=$(mktemp -d)
+cargo run --locked -- import --output "$report_dir/scan.txt" tests/fixtures/sim-autoscan.txt
+cargo run --locked -- inspect --json --output "$report_dir/engine.json" tests/fixtures/sim-autoscan.txt 01
+cargo run --locked -- compare --json --output "$report_dir/changes.json" tests/fixtures/sim-autoscan.txt tests/fixtures/sim-followup.txt
+pbcopy < "$report_dir/scan.txt"
+```
+
+## Print a workshop report
+
+`axlescribe preview <SCAN> --output <NEW.html>` writes a self-contained
+HTML file. Open it in your browser and choose Print or Save as PDF. The
+file includes source warnings, identifiers and controller details. Unread
+fault memory, a partial list and a controller that explicitly reports zero
+faults are labelled separately. The same destination and exit rules apply
+as for a text export, including exit 1 for a usable, incomplete scan.
+
+```bash
+report_dir=$(mktemp -d)
+cargo run --locked -- preview tests/fixtures/sim-autoscan.txt --output "$report_dir/scan.html"
+# On macOS, open the report in the default browser.
+open "$report_dir/scan.html"
+```
+
+To print a workshop name, create `axlescribe/workshop.json` under
+`$XDG_CONFIG_HOME`, or under `$HOME/.config` when the XDG setting is
+unset. Use a JSON object with a text name, for example
+`{"name":"Example Workshop"}`. A missing preference produces an unbranded
+report. An unreadable or invalid preference produces an error before
+export. Pass `--no-branding` to skip the preference and print without a name.
 
 ## How it works
 
