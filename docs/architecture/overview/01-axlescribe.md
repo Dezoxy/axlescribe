@@ -6,6 +6,7 @@ CLI can import, inspect or compare saved reports, replay saved measurement
 logs, record a synthetic measurement session and start an in-process
 simulated car. A separate workflow clears confirmed fault records from
 selected simulation fixtures and records action and readback locally.
+On macOS, the CLI can also read a matching HEX-V2 USB device descriptor.
 Real vehicle access, CAN adapters, desktop, terminal and web interfaces,
 and live clearing are roadmap items.
 

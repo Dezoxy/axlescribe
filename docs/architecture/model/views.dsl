@@ -1,10 +1,15 @@
 systemContext axleScribe "SystemContext" "Who uses the current scanner and what does it provide?" {
-    include operator axleScribe
+    include operator axleScribe hexV2
     autoLayout lr
 }
 
 container axleScribe "Containers" "What application does the operator run?" {
-    include operator axleScribe.cli
+    include operator axleScribe.cli hexV2
+    autoLayout lr
+}
+
+component axleScribe.cli "UsbProbeComponents" "How does the macOS CLI read the USB descriptor?" {
+    include axleScribe.cli.command axleScribe.cli.usbProbe hexV2
     autoLayout lr
 }
 

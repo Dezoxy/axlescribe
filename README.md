@@ -13,7 +13,7 @@ See [simulated clearing](docs/diagnostics.md#clear-selected-simulated-faults).
 AxleScribe runs an MQB simulation and imports, inspects and compares saved
 English VCDS/Badrax Auto-Scan files. It also inspects and compares saved classic
 measuring-block maps, replays saved VCDS measurement logs and inspects saved
-Standard optical bus diagnostic reports. Live adapter support is planned.
+Standard optical bus diagnostic reports. Live vehicle scanning is planned.
 File commands run offline and may display vehicle identifiers.
 
 Read a saved report as text or versioned JSON:
@@ -151,6 +151,15 @@ No answer from:
   ...
 ```
 
+With the HEX-V2 disconnected from the vehicle, check its USB device
+descriptor on macOS:
+
+```bash
+cargo run --locked -- probe-hex-usb
+```
+
+See the [USB probe contract](docs/diagnostics.md#probe-the-hex-v2-usb-descriptor).
+
 ## What exists
 
 | Capability | State |
@@ -161,7 +170,8 @@ No answer from:
 | Identification: part number, software and hardware versions, system name, data set name, VIN | Implemented, tested against the simulation |
 | Stored faults with their status | Implemented, tested against the simulation |
 | The car | Simulated: five invented modules in `src/sim.rs` |
-| A USB CAN adapter | Not started |
+| Native HEX-V2 USB descriptor probe | macOS only. [USB probe contract](docs/diagnostics.md#probe-the-hex-v2-usb-descriptor) |
+| Live vehicle scanning through an adapter | Planned |
 | Saved HEX-V2 USB traces | `inspect-hex-trace USB-Trace.log` shows host USB events and the elapsed time between input callbacks. [Trace format](docs/diagnostics.md#inspect-a-saved-hex-v2-usb-trace) |
 | Fault descriptions and freeze frames | Available when printed in a saved Auto-Scan. The simulator reports codes and status. [Fault details](docs/diagnostics.md#saved-auto-scan-import) |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
@@ -191,10 +201,9 @@ This is an independent hobby project. It is not affiliated with, endorsed
 by or supported by Volkswagen AG or any of its brands; their names appear
 only to say which cars the tool is written for.
 
-The CLI imports files and runs a simulation offline. Hardware access is planned. When that changes, remember that a diagnostic
-request is a message to a control module of a vehicle. This tool sends
-reads only and refuses everything else, but nothing here has been tried on
-a real car, and the software comes with no warranty (see the licence).
+The CLI processes saved files and runs a simulation offline. The macOS USB
+probe only reads a standard USB device descriptor. Live vehicle scanning
+remains planned. The software comes with no warranty (see the licence).
 Scan a parked car, never a moving one.
 
 ## Development

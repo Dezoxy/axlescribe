@@ -1,5 +1,6 @@
 mod clear_cli;
 mod file_cli;
+mod hex_usb;
 mod sim_benchmark;
 #[cfg(test)]
 mod sim_cli_tests;
@@ -33,6 +34,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe inspect-profile <FILE> <CODE> [--json] [--output <PATH>]
        axlescribe inspect-optical-report <FILE> [--json] [--output <PATH>]
        axlescribe inspect-hex-trace <FILE> [--json] [--output <PATH>]
+       axlescribe probe-hex-usb
        axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
@@ -56,6 +58,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   inspect-profile      Show matching entries from a local VCDS chassis profile file.
   inspect-optical-report  Read a saved Standard optical-bus diagnostic table.
   inspect-hex-trace    Show USB events and input gaps in a saved HEX-V2 Wine trace.
+  probe-hex-usb        Read the standard USB device descriptor on macOS.
   replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
@@ -72,6 +75,8 @@ Security Access, legacy PIN/SKC and SFD. AxleScribe cannot perform them.
 
 File commands: 0 complete (including differences), 1 partial, missing
 requested controller or profile, invalid input, configuration or output error,
+2 invalid usage.
+USB probe exit status: 0 descriptor read, 1 probe unavailable or failed,
 2 invalid usage.
 Simulation exit status: 0 when a module answered and none failed outright; 1 when
 nothing answered or a module answered and then gave nothing usable; 2 for a
@@ -102,6 +107,15 @@ fn usage_error(message: &str) -> ExitCode {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args
+        .first()
+        .is_some_and(|argument| argument == "probe-hex-usb")
+    {
+        if args.len() != 1 {
+            return usage_error("probe-hex-usb takes no arguments");
+        }
+        return hex_usb::run();
+    }
     if let Some(mode) = args.first().and_then(|a| a.to_str()).filter(|a| {
         matches!(
             *a,
@@ -198,7 +212,7 @@ async fn main() -> ExitCode {
         return usage_error("--supported-codes requires --sim and --module");
     }
     if !simulated {
-        return usage_error("no hardware adapter is supported yet; run with --sim");
+        return usage_error("CAN scanning requires --sim");
     }
     if clear_selected.is_some() || run_dir.is_some() {
         let (Some(addresses), Some(directory)) = (clear_selected, run_dir) else {

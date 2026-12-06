@@ -16,6 +16,13 @@ changes only the in-process fixture state after guarded reads and
 confirmation. Live clearing requires approval for a separate operation
 and transmit policy.
 
+### Reading USB identity
+
+The macOS probe matches one USB device by VID and PID and treats the
+descriptor returned by the OS as untrusted. Its only device request is
+the standard USB device descriptor read. The probe path ends at USB
+identity and is independent of the simulator's guarded CAN path.
+
 ### Receiving frames and handling reports
 
 Treat response bytes as untrusted. The scan records refused and failed reads
