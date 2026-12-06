@@ -194,18 +194,21 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     recoverable groups. Adaptation maps and vehicle collection remain
     pending. Q3 UDS map compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.**
-    Partially implemented. Saved VCDS named readings retain signal IDs,
-    names, units and per-signal timestamps in offline replay. Legacy
-    measuring-block logs and single-reading formats need separate evidence.
+    Partially implemented. Offline replay supports saved named readings
+    and legacy Group A/B/C logs. Named readings retain signal IDs and
+    per-signal timestamps. Legacy readings retain the printed group,
+    one-based field and shared group timestamp. Legacy single-reading
+    formats still need independent evidence.
 32. **Record measurement logs.** Implemented for the deterministic
     [synthetic session](diagnostics.md#record-a-simulated-measurement-log).
     Its replay-compatible CSV preserves SIM signal labels, virtual
     timestamps, units and a timed missing sample. The recorder publishes
     only to a new local file.
 33. **Verify replay through the CLI.** Implemented for saved Advanced
-    Measuring Values CSVs. The CLI replays each section in file order,
-    sorts its readings by their individual timestamps and preserves
+    Measuring Values and legacy Group A/B/C CSVs. The CLI replays each
+    section in file order, sorts readings by timestamp and preserves
     recoverable observations with diagnostics in text and JSON exports.
+    [Replay evidence and format](diagnostics.md#replay-a-saved-measurement-log).
 34. **Validate high-rate logging where supported.** Offline cadence
     measured in six saved CSVs is 0.669–1.619 Hz across all 69 eligible
     signal recordings in seven sections. For each signal within its

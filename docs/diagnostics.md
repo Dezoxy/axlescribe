@@ -95,19 +95,28 @@ structured result to a new file using the existing no-clobber export.
 
 ```bash
 axlescribe replay-log tests/fixtures/sim-measurement-log.csv
+axlescribe replay-log tests/fixtures/sim-legacy-measurements.csv
 axlescribe replay-log --json --output replay.json tests/fixtures/sim-measurement-log.csv
 ```
 
-Replay reads saved English VCDS Advanced Measuring Values CSVs offline,
-accepting UTF-8 or Windows-1252 files up to 16 MiB. It emits the result
+Replay reads saved English VCDS Advanced Measuring Values CSVs and
+legacy Group A/B/C measuring-block CSVs offline. It accepts UTF-8 or
+Windows-1252 files up to 16 MiB. It emits the result
 immediately. Each recording section has its own signal definitions and
 elapsed clock. Sections stay in file order. Within a section, a reading's
 own timestamp determines its place. Equal times retain source row order,
 then signal order. The Marker column belongs to the source row.
 
 JSON v1 uses source `vcds_measurement_log`. Each entry in `sections`
-has a `signals` list with the location ID, name and optional unit. Each
-entry in `readings` has the one-based `signal` position, source `row`,
+has a `signals` list with each signal's name and optional unit. Named
+signals carry `id` from the location header. Legacy signals carry the
+printed numeric `group` as a string, preserving leading zeros, and a
+one-based `field` position from 1 to 4. All four fields share the
+group's timestamp. The parser joins printed name and qualifier cells,
+including qualifiers on the TIME row, and skips groups marked
+`Not Running`.
+
+Each entry in `readings` has the one-based `signal` position, source `row`,
 printed `time` in seconds and printed `value`. A missing value at a
 valid time appears as JSON null. Observations without a usable time
 appear under `untimed` with their row and signal. `markers` retain the
@@ -117,6 +126,11 @@ The CLI exits 0 for a complete parse. A recoverable malformed record
 produces warnings and exit 1, with usable observations still printed or
 saved. Unrecognized or unreadable files produce an error on stderr.
 Incorrect usage exits 2. `--output` refuses an occupied destination.
+
+The legacy layout was checked against two public ECUxPlot samples with
+[two active groups](https://github.com/nyetwurk/ecuxplot/blob/134f5392bde646938b66f5f41fe04f09e0034e92/test-data/vcds-002-031.csv)
+and [three active groups](https://github.com/nyetwurk/ecuxplot/blob/134f5392bde646938b66f5f41fe04f09e0034e92/test-data/vcds-003-020-026.csv).
+Legacy single-reading formats remain unverified.
 
 ## Record a simulated measurement log
 

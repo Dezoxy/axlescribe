@@ -1,0 +1,13 @@
+,Group A:,'007,,,,Group B:,'042,,,,Group C:, Not Running,,,
+,,SIM Probe,SIM Probe,SIM Mode,SIM Count,,SIM Probe,SIM Status,SIM Target,SIM Load,,,,,
+,TIME,,,,,TIME,,,,,TIME,,,,
+Marker,STAMP, V, V,,,STAMP, °C,, kPa, %,STAMP,,,,
+SIM mark,0.20,11.10,12.20,SIM On,005,0.10,25.10,SIM Ready,111.00,40,,,,,
+,SIM bad time,13.30,,SIM Idle,006,0.40,26.20,SIM Wait,112.00,,,,,,
+
+,Group A:,'003,,,,Group B:,'007,,,,Group C:, Not Running,,,
+,,SIM Probe,SIM Probe,SIM Mode,SIM Count,,SIM Probe,SIM Status,SIM Target,SIM Load,,,,,
+,,Secondary,,,,,,,,,,,,,
+,TIME,(SIM Sensor),,,,TIME,,,,,TIME,,,,
+Marker,STAMP, V, V,,,STAMP, °C,, kPa, %,STAMP,,,,
+SIM mark,0.01,11.10,12.20,SIM On,005,0.00,25.10,SIM Ready,111.00,40,,,,,
