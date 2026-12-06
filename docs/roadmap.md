@@ -94,8 +94,8 @@ Auto-Scans contain 33 freeze-frame blocks in total, and a separate
 controller report includes a voltage reading. These snapshots exercise
 saved diagnostic detail at step 25. For replay, use the CSV timestamps.
 
-Step 30 covers saved classic block maps. Its inspection and export
-command has shipped, and comparing two maps remains open.
+Step 30 ships offline inspection, export and comparison for saved classic
+block maps. Other map formats and live collection remain open.
 
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list
@@ -189,9 +189,10 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     supported controllers can be saved and compared offline, with
     incomplete reads identified. The first offline increment ships
     [classic measuring-block CSV inspection](diagnostics.md#inspect-a-classic-measuring-block-map)
+    and [comparison](diagnostics.md#compare-classic-measuring-block-maps)
     with text, JSON v1 and no-clobber export. Row warnings retain
-    recoverable groups. Comparison, adaptation maps and vehicle collection
-    remain pending. Q3 UDS map compatibility needs its own sample.
+    recoverable groups. Adaptation maps and vehicle collection remain
+    pending. Q3 UDS map compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.**
     Partially implemented. Saved VCDS named readings retain signal IDs,
     names, units and per-signal timestamps in offline replay. Legacy

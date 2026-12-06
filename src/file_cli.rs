@@ -150,14 +150,26 @@ fn execute_inspect(
     Ok(result.success())
 }
 
-fn execute_inspect_block_map(
-    path: &Path,
+fn load_block_map(path: &Path) -> Result<block_map::BlockMap, Box<dyn std::error::Error>> {
+    Ok(block_map::parse(&load_bytes(path)?)?)
+}
+
+fn execute_block_map(
+    paths: &[&Path],
     json: bool,
     output: Option<&Path>,
 ) -> Result<bool, Box<dyn std::error::Error>> {
-    let report = block_map::parse(&load_bytes(path)?)?;
-    emit(&report, json, output)?;
-    Ok(report.complete)
+    if let [before, after] = paths {
+        let before = load_block_map(before).map_err(|e| format!("before map: {e}"))?;
+        let after = load_block_map(after).map_err(|e| format!("after map: {e}"))?;
+        let result = block_map::compare(&before, &after);
+        emit(&result, json, output)?;
+        Ok(result.complete)
+    } else {
+        let report = load_block_map(paths[0])?;
+        emit(&report, json, output)?;
+        Ok(report.complete)
+    }
 }
 
 fn execute_replay_log(
@@ -201,7 +213,7 @@ fn execute_preview(
 pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
     let preview = mode == "preview";
     let (min, max, operands) = match mode {
-        "compare" => (2, 2, "<BEFORE> <AFTER>"),
+        "compare" | "compare-block-maps" => (2, 2, "<BEFORE> <AFTER>"),
         "inspect" => (1, 2, "<FILE> [<ADDRESS>]"),
         "inspect-profile" => (2, 2, "<FILE> <CODE>"),
         _ => (1, 1, "<FILE>"),
@@ -274,8 +286,8 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
             None => None,
         };
         execute_inspect(paths[0], address.as_deref(), json, output)
-    } else if mode == "inspect-block-map" {
-        execute_inspect_block_map(paths[0], json, output)
+    } else if matches!(mode, "inspect-block-map" | "compare-block-maps") {
+        execute_block_map(&paths, json, output)
     } else if mode == "inspect-profile" {
         let Some(selector) = paths[1].to_str().and_then(profile::normalize_selector) else {
             eprintln!("axlescribe: inspect-profile: expected a valid chassis profile code");
