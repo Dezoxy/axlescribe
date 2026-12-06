@@ -1,0 +1,42 @@
+# Security policy
+
+car-scan is a command-line tool that reads diagnostic data from a car. Today
+it runs against a built-in simulated car only. Nothing is deployed, and the
+repository holds invented data only.
+
+## Reporting a vulnerability
+
+Report it privately through GitHub: **Security** tab, then **Report a
+vulnerability**. Please do not open a public issue. Expect an answer within
+a week.
+
+In scope: the code, the CI workflows and anything that could leak a secret
+or let a guardrail be bypassed. Two guardrails matter most here:
+
+- **The read-only guard** (`src/guard.rs`). A scan may transmit only the
+  requests listed under "What a scan sends" in [README.md](README.md). A
+  way to make it transmit anything else, or to a broadcast address, is a
+  vulnerability, whatever the code above the guard asked for.
+- **Parsing what a module answers.** Bytes from the bus are untrusted. An
+  answer that crashes the scan, or makes the report state something the car
+  did not say (an unread fault list shown as "none", for example), is in
+  scope.
+
+Out of scope: what a car does with a permitted request. The tool has not
+been tried on a real car, and the module addresses and identifiers in it
+are unconfirmed; that is a known limit, stated in the README, not a
+vulnerability. Nor are the gaps the agent command guard lists in its own
+header (`.claude/hooks/guard-bash.sh`): it is a regex guard for agent
+sessions, not a security boundary, and it says so.
+
+## Secrets
+
+The repository holds no secrets, and the tool needs none at run time. CI
+runs gitleaks over every commit of every pull request, and GitHub's secret
+scanning with push protection is enabled.
+
+## Personal data
+
+A VIN, a fault list or a CAN recording from a real car is personal data.
+Do not put one in an issue, a pull request or a commit. If you find one in
+the repository or its history, report it the same private way.

@@ -49,10 +49,12 @@ impl DtcState {
 
 /// Reduce the eight status flags to the single word shown in the report.
 ///
-/// TODO(you): this is the policy decision of the tool. The current rule is a
-/// deliberately simple placeholder. See the notes in the session for the
-/// trade-offs; the unit tests at the bottom of this file pin the behaviour,
-/// so change them together with the rule.
+/// TODO: this is the policy decision of the tool, and the current rule is a
+/// deliberately simple placeholder. Open questions: whether "failed this
+/// drive cycle" (0x02) deserves a state of its own, which wins when pending
+/// and confirmed are both set, and whether the warning lamp (0x80) should
+/// show. The unit tests at the bottom of this file pin the behaviour, so
+/// change them together with the rule.
 pub fn classify(status: DtcStatus) -> DtcState {
     if status.has(DtcStatus::TEST_FAILED) {
         DtcState::Active

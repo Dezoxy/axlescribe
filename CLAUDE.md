@@ -33,13 +33,18 @@ A change that violates one is wrong even if it works.
    tracked file: they are personal data. Real recordings go in the
    gitignored `captures/`. Simulated values say `SIM`.
 3. **No secrets in the repository.** The tool holds none and needs none.
+   The repository is public: everything tracked, and every issue and pull
+   request, is published for good.
 4. **Label every capability** implemented, simulated or designed. The
    table in README.md is the record; a roadmap must never read as working
    capability, and "works" means "against the simulation" until a real car
    says otherwise.
-5. **Flag these and wait for the owner's confirmation:** force-push, and
+5. **Flag these and wait for the owner's confirmation:** force-push;
    anything that transmits on a real CAN bus (`cansend`, bringing an
-   interface up, running the tool with a hardware adapter).
+   interface up, running the tool with a hardware adapter); and checking
+   out a fork's pull request that changes `.claude/`, `CLAUDE.md` or
+   `.github/`. The hooks run on this machine from whatever branch is
+   checked out, so read such a change from `main` with `gh pr diff <n>`.
 6. **Never claim a check passed without evidence.** Say what ran and what
    it printed.
 7. **Keep diffs tight.** No drive-by refactors, no reformatting unrelated
@@ -52,6 +57,13 @@ A change that violates one is wrong even if it works.
 - **Gates,** all three before calling a change done:
   `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
   `cargo test`.
+- **CI** (`.github/workflows/ci.yml`) runs the same three in the job `rust`,
+  with the compiler version pinned there, and gitleaks over every commit
+  in the job `secret scan`. Both are required checks on `main`; rename a
+  job and the ruleset entry together.
+- **Version pins** are read by `.github/renovate.json`, which opens grouped
+  pull requests monthly and merges none. It does nothing until the owner
+  installs the Renovate app on the repository.
 - **Layout:** `src/` the library and the binary, `tests/` the end-to-end
   tests against the simulation. README.md says what each file holds.
 - **Dependencies:** adding or updating a crate is the owner's decision; say
@@ -62,13 +74,14 @@ A change that violates one is wrong even if it works.
   as verified.
 - Prose in Markdown wraps at 80 columns; tables, fences and single long
   tokens are exempt.
-- **Licence:** none chosen yet.
+- **Licence:** MIT, in `LICENSE`. The harness's upstream notice is
+  `.claude/UPSTREAM-LICENSE`.
 
 ## Agents, rules and hooks
 
-Copied from the owner's development base (`~/Developer/development-base`);
+Copied from the owner's development base (a private repository);
 [.claude/UPSTREAM.md](.claude/UPSTREAM.md) lists exactly what was taken and
-the one hand edit. Do not edit the copies here: improve the base, then
+the one hand edit made here. Do not edit the copies here: improve the base, then
 re-copy.
 
 - **Agents** in `.claude/agents/`: `implementer` takes delegated coding
@@ -84,16 +97,20 @@ re-copy.
   - There is no `architecture-docs` skill: record a decision in README.md.
   - Exposed credentials are reported to the owner; rotation is the
     owner's decision.
-  - There is no remote and no `main` branch yet, so the pull request and
-    merge rules have no subject until there is.
+  - The remote is `Dezoxy/car-scan` on GitHub. The `protect-main` ruleset
+    allows no direct push to `main`: a change arrives as a squash-merged
+    pull request once `rust` and `secret scan` pass. Merge one only when
+    the owner asked for the merge.
 - **Hooks** in `.claude/settings.json`: `guard-bash.sh` denies force
   pushes, git hook bypasses and printing secret files, and asks before
-  some others; the base's README says what it does not see. GateGuard
+  some others; the script's header lists what it does not see. GateGuard
   denies the first edit of each source file in a session until the agent
   states the facts (who uses the file, the interface, the owner's
   instruction); Markdown, `docs/` and `tests/` are exempt, and it keeps its
   state in `~/.gateguard`. Open `/hooks` once after a fresh clone to
-  activate them.
+  activate them. The hooks need `bash`, `jq` and `node` on the path:
+  without `jq` the command guard exits without reading the command and
+  says nothing, and without `node` the edit gate does not run.
 - **Permissions:** the settings file has `deny` and `ask` rules only. The
   `allow` list, the model routing and the ECC plugin switch are the
   owner's to add.

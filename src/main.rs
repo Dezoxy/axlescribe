@@ -16,8 +16,10 @@ Usage: car-scan --sim [--extended-session]
                        a moving car.
   -h, --help           Show this help.
 
-Exit status: 0 after a scan to rely on; 1 when nothing answered or a module
-broke off mid-scan; 2 for a usage error.
+Exit status: 0 when a module answered and none failed outright; 1 when
+nothing answered or a module answered and then gave nothing usable; 2 for a
+usage error. Exit 0 does not mean every field or fault list was read: look
+for 'incomplete' and 'faults not read' in the report.
 ";
 
 #[tokio::main(flavor = "current_thread")]
