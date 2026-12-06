@@ -165,11 +165,17 @@ fn help_goes_to_stdout_and_exits_0() {
         let output = axlescribe(&[flag]);
 
         assert_eq!(output.status.code(), Some(0), "{flag}");
-        assert!(
-            stdout(&output).contains("Usage: axlescribe --sim"),
-            "{flag}: {}",
-            stdout(&output)
-        );
+        let help = stdout(&output);
+        for expected in [
+            "Usage: axlescribe --sim",
+            "Use an authorized diagnostic tool for protected functions",
+            "Login/Coding II",
+            "Security Access",
+            "legacy PIN/SKC",
+            "SFD",
+        ] {
+            assert!(help.contains(expected), "{flag}: {help}");
+        }
         assert_eq!(stderr(&output), "", "{flag}");
     }
 }

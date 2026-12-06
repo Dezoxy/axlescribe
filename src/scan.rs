@@ -478,7 +478,12 @@ impl<T: Transport> Session<'_, '_, T> {
 }
 
 fn refused(code: NegativeResponseCode) -> String {
-    format!("refused: {code:?} (0x{:02X})", code.as_raw())
+    let hint = if code == NegativeResponseCode::SecurityAccessDenied {
+        "; use an authorized diagnostic tool for this read"
+    } else {
+        ""
+    };
+    format!("refused: {code:?} (0x{:02X}){hint}", code.as_raw())
 }
 
 fn needs_other_session(code: NegativeResponseCode) -> bool {

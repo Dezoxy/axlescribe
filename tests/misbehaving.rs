@@ -10,6 +10,7 @@ use automotive::StreamExt;
 use automotive::can::{AsyncCanAdapter, Identifier};
 use automotive::transports::isotp::{IsoTP, IsoTPConfig};
 use axlescribe::modules::{self, GATEWAY_REQUEST_ID};
+use axlescribe::report::DiagnosticReport;
 use axlescribe::scan::{Discovery, ModuleReport, ScanOptions, ScanReport, scan};
 use axlescribe::vbus;
 
@@ -183,6 +184,51 @@ async fn a_gateway_that_refuses_its_list_is_named_as_the_reason_for_the_sweep() 
     assert_eq!(
         report.sweep_reason.as_deref(),
         Some("refused: RequestOutOfRange (0x31)")
+    );
+}
+
+#[tokio::test]
+async fn access_denied_reads_offer_a_handoff_and_leave_faults_unknown() {
+    let report = scan_one(GATEWAY_REQUEST_ID, extended(), |request| match request {
+        [0x22, 0x2A, 0x26] => vec![vec![0x7F, 0x22, 0x33]],
+        [0x19, ..] => vec![vec![0x7F, 0x19, 0x33]],
+        other => healthy(other),
+    })
+    .await;
+
+    let reason =
+        "refused: SecurityAccessDenied (0x33); use an authorized diagnostic tool for this read";
+    assert_eq!(report.discovery, Discovery::TableSweep);
+    assert_eq!(report.sweep_reason.as_deref(), Some(reason));
+    let gateway = only_module(&report);
+    assert_eq!(gateway.faults.as_ref().unwrap_err(), reason);
+    assert!(!gateway.extended_session);
+    let text = report.to_string();
+    assert!(text.contains("part number  SIM"), "{text}");
+    assert!(
+        text.contains(&format!("faults       not read ({reason})")),
+        "{text}"
+    );
+
+    let json = serde_json::to_value(DiagnosticReport::from_simulation(&report)).unwrap();
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["complete"], false);
+    let gateway = &json["controllers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|controller| controller["address"] == "19")
+        .unwrap();
+    assert_eq!(gateway["read"], "responded");
+    assert_eq!(gateway["identification"]["part_number"], "SIM");
+    assert_eq!(gateway["faults"]["state"], "unknown");
+    assert!(gateway["faults"].get("records").is_none());
+    assert!(
+        json["warnings"].as_array().unwrap().iter().any(|warning| {
+            let warning = warning.as_str().unwrap();
+            warning.starts_with("19 CAN gateway") && warning.contains(reason)
+        }),
+        "{json}"
     );
 }
 

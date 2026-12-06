@@ -43,6 +43,10 @@ data-directory root for the owner's manual Q3 profile.
   required check to pass, then squash-merge. Verify the merged tree and its
   CI run on `main` before continuing. Honor any narrower instruction for a
   particular increment.
+- After verifying a merge, return to the roadmap in the same job. If the
+  next item needs an owner decision, send the question and check later
+  items for independent work. Stop when the owner requests a pause or the
+  remaining in-scope items each need an answer, evidence or authorization.
 
 ## Project boundaries
 

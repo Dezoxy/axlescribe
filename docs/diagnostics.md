@@ -370,6 +370,16 @@ Every frame of a scan passes [the frame guard](../src/guard.rs), which
 refuses anything outside the allowlist and stops the scan. The scan addresses
 one module at a time and sends nothing to a broadcast address.
 
+## Protected functions
+
+Use an authorized diagnostic tool for Login/Coding II, Security Access,
+legacy PIN/SKC and SFD procedures. AxleScribe's CLI help lists these
+handoffs. A gateway-list or fault read that receives the explicit UDS
+security access denial (`0x33`) retains the refusal code and directs the
+operator to an authorized tool. A fault list that could not be read
+remains unknown. The denial alone does not identify which protection
+mechanism the controller uses.
+
 ## Reading the report
 
 | Section | Meaning |
