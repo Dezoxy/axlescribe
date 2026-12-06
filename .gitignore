@@ -4,3 +4,6 @@
 
 # Recordings from a real car (VIN, fault lists, CAN traces) are personal data.
 /captures/
+
+# Local copy of the owner's installed VCDS vehicle catalog.
+/local-data/vcds/
