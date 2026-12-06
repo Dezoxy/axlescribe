@@ -56,6 +56,16 @@ cargo run --locked -- replay-log tests/fixtures/sim-measurement-log.csv
 Add `--json` for script output or `--output <PATH>` to save a new file.
 See the [replay format](docs/diagnostics.md#replay-a-saved-measurement-log).
 
+Look up a chassis selector in a local scan-profile file. The inspector
+prints matching rows and their entries in file order.
+
+```bash
+cargo run --locked -- inspect-profile tests/fixtures/sim-scan-profiles.txt 8U
+```
+
+See [profile inspection](docs/diagnostics.md#inspect-a-scan-profile) for
+the owner's Q3 file locations and export options.
+
 Create a printable workshop report from one saved scan, then open the HTML
 file in a browser and choose Print. The preview can include your workshop
 name from [local preferences](docs/diagnostics.md#print-a-workshop-report).

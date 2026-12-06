@@ -37,6 +37,11 @@ orders readings inside each section by each signal's own timestamp. The
 command emits the resulting report immediately. Classic map inspection and
 measurement replay share CSV record decoding and quote checks.
 
+For chassis profile inspection, the parser selects matching rows from a
+local profile file and preserves their entry tokens. A profile describes
+scan configuration. Observed controllers and read outcomes come from a
+saved Auto-Scan or a simulated scan.
+
 ![Saved diagnostic file paths](embed:ImportComponents)
 
 ### How a simulated scan runs

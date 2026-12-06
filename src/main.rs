@@ -15,7 +15,7 @@ use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
 
 const USAGE: &str = "\
-AxleScribe: work with saved VCDS Auto-Scans and scan a simulated MQB car
+AxleScribe: work with saved VCDS files and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe --sim --list-modules [--json]
@@ -23,6 +23,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
        axlescribe inspect-block-map [--json] [--output <PATH>] <FILE>
+       axlescribe inspect-profile <FILE> <CODE> [--json] [--output <PATH>]
        axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
@@ -37,6 +38,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
   inspect-block-map    Read a saved classic VCDS measuring-block CSV map.
+  inspect-profile      Show matching entries from a local VCDS chassis profile file.
   replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
@@ -49,7 +51,8 @@ Usage: axlescribe --sim [--extended-session] [--json]
   -h, --help           Show this help.
 
 File commands: 0 complete (including differences), 1 partial, missing
-requested controller, invalid input, configuration or output error, 2 invalid usage.
+requested controller or profile, invalid input, configuration or output error,
+2 invalid usage.
 Simulation exit status: 0 when a module answered and none failed outright; 1 when
 nothing answered or a module answered and then gave nothing usable; 2 for a
 usage error. Exit 0 does not mean every field or fault list was read: look
@@ -78,7 +81,13 @@ async fn main() -> ExitCode {
     if let Some(mode) = args.first().and_then(|a| a.to_str()).filter(|a| {
         matches!(
             *a,
-            "import" | "inspect" | "inspect-block-map" | "replay-log" | "compare" | "preview"
+            "import"
+                | "inspect"
+                | "inspect-block-map"
+                | "inspect-profile"
+                | "replay-log"
+                | "compare"
+                | "preview"
         )
     }) {
         return file_cli::run(mode, &args[1..]);

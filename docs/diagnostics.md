@@ -56,6 +56,41 @@ list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
 
+## Inspect a scan profile
+
+```bash
+axlescribe inspect-profile tests/fixtures/sim-scan-profiles.txt 8U
+axlescribe inspect-profile --json --output profile.json tests/fixtures/sim-scan-profiles.txt 8U
+```
+
+Pass one local `AutoScan.txt` or `MyAutoScan.txt` and an alphanumeric
+chassis selector. Lookup is case-insensitive. The inspector preserves
+every matching row, its source line and the order of its entries. A
+profile defines a scan plan. Use a saved Auto-Scan to see the observations
+from an actual run.
+
+On the owner's Mac, the shared data directory is available from any
+linked checkout:
+
+```bash
+profile_dir=$(git config --local --get axlescribe.vcdsData)
+axlescribe inspect-profile "$profile_dir/DS356.3-English/AutoScan.txt" 8U
+axlescribe inspect-profile "$profile_dir/MyAutoScan.txt" 8UM
+```
+
+JSON v1 uses source `vcds_scan_profiles`. The report contains the
+requested `selector`, `outcome` (`found` or `not_found`), parser
+`complete` status, `warnings` and `matches`. Each match contains its
+one-based `line`, original `code`, `description` and literal `entries`.
+The factory Q3 selector `8U` yields `["00"]`. The custom `8UM` profile
+has 27 candidate entries. The reader preserves `00` wherever it occurs.
+
+Blank lines and semicolon comment lines are allowed. A complete match
+exits 0. No match or a partial file with malformed rows exits 1 with a
+structured result. An unreadable or unrecognized file exits 1 with a
+diagnostic on stderr. Invalid arguments exit 2. `--output` saves a
+structured result to a new file using the existing no-clobber export.
+
 ## Replay a saved measurement log
 
 ```bash
@@ -363,6 +398,7 @@ report `incomplete` fields or `faults not read`.
 | [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
 | [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
 | [src/measurement_log.rs](../src/measurement_log.rs) | Saved measurement-log parsing and replay ordering |
+| [src/profile.rs](../src/profile.rs) | Local scan-profile lookup by chassis selector |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |
