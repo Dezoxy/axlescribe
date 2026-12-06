@@ -7,10 +7,10 @@ fix, because some changes need the owner's decision before any code.
 ## What needs a decision first
 
 - **Anything that widens what a scan transmits.** The tool is read-only by
-  rule, not by habit: `src/guard.rs` refuses every frame outside the table
-  in [README.md](README.md), and `tests/readonly.rs` checks the frames
-  independently. A new service, a new address range or a write of any kind
-  starts as an issue.
+  rule. `src/guard.rs` refuses frames outside the
+  [request allowlist](docs/diagnostics.md#what-a-scan-sends), and
+  `tests/readonly.rs` checks the frames independently. A new service, a new
+  address range or a write of any kind starts as an issue.
 - **A new or updated crate.** Say in one line why it is needed.
 - **A hardware adapter.** None is supported yet. The first one changes
   what "it works" means here, so it is designed in the open first.

@@ -1,8 +1,9 @@
 # car-scan
 
-This Rust CLI scans a simulated Volkswagen-group MQB car. The
-[README](README.md) defines current behavior, allowed requests and scan
-output. The [roadmap](ROADMAP.md) covers the Audi Q3 8U target, macOS
+This Rust CLI scans a simulated Volkswagen-group MQB car. See the
+[README](README.md) for current capabilities and the
+[diagnostic reference](docs/diagnostics.md) for allowed requests and report
+output. The [roadmap](docs/roadmap.md) covers the Audi Q3 8U target, macOS
 hardware and future interfaces and clearing. Hardware support and clearing
 are planned capabilities.
 
@@ -10,8 +11,9 @@ are planned capabilities.
 
 - Keep ordinary scans behind the frame-level guard in `src/guard.rs`.
   `tests/readonly.rs` checks transmitted frames independently. The current
-  request allowlist is in the README. Preserve the opt-in extended-session
-  behavior and the ban on broadcast requests.
+  [request allowlist](docs/diagnostics.md#what-a-scan-sends) defines the
+  supported requests. Preserve the opt-in extended-session behavior and the
+  ban on broadcast requests.
 - Get the owner's decision before adding an adapter, adding or updating a
   crate, widening the allowed frames, addresses or services, or changing
   the read-only policy. Get explicit confirmation before transmitting on

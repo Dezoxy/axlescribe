@@ -9,10 +9,11 @@ Adapted from the development base's `docs-sync` skill.
 
 1. Inspect the diff against the target base plus the working tree, including
    new files relevant to the task. Identify which public claims changed.
-2. Check the README for flags, exit statuses, allowed requests and capability
-   status. Check the roadmap for planned versus verified milestones. For
-   workflow changes, compare `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and
-   `.github/workflows/ci.yml` where they cover the same behavior.
+2. Check `README.md` for the quick start and capability status. Check
+   `docs/diagnostics.md` for allowed requests, exit statuses and source
+   layout, and `docs/roadmap.md` for planned versus verified milestones.
+   For workflow changes, compare `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`
+   and `.github/workflows/ci.yml` where they cover the same behavior.
 3. Trace each affected claim to its owning code, test, configuration or
    recorded verification. Check changed relative links. Review any change
    requiring owner approval with the parent chat before editing it. Fix the

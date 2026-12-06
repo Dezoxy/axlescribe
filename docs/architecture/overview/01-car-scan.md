@@ -32,4 +32,6 @@ Simulation tests exercise discovery, frame restrictions, response errors
 and CLI behavior. The simulated devices and scanner encode shared protocol
 assumptions. Confirm the Q3's gateway and module behavior against a reference
 scan or trace before treating the simulation as evidence of car coverage.
-See the [roadmap](https://github.com/Dezoxy/car-scan/blob/main/ROADMAP.md).
+See the [roadmap][roadmap].
+
+[roadmap]: https://github.com/Dezoxy/car-scan/blob/main/docs/roadmap.md

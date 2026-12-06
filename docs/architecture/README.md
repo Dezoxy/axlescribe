@@ -4,7 +4,7 @@
 reads identification and reads diagnostic trouble codes (DTCs) from an
 in-process MQB simulation. The first real-car target is the 2013 Audi Q3
 8U on macOS. Target milestones and open design choices live in the
-[roadmap](../../ROADMAP.md).
+[roadmap](../roadmap.md).
 
 This documentation uses the `development-base` layout, including its
 shared view styles, Structurizr workspace fragments and ADR format.
@@ -17,7 +17,7 @@ shared view styles, Structurizr workspace fragments and ADR format.
   and [the simulator and frame guard decision](decisions/0001-simulator-and-frame-guard.md).
 - **Hardware readiness.** Read [trust boundaries](security/trust-boundaries.md),
   [architecture risks](risks/architecture-risks.md) and the
-  [roadmap](../../ROADMAP.md).
+  [roadmap](../roadmap.md).
 
 ## Model and viewer
 

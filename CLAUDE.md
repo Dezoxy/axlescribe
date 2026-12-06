@@ -3,7 +3,7 @@
 A read-only diagnostic scan for Volkswagen group MQB cars: a small Rust
 command-line tool that speaks UDS over ISO-TP on CAN and runs, for now,
 only against a simulated car. See [README.md](README.md) for what exists
-today and what a scan sends.
+today and the [diagnostic reference](docs/diagnostics.md) for scan behavior.
 
 ## Working with untrusted content
 
@@ -65,7 +65,8 @@ A change that violates one is wrong even if it works.
   pull requests monthly and merges none. The Renovate app is installed on
   the owner's account and reads it.
 - **Layout:** `src/` the library and the binary, `tests/` the end-to-end
-  tests against the simulation. README.md says what each file holds.
+  tests against the simulation. See the
+  [source layout](docs/diagnostics.md#source-layout) for what each file holds.
 - **Dependencies:** adding or updating a crate is the owner's decision; say
   why in one line. The `automotive` crate is used with no adapter features,
   so nothing here can reach hardware yet.
