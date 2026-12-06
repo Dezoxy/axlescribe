@@ -66,9 +66,11 @@ The owner selected **saved measurement-log import and replay first**, then
 live HEX-V2 work waits for evidence.
 
 - **Measurement logs (steps 31 and 33).** Six local VCDS CSV exports
-  contain seven recording sections and 1,637 sample rows. One file repeats
-  its header and starts a new timeline. Sections contain 5, 7, 9 or 12
-  signals, each paired with a `TIME` column. Preserve each signal's name,
+  contain seven recording sections, 1,637 sample rows and 17,890 readings
+  across 28 distinct printed signal names. The values include both
+  numbers and text. One file repeats its header and starts a new timeline.
+  Sections contain 5, 7, 9 or 12 signals, each paired with a `TIME`
+  column. Preserve each signal's name,
   timestamp, printed value, unit when supplied, and recording section.
   Use synthetic fixtures for
   repeated headers, differing timestamps, text readings and empty units.
@@ -83,6 +85,12 @@ live HEX-V2 work waits for evidence.
   entries and identified all 20 queried controllers. Show the profile
   and run behind each observation. The [Q3 inventory](q3-coverage.md#scan-outcomes-to-exercise)
   records these runs.
+
+The same local logs folder contains two chart PDFs with time axes and
+sensor labels, useful as examples for the planned graphs. Three saved
+Auto-Scans contain 33 freeze-frame blocks in total, and a separate
+controller report includes a voltage reading. These snapshots exercise
+saved diagnostic detail at step 25. For replay, use the CSV timestamps.
 
 Step 30 covers saved classic block maps. Its inspection and export
 command has shipped, and comparing two maps remains open. The public
