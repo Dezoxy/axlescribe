@@ -1,3 +1,4 @@
+mod clear_cli;
 mod file_cli;
 mod sim_benchmark;
 #[cfg(test)]
@@ -21,6 +22,8 @@ AxleScribe: work with saved VCDS files and scan a simulated MQB car
 Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe --sim --benchmark [--json]
        axlescribe --sim --record-log <NEW.csv>
+       axlescribe --sim --clear-selected <01,09> --run-dir <NEW_DIR>
+       axlescribe inspect-clear-run <DIR> [--json] [--output <PATH>]
        axlescribe --sim --list-modules [--json]
        axlescribe --sim --module <ADDRESS> [--supported-codes] [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
@@ -36,6 +39,9 @@ Usage: axlescribe --sim [--extended-session] [--json]
   --sim                Scan the built-in simulated car.
   --benchmark          Time ten guarded direct reads of simulated engine 01.
   --record-log <PATH>  Write a deterministic simulated measurement CSV for replay.
+  --clear-selected     Review and confirm visible faults on SIM 01, 09, or both.
+  --run-dir <DIR>      Save the pre-clear evidence and journal to a new directory.
+  inspect-clear-run    Read the durable evidence from a simulated clearing run.
   --list-modules       Show the simulated gateway's installed module list.
   --module <ADDRESS>   Read one simulated module at a two- or four-digit
                        hexadecimal logical address.
@@ -74,6 +80,8 @@ unavailable. With --module, exit 0 means the read completed and exit 1 means
 a partial or failed read, no response, or an unknown address. With
 --supported-codes, exit 1 also means the supported-code inventory is unavailable.
 With --record-log, exit 0 means the CSV was saved. An output error exits 1.
+Clearing and run inspection exit 0 for a fully verified result, 1 for any
+other outcome or I/O error, and 2 for invalid usage.
 ";
 
 const SIMULATION_NOTICE: &str = "SIMULATED CAR: every value below is invented.";
@@ -101,6 +109,7 @@ async fn main() -> ExitCode {
                 | "compare-block-maps"
                 | "inspect-profile"
                 | "inspect-optical-report"
+                | "inspect-clear-run"
                 | "replay-log"
                 | "compare"
                 | "preview"
@@ -111,6 +120,8 @@ async fn main() -> ExitCode {
     let mut json = false;
     let mut simulated = false;
     let mut recording = None;
+    let mut clear_selected = None;
+    let mut run_dir = None;
     let mut supported_codes = false;
     let mut options = ScanOptions::default();
     let mut selection = None;
@@ -119,6 +130,24 @@ async fn main() -> ExitCode {
         match argument.to_string_lossy().as_ref() {
             "--json" => json = true,
             "--sim" => simulated = true,
+            "--clear-selected" if clear_selected.is_none() => {
+                let Some(raw) = args.next().and_then(|value| value.to_str()) else {
+                    return usage_error("--clear-selected requires an ordered address list");
+                };
+                match clear_cli::selection(raw) {
+                    Ok(addresses) => clear_selected = Some(addresses),
+                    Err(reason) => return usage_error(&reason),
+                }
+            }
+            "--run-dir" if run_dir.is_none() => {
+                let Some(path) = args
+                    .next()
+                    .filter(|p| !p.as_encoded_bytes().starts_with(b"-"))
+                else {
+                    return usage_error("--run-dir requires a new directory path");
+                };
+                run_dir = Some(std::path::Path::new(path));
+            }
             "--record-log" => {
                 if recording.is_some() {
                     return usage_error("use --record-log only once");
@@ -167,6 +196,20 @@ async fn main() -> ExitCode {
     }
     if !simulated {
         return usage_error("no hardware adapter is supported yet; run with --sim");
+    }
+    if clear_selected.is_some() || run_dir.is_some() {
+        let (Some(addresses), Some(directory)) = (clear_selected, run_dir) else {
+            return usage_error("--clear-selected and --run-dir must be used together");
+        };
+        if selection.is_some()
+            || recording.is_some()
+            || json
+            || supported_codes
+            || options.extended_session_fallback
+        {
+            return usage_error("--clear-selected accepts only --sim and --run-dir");
+        }
+        return clear_cli::run(addresses, directory).await;
     }
     if let Some(path) = recording {
         if selection.is_some() || json || supported_codes || options.extended_session_fallback {

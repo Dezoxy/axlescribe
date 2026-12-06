@@ -11,8 +11,10 @@ the path and satisfy the approval requirements in C-03.
 
 Extended diagnostic mode may change a module's behavior for the session.
 The CLI keeps it off by default. Its opt-in setting lets the scan request
-that mode when a module refuses a read without it. Clearing faults requires
-approval for a separate operation and transmit policy.
+that mode when a module refuses a read without it. Simulated clearing
+changes only the in-process fixture state after guarded reads and
+confirmation. Live clearing requires approval for a separate operation
+and transmit policy.
 
 ### Receiving frames and handling reports
 
@@ -29,5 +31,10 @@ HTML preview treats imported values and the optional local workshop name as
 text and embeds its print stylesheet. C-02 covers the
 boundary between private captures and public project artifacts. Phone access
 and any network exposure remain decisions for the local web app milestone.
+
+The clearing journal records local simulated evidence. The inspector
+reads the snapshot and valid journal prefix without resuming the run.
+This evidence does not authorize actions or establish the state of a new
+simulator instance.
 
 [requests]: https://github.com/Dezoxy/axlescribe/blob/main/docs/diagnostics.md#what-a-scan-sends

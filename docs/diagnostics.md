@@ -62,6 +62,68 @@ list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
 
+## Clear selected simulated faults
+
+```bash
+axlescribe --sim --clear-selected 01,09 --run-dir ./sim-clear-01-09
+```
+
+Select Engine (`01`), Central Electrics (`09`) or both, once each, in the
+order to process. The clearing options accept only `--sim`, the comma
+list and the path to a new run directory. Review each printed address,
+software and hardware part number, fault code and status. At the prompt,
+type `SIM 01 09` and press Enter for the example above. The phrase follows
+the selected order. A mismatch or end of input cancels the run before any
+fixture changes.
+
+A successful preflight reads the complete selection through the existing
+frame guard. It creates the run directory exclusively in an existing
+parent and synchronizes its `pre-clear.json` snapshot and `journal.jsonl`
+before offering confirmation. On Unix the requested modes are `0700` for
+the directory and `0600` for the files. An occupied path is refused.
+After confirmation, the CLI rereads the full selection and stops if any
+identity or visible fault evidence has changed.
+
+The simulator processes the confirmed controllers in order. It records
+intent before each action, rechecks the exact evidence against the fixture,
+changes the matching records in memory, then records the action outcome and
+guarded readback. The status mask is `0xAE`, so faults outside that mask and
+unselected modules are preserved. A verified result requires a confirmed
+action and a matching readback with no faults under that mask. On refusal,
+ambiguous evidence, failed readback, remaining faults or a storage error,
+the command stops before attempting any later controller.
+
+A fully verified run exits 0. Cancellation, an incomplete result or an
+operational error exits 1. Invalid arguments exit 2. The prompt and error
+messages use stderr. When a run report can be read, it prints to stdout.
+Each invocation creates a fresh virtual car. This workflow sends guarded
+read requests and performs no clear operation on a vehicle or CAN adapter.
+
+### Inspect a simulated clearing run
+
+```bash
+axlescribe inspect-clear-run ./sim-clear-01-09 --json
+```
+
+Inspection requires a readable, valid `pre-clear.json`. If it is lost
+or damaged, the command exits 1 before interpreting the journal.
+Inspection reads the saved snapshot and the valid journal prefix. It
+reports action and verification separately. Action is `not_attempted`,
+`confirmed`, `refused` or `uncertain`. Verification is `empty`,
+`faults_remain`, `evidence_mismatch` or `unknown`. An intent without a
+recorded action outcome remains uncertain. A confirmed action with missing
+or failed readback has unknown verification. A damaged or missing journal
+can leave further progress uncertain. Prior verified evidence remains
+available when it can be recovered.
+
+Text is the default. JSON v1 identifies the source as `simulation` and
+includes the saved selection, pre-clear evidence, action and verification
+by module, available readback, stop reason and journal warnings.
+`--output` saves the result to a new file. Inspection exits 0 for a fully
+verified run, 1 for an incomplete run or an operational error, and 2 for
+invalid arguments. Inspection never resumes a run. A new run requires
+fresh preflight and confirmation in a new directory.
+
 ## Inspect a scan profile
 
 ```bash

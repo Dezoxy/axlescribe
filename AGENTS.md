@@ -4,8 +4,9 @@ This Rust CLI imports saved Auto-Scans and scans a simulated MQB car. See the
 [README](README.md) for current capabilities and the
 [diagnostic reference](docs/diagnostics.md) for allowed requests and report
 output. The [roadmap](docs/roadmap.md) covers the Audi Q3 8U target, macOS
-hardware and future interfaces and clearing. Hardware support and clearing
-are planned capabilities.
+hardware, future interfaces and clearing. Selected fault clearing is
+available on the simulator only. Hardware support and live clearing
+remain planned.
 
 For jobs using the owner's VCDS files, run
 `git config --local --get axlescribe.vcdsData` from any linked worktree.

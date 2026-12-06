@@ -21,3 +21,10 @@ component axleScribe.cli "ImportComponents" "How does the CLI process saved diag
     include axleScribe.cli.profile
     autoLayout lr
 }
+
+component axleScribe.cli "ClearComponents" "How do simulated clearing and run inspection use local evidence?" {
+    include axleScribe.cli.command axleScribe.cli.clearing axleScribe.cli.clearRun
+    include axleScribe.cli.scan axleScribe.cli.protocol axleScribe.cli.guard
+    include axleScribe.cli.bus axleScribe.cli.car
+    autoLayout tb 120 90
+}

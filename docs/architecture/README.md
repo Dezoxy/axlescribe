@@ -7,9 +7,10 @@ with the JSON output for simulation, inspects saved controllers and compares
 two saved scans. It also inspects saved Standard optical bus reports,
 inspects and compares saved classic VCDS measuring-block maps, replays
 saved named and legacy VCDS measurement logs and records a synthetic
-measurement session. The first real-car target is
-the 2013 Audi Q3 8U on macOS. Target milestones and open design choices live in the
-[roadmap](../roadmap.md).
+measurement session. It can clear selected faults within one virtual car
+session and inspect the saved evidence for that run. The first real-car
+target is the 2013 Audi Q3 8U on macOS. The [roadmap](../roadmap.md) tracks
+target milestones and open design choices.
 
 This documentation uses the `development-base` layout, including its
 shared view styles, Structurizr workspace fragments and ADR format.
@@ -28,8 +29,8 @@ shared view styles, Structurizr workspace fragments and ADR format.
 
 Keep the current C4 model tied to the executable. The CLI is one runtime
 container. Its Rust library shares that process. The component views explain
-the two paths that have different responsibilities: importing a file and
-sending guarded diagnostic requests. The [shared-report decision](decisions/0002-shared-diagnostic-report.md)
+offline file processing, guarded diagnostic requests and simulator clearing.
+The [shared-report decision](decisions/0002-shared-diagnostic-report.md)
 records how the paths expose their evidence to callers.
 
 | Upcoming change | Design question to settle | Evidence of a working boundary |
@@ -49,8 +50,8 @@ can be reviewed against the Rust code and its tests.
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
 The model covers the simulated scan and offline import, inspection,
-comparison, replay, optical report inspection and chassis profile
-inspection.
+comparison, replay, optical report inspection, chassis profile inspection
+and simulated clearing with a local run journal.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -85,6 +86,7 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 | SystemContext | Operator. What can I run today? | Operator and local scanner. The simulated car is inside the scanner. | [CLI entry point](../../src/main.rs). Update when users, scope or external systems change. | Reviewed using the pinned renderer |
 | Containers | Engineer. What application does the operator run? | One local CLI process. Internal modules appear in `ScanComponents`. | [CLI entry point](../../src/main.rs). Update when another process or store is added. | Reviewed using the pinned renderer |
 | ScanComponents | Engineer. How does a diagnostic request reach a simulated module? | One process and its outbound request path. The overview explains responses and failure behavior. | [Scan entry](../../src/scan.rs), [guard](../../src/guard.rs), [virtual bus](../../src/vbus.rs) and [simulator](../../src/sim.rs). Update when responsibilities or paths change. | Reviewed using the pinned renderer |
+| ClearComponents | Engineer. How are simulated actions tied to confirmation and recovered evidence? | Guarded reads, simulator fixture state and the local snapshot and journal. | [Clearing CLI](../../src/clear_cli.rs), [session](../../src/sim_clear.rs) and [run journal](../../src/clear_run.rs). Update when confirmation, action or storage changes. | Included in workspace validation |
 
 ## Saved report import view
 
