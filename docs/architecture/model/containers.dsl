@@ -1,6 +1,7 @@
-axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS files, simulates diagnostics and selected fault clearing, and records synthetic measurements." {
-    cli = container "Diagnostic CLI" "Works with saved diagnostic files and runs simulated scans in one local process." "Rust" "Layer Scan" {
+axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS files, simulates diagnostics and selected fault clearing, records synthetic measurements and probes the HEX-V2 USB descriptor." {
+    cli = container "Diagnostic CLI" "Works with saved diagnostic files, runs simulated scans and probes USB identity in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
+        usbProbe = component "HEX-V2 USB probe" "Matches one device and validates its standard USB device descriptor." "Rust, C and macOS IOKit" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
         opticalReport = component "Optical bus report parser" "Reads a saved Standard diagnostic table and preserves printed controller labels and electrical and optical outcomes." "Rust and serde" "Layer Scan"
         blockMap = component "Measuring-block map parser and comparison" "Parses classic VCDS CSV, preserves metadata and ordered field observations, and compares saved maps by printed group identifier." "Rust and serde" "Layer Scan"
@@ -20,8 +21,10 @@ axleScribe = softwareSystem "AxleScribe" "Works with saved VCDS files, simulates
     }
 }
 
-operator -> axleScribe.cli "Works with saved VCDS files or starts a simulated scan" "Terminal"
+operator -> axleScribe.cli "Works with saved VCDS files, starts a simulation or probes USB identity" "Terminal"
 
+axleScribe.cli.command -> axleScribe.cli.usbProbe "Requests USB identity for text output" "Rust function call"
+axleScribe.cli.usbProbe -> hexV2 "Reads the standard USB device descriptor" "macOS IOKit and USB control transfer"
 axleScribe.cli.command -> axleScribe.cli.scan "Starts a scan" "Rust function call"
 axleScribe.cli.scan -> axleScribe.cli.protocol "Issues targeted diagnostic requests" "Rust library API"
 axleScribe.cli.protocol -> axleScribe.cli.guard "Submits outgoing tester frames" "Classic CAN"

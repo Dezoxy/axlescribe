@@ -168,6 +168,7 @@ fn help_goes_to_stdout_and_exits_0() {
         let help = stdout(&output);
         for expected in [
             "Usage: axlescribe --sim",
+            "axlescribe probe-hex-usb",
             "Use an authorized diagnostic tool for protected functions",
             "Login/Coding II",
             "Security Access",
@@ -178,6 +179,25 @@ fn help_goes_to_stdout_and_exits_0() {
         }
         assert_eq!(stderr(&output), "", "{flag}");
     }
+}
+
+#[test]
+fn usb_probe_rejects_all_extra_arguments_before_probing() {
+    for argument in ["--json", "--sim", "--help", "input.txt"] {
+        let output = axlescribe(&["probe-hex-usb", argument]);
+        assert_eq!(output.status.code(), Some(2), "{argument}");
+        assert!(output.stdout.is_empty(), "{argument}");
+        assert!(stderr(&output).contains("probe-hex-usb takes no arguments"));
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn usb_probe_reports_an_unsupported_os_on_stderr() {
+    let output = axlescribe(&["probe-hex-usb"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    assert!(stderr(&output).contains("supported only on macOS"));
 }
 
 #[test]
@@ -198,13 +218,13 @@ fn an_unknown_argument_is_named_and_exits_2_before_any_scan() {
 }
 
 #[test]
-fn without_sim_it_refuses_and_exits_2_since_no_adapter_is_supported() {
+fn scan_without_sim_exits_2() {
     let output = axlescribe(&[]);
 
     assert_eq!(output.status.code(), Some(2));
     let message = stderr(&output);
     assert!(
-        message.starts_with("axlescribe: no hardware adapter is supported yet; run with --sim"),
+        message.starts_with("axlescribe: CAN scanning requires --sim"),
         "{message}"
     );
     assert_eq!(stdout(&output), "", "no scan output");

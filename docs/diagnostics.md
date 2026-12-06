@@ -261,6 +261,29 @@ They show [numbered labels in an A4 B8 report][optical-numbered] and
 [optical-numbered]: https://forums.ross-tech.com/index.php?threads/37759/
 [optical-unnumbered]: https://forums.ross-tech.com/index.php?threads/19507/
 
+## Probe the HEX-V2 USB descriptor
+
+```bash
+axlescribe probe-hex-usb
+```
+
+On macOS, with the cable disconnected from the vehicle, the command looks
+for exactly one USB device with vendor and product ID `0483:a0cb`. It
+requests the standard USB device descriptor via `GET_DESCRIPTOR(Device)`
+and validates the returned descriptor. It prints the VID, PID, USB device
+release number (`bcdDevice`) and number of configurations as text. It
+issues no serial-number query, HID report request or CAN traffic.
+
+- Exit 0 means the command validated the descriptor and printed it to stdout.
+- Exit 1 means the platform is unsupported, the match is absent or ambiguous,
+  the OS operation failed or the descriptor is invalid. The diagnostic goes
+  to stderr.
+- Exit 2 means invalid usage. This command accepts no options or arguments.
+
+A successful probe establishes access to the matching USB descriptor.
+Live scanning still requires an approved transport with frame control
+and CAN transmit confirmation.
+
 ## Inspect a saved HEX-V2 USB trace
 
 ```bash
@@ -668,6 +691,7 @@ report `incomplete` fields or `faults not read`.
 | [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
 | [src/measurement_log.rs](../src/measurement_log.rs) | Saved measurement-log parsing and replay ordering |
 | [src/optical_report.rs](../src/optical_report.rs) | Saved Standard optical bus report parsing and output |
+| [src/hex_usb.rs](../src/hex_usb.rs) and [native/hex_usb.c](../native/hex_usb.c) | Standard HEX-V2 USB device descriptor probe on macOS |
 | [src/hex_trace.rs](../src/hex_trace.rs) | Saved HEX-V2 USB event timeline, summary and input gaps |
 | [src/profile.rs](../src/profile.rs) | Local scan-profile lookup by chassis selector |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |

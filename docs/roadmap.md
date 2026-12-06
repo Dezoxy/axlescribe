@@ -59,7 +59,13 @@ In three failed gateway attempts, four USB writes completed during each
 roughly 4.8-second pause between input callbacks. Their CAN transmission
 outcomes are unknown.
 
-Live HEX-V2 support remains pending. It requires evidence defining how
+The macOS [USB descriptor probe](diagnostics.md#probe-the-hex-v2-usb-descriptor)
+was verified on the owner’s Mac with the black cable connected by USB
+and disconnected from the vehicle. It returned the matching VID/PID,
+USB device release and one configuration. This check covers the standard
+USB descriptor.
+
+Live HEX-V2 scanning remains pending. It requires evidence defining how
 this cable represents a diagnostic request, response and error in its HID
 reports, which CAN frames the host controls and which the cable generates,
 and how to distinguish a confirmed CAN transmission with no ECU reply
@@ -197,8 +203,9 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 16. **Resolve catalog-use rights.** Record permitted uses and redistribution limits for diagnostic descriptions and metadata before incorporating catalog content into the app.
 17. **Confirm whether Badrax has a supported live-read interface.** File exchange is verified. Ross-Tech documents HEX-V2 for Windows VCDS and excludes third-party software support. The owner selected the file workflow pending documentation of a supported live interface. [HEX-V2 specifications][hex-v2] · [Third-party software FAQ][ross-tech-third-party]
 18. **Evaluate the HEX-V2 integration against the scan guard.** The offline
-    reader covers archived USB events. Live frame control and CAN transmit
-    confirmation remain pending. See the [HEX-V2 evidence](#badrax-pack-and-hex-v2-on-the-mac).
+    reader covers archived USB events. The macOS probe reads the USB device
+    descriptor. Live frame control and CAN transmit confirmation remain
+    pending. See the [HEX-V2 evidence](#badrax-pack-and-hex-v2-on-the-mac).
 19. **Decide on the live transport and bench scope.** The [red VNCI 6154A assessment](#red-vnci-6154a-on-the-mac) is pending for live integration. Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
 20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.
 21. **Set the first parked-Q3 scan scope.** Record the allowed read-only requests, reference scan procedure and stop conditions, and obtain separate owner approval for the real-car run.
