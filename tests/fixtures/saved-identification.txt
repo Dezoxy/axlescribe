@@ -1,0 +1,43 @@
+VCDS Version: SIM
+VIN: SIM00000000000001
+Scan: 01 04 17 7F
+
+04-Steering Angle -- Status: OK 0000
+
+Address 01: SIM Engine    Labels: SIM-ENGINE.clb|SIM-SELECTOR
+   Part No SW: SIM-ENGINE-SW    HW: SIM-ENGINE-HW
+   Component: SIM Engine Component
+   Revision: SIM-ENGINE-REV    Serial number: SIM-ENGINE-SERIAL
+   ASAM Dataset: EV_SIM_ENGINE 000001
+   ROD: EV_SIM_ENGINE.rod
+   Subsystem 009 - Part No SW: SIM-CHILD-SW    HW: SIM-CHILD-HW    Labels: SIM-CHILD.clb
+   Component: SIM Child Component
+   Revision: SIM-CHILD-REV    Serial number: SIM-CHILD-SERIAL
+   ASAM Dataset: EV_SIM_CHILD 000029
+   ROD: EV_SIM_CHILD.rod
+   Subsystem invalid - Part No: SIM-MALFORMED
+   Component: SIM Malformed Component
+   Revision: SIM-MALFORMED-REV    Serial number: SIM-MALFORMED-SERIAL
+   ASAM Dataset: EV_SIM_MALFORMED 000039
+   ROD: EV_SIM_MALFORMED.rod
+   Subsystem 002 - Part No: SIM-LEGACY    Labels: None
+   Component: SIM Legacy Component
+   ROD: ---
+   Subsystem 010 - Component: SIM Inline Component
+1 Fault Found:
+01234 - SIM temperature signal
+   Freeze Frame:
+       Serial number: SIM-FAULT-SERIAL
+       ROD: EV_SIM_FAULT.rod
+
+Address 17: SIM Instruments
+   Part No: SIM-INSTRUMENTS
+No fault code found.
+
+Address 7F: SIM Unknown    Labels: ---
+   Revision: ---
+   ROD: None
+   Subsystem 008 - Part No: ---
+No fault code found.
+
+End----------

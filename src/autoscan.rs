@@ -1,6 +1,8 @@
 //! Offline importer for English VCDS Auto-Scan text. No vehicle or catalog I/O.
 
-use crate::report::{Controller, DiagnosticReport, Fault, FaultRead, Field, ReadState, Source};
+use crate::report::{
+    Controller, DiagnosticReport, Fault, FaultRead, Field, ReadState, SavedSubsystem, Source,
+};
 use std::{borrow::Cow, collections::BTreeMap};
 
 pub const MAX_BYTES: usize = 16 * 1024 * 1024;
@@ -70,6 +72,70 @@ fn dtc_start(s: &str) -> Option<(&str, &str)> {
         .then_some((code, description.trim()))
 }
 
+const IDENTIFICATION_FIELDS: &[&str] = &[
+    "Part No SW:",
+    "Part No:",
+    "HW:",
+    "Component:",
+    "ASAM Dataset:",
+    "Revision:",
+    "Serial number:",
+    "Labels:",
+    "ROD:",
+];
+
+fn identification_fields(mut line: &str) -> impl Iterator<Item = (&str, Option<String>)> {
+    std::iter::from_fn(move || {
+        let key = IDENTIFICATION_FIELDS
+            .iter()
+            .copied()
+            .find(|key| line.starts_with(key))?;
+        let rest = &line[key.len()..];
+        let trailing: &[&str] = match key {
+            "Part No SW:" | "Part No:" => &["HW:", "Labels:"],
+            "HW:" => &["Labels:"],
+            "Revision:" => &["Serial number:"],
+            _ => &[],
+        };
+        let next = trailing
+            .iter()
+            .filter_map(|key| field_marker(rest, key))
+            .min()
+            .unwrap_or(rest.len());
+        line = &rest[next..];
+        Some((key, value(&rest[..next])))
+    })
+}
+
+fn field_marker(line: &str, key: &str) -> Option<usize> {
+    line.match_indices(key)
+        .find(|(index, _)| *index == 0 || line[..*index].ends_with(char::is_whitespace))
+        .map(|(index, _)| index)
+}
+
+fn subsystem_heading(line: &str) -> Option<(&str, &str)> {
+    let line = line.trim_start();
+    let number_end = line
+        .bytes()
+        .position(|b| !b.is_ascii_digit())
+        .unwrap_or(line.len());
+    let (number, tail) = line.split_at(number_end);
+    if number.is_empty() || !tail.starts_with([' ', '\t', ':', '-']) && !tail.is_empty() {
+        return None;
+    }
+    let tail = tail.trim_start();
+    let body = tail.strip_prefix([':', '-']).map_or(tail, str::trim_start);
+    if body.is_empty()
+        || IDENTIFICATION_FIELDS
+            .iter()
+            .any(|key| body.starts_with(key))
+    {
+        Some((number, body))
+    } else {
+        None
+    }
+}
+
 fn read_section<'a>(lines: impl Iterator<Item = &'a str>, c: &mut Controller) -> bool {
     let mut fields = true;
     let mut records: Vec<Fault> = Vec::new();
@@ -77,6 +143,8 @@ fn read_section<'a>(lines: impl Iterator<Item = &'a str>, c: &mut Controller) ->
     let mut clean = false;
     let mut unreachable = false;
     let mut inconsistent = false;
+    let mut in_subsystems = false;
+    let mut subsystem_index = None;
     for line in lines {
         let s = line.trim();
         if s.is_empty() || s.bytes().all(|b| b == b'-') {
@@ -139,27 +207,70 @@ fn read_section<'a>(lines: impl Iterator<Item = &'a str>, c: &mut Controller) ->
             }
             continue;
         }
-        // Subsystem part numbers and serials must not overwrite those of the parent.
-        if s.starts_with("Subsystem ") {
-            fields = false;
-        }
         if !fields {
             continue;
         }
-        if let Some(v) = s
-            .strip_prefix("Part No SW:")
-            .or_else(|| s.strip_prefix("Part No:"))
+        let mut field_line = s;
+        if let Some(tail) = s.strip_prefix("Subsystem")
+            && (tail.is_empty() || tail.starts_with([' ', '\t', ':', '-']))
         {
-            let (sw, hw) = v.split_once("HW:").unwrap_or((v, ""));
-            c.identification.part_number = value(sw);
-            c.identification.hardware_number = value(hw);
-        } else if let Some(v) = s.strip_prefix("Component:") {
-            c.identification.system_name = value(v);
-        } else if let Some(v) = s.strip_prefix("ASAM Dataset:") {
-            c.identification.odx_name = value(v);
+            in_subsystems = true;
+            subsystem_index = None;
+            let Some((number, body)) = subsystem_heading(tail) else {
+                continue;
+            };
+            let saved = c.saved_identification.get_or_insert_default();
+            subsystem_index = Some(saved.subsystems.len());
+            saved.subsystems.push(SavedSubsystem {
+                number: number.to_owned(),
+                ..SavedSubsystem::default()
+            });
+            field_line = body;
         }
-        if let Some((_, v)) = s.split_once("Serial number:") {
-            c.serial_number = value(v);
+        if !IDENTIFICATION_FIELDS
+            .iter()
+            .any(|key| field_line.starts_with(key))
+            && let Some(index) = field_marker(field_line, "Serial number:")
+        {
+            field_line = &field_line[index..];
+        }
+        for (key, v) in identification_fields(field_line) {
+            if in_subsystems {
+                let Some(child) = subsystem_index
+                    .and_then(|index| c.saved_identification.as_mut()?.subsystems.get_mut(index))
+                else {
+                    continue;
+                };
+                match key {
+                    "Part No SW:" | "Part No:" => child.part_number = v,
+                    "HW:" => child.hardware_number = v,
+                    "Component:" => child.component = v,
+                    "ASAM Dataset:" => child.asam_dataset = v,
+                    "Revision:" => child.revision = v,
+                    "Serial number:" => child.serial_number = v,
+                    "Labels:" => child.label = v,
+                    "ROD:" => child.rod = v,
+                    _ => {}
+                }
+            } else {
+                match key {
+                    "Part No SW:" | "Part No:" => c.identification.part_number = v,
+                    "HW:" => c.identification.hardware_number = v,
+                    "Component:" => c.identification.system_name = v,
+                    "ASAM Dataset:" => c.identification.odx_name = v,
+                    "Serial number:" => c.serial_number = v,
+                    "Revision:" | "Labels:" | "ROD:" if v.is_some() => {
+                        let saved = c.saved_identification.get_or_insert_default();
+                        match key {
+                            "Revision:" => saved.revision = v,
+                            "Labels:" => saved.label = v,
+                            "ROD:" => saved.rod = v,
+                            _ => {}
+                        }
+                    }
+                    _ => {}
+                }
+            }
         }
     }
     let count_matches = declared == Some(records.len()) && !clean && !unreachable && !inconsistent;
@@ -250,10 +361,10 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
                 report.warnings.push("Malformed controller heading".into());
                 continue;
             };
-            let name = header
+            let (name, label) = header
                 .split_once("Labels:")
-                .map_or(header, |(n, _)| n)
-                .trim();
+                .map_or((header, None), |(n, label)| (n, value(label)));
+            let name = name.trim();
             let c = controllers.entry(code.clone()).or_default();
             if c.read != ReadState::ListedOnly {
                 report
@@ -268,6 +379,9 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
             c.address = Some(code.clone());
             if !name.is_empty() {
                 c.name = name.to_owned();
+            }
+            if label.is_some() {
+                c.saved_identification.get_or_insert_default().label = label;
             }
             sections += 1;
             let block = std::iter::from_fn(|| {

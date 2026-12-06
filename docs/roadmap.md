@@ -14,129 +14,157 @@ method, CAN addresses and diagnostic services supported by the target car
 still need verification. [Platform background][q3-platform] ·
 [Ross-Tech CAN coverage][can-coverage] · [Q3 module reference][q3-modules]
 
-| Milestone | Done when |
-| --- | --- |
-| **1. Establish Q3 diagnostic coverage** | Review the sibling project evidence below. Record the source for each controller identity, address and protocol, and mark unknowns. Exercise successful and interrupted gateway discovery with synthetic fixtures. Report unsupported and unread modules explicitly. |
-| **2a. Read a saved Badrax scan in the CLI** | Accept an exported Auto-Scan file by path and print its source, identified controllers, reported faults and unread results. Verify complete and interrupted reports offline with synthetic fixtures. Document whether the installed pack offers a supported interface for requesting a live read. |
-| **2b. Prove live HEX-V2 access from AxleScribe** | Establish how the selected integration lets AxleScribe enforce its frame guard. On an approved bench, verify one read request and response, disconnect handling, and whether the cable can distinguish an unconfirmed send from a confirmed send with no reply. |
-| **3. Read faults on the parked Q3** | Run a separately approved, narrowly scoped read-only scan. Compare module identification and DTCs with a reference tool. The scan reports refused, unread and unsupported results explicitly. |
-| **4. Deliver the interfaces** | The desktop app, terminal UI and local web app each use the same Rust scan engine and report. Start in simulation, then validate each interface against the supported read-only workflow. |
-| **5. Validate and release bulk clearing** | After the owner approves a separate clearing design, test the operation against simulation and a bench before any approved trial on the parked Q3. The operator can select multiple eligible modules and see the outcome for each one. |
+## Rust layers and CLI delivery
 
-## Feature decisions
-
-The owner selected the following scope on 6 December 2026. The
-[feature decision record](vcds-features.md#owner-decisions) includes all
-22 answers and the [desktop VCDS inventory](vcds-features.md#desktop-vcds-inventory)
-links each feature family to Ross-Tech's documentation.
-
-| Work area | Planned scope |
-| --- | --- |
-| Offline reports (start with milestone 2a) | Open Badrax exports, save, copy, print and compare scans locally. Support workshop identity and branded reports. A comparison keeps unread controllers distinct from fault-free ones. |
-| Read-only diagnostics (build on milestones 2b and 3) | Select an installed module or enter its address. Show advanced identification, DTC descriptions, status, freeze frames and supported codes. Add generic OBD-II readings and readiness. Read service intervals and export controller channel maps. |
-| Measurements and logging | Support named values, measuring blocks and legacy single readings. Record CSV, graph measurements, display gauges, replay logs and enable high-rate sampling where supported. |
-| Workshop operations | Plan service-reminder resets, adaptation edits and restore, short and long coding with a helper, subsystem coding, later gateway-list editing, selected guided calibrations and actuator tests, and later transport mode. Keep ordinary scans behind the existing read-only guard. Scope and validate each write-capable operation separately. |
-| Specialist tools and compatibility | Track MOST optical-bus diagnostics, battery history, EDC15/16 mileage and the legacy TDI timing graph by compatible controller. After the Q3, prioritize K-line, dual-ECU, Crafter/LT3 and DoIP/HEX-NET coverage using vehicle evidence. |
-| Adapter and app tools | Provide connection testing, available voltage and version details, local debug export, benchmarking, expert protocol timing controls, local preferences and app update checks. |
-
-**Excluded features** are acceleration timing, generic OBD-II emissions-code
-clearing and guided readiness procedures. Milestone 5 still covers clearing faults on
-selected VW modules. Show protected-function restrictions and hand off to an
-authorized tool. Vendor firmware, registration and licensing stay with the
-vendor utilities.
+One Cargo package contains the shared Rust library and thin CLI. The MQB
+simulator and saved-file importer are independent report sources. The CLI
+already supports [English Auto-Scan import](diagnostics.md#saved-auto-scan-import)
+from UTF-8 and Windows-1252 files, [controller inspection](diagnostics.md#inspect-saved-controllers),
+and [comparison of two scans](diagnostics.md#compare-saved-scans). It processes
+reports in memory and prints text or versioned JSON. Synthetic fixtures
+cover complete and interrupted reports, and saved Q3 exports were checked
+privately. Unread controllers retain unknown fault results.
 
 ## Evidence from the sibling VCDS project
 
-The [Q3 coverage inventory](q3-coverage.md) matches the saved scan to the
-installed VCDS filenames and records successful, partial and interrupted
-discovery. Milestone 1 is in progress. The next evidence needed is the
-Q3 gateway-list format and per-controller addressing for a synthetic
-read-only fixture.
-
-Beyond the Q3, the goal is read-only coverage across the cars VCDS can
-scan. Track support per chassis, controller variant, adapter and operation.
+The owner's Badrax VCDS v1.6 app completed a Q3 scan with the existing
+HEX-V2 and exports logs to `Documents/VCDS Logs` on session close. The
+[Q3 coverage inventory](q3-coverage.md) matches the saved scan to installed
+VCDS filenames and records successful, partial and interrupted discovery.
+The gateway-list format and per-controller addressing still need evidence.
 The English catalog has been copied and verified in the owner's worktree.
-The inventory records its scope, the rights still to establish for app use
-and redistribution, and the limits of the HEX-V2.
+Use and redistribution rights remain open.
 
 ## Badrax pack and HEX-V2 on the Mac
 
-The sibling project records a completed Q3 scan with the installed Badrax
-VCDS v1.6 app and this cable. On session close, the pack exports its scans
-under `Documents/VCDS Logs`. That gives AxleScribe a file it can read while
-the cable is disconnected. The [Q3 coverage inventory](q3-coverage.md)
-records which controllers appeared in complete and interrupted scans.
-
-The CLI now accepts a saved English Auto-Scan by path. Synthetic tests cover
-complete and interrupted reports, and the importer was checked privately
-against an exported Q3 scan.
-Support means showing the report source, identified controllers and any
-unread results, including the case where discovery ended before the first
-controller section. This workflow uses the owner's existing installation.
-
-Ross-Tech supports the HEX-V2 with Windows VCDS over USB. It enumerates as
-a USB HID device and lacks generic serial pass-through. Ross-Tech excludes
-third-party software support, and its public documentation does not specify
-a macOS live-read API, per-frame controls, or CAN transmit confirmation.
-[HEX-V2 specifications][hex-v2] · [Interface comparison][ross-tech-interfaces] ·
+Ross-Tech supports the HEX-V2 with Windows VCDS over USB. The cable
+enumerates as USB HID and lacks generic serial pass-through. Ross-Tech
+excludes third-party software support. The Badrax export establishes file
+exchange. A supported live interface on the Mac that exposes pre-send
+frame control and distinguishes an unconfirmed send from a confirmed send
+with no reply remains unverified. [HEX-V2 specifications][hex-v2] ·
+[Interface comparison][ross-tech-interfaces] ·
 [Third-party software FAQ][ross-tech-third-party]
 
-The installed Badrax pack's export demonstrates file exchange. A documented
-live interface for the pack, including control before each frame is sent and
-the ability to distinguish an unconfirmed send from a confirmed send with no
-reply, remains unverified.
+## 50 forward CLI steps
 
-## Rust layers and CLI delivery
+Step 1 is implemented. Step 2 is next and remains open. The remaining steps
+describe the sequence and completion criteria for the CLI. A step that requires
+a choice or approval stays open until the owner records it.
 
-The owner selected one Cargo package with a Rust library and a thin CLI.
-The file importer and simulated scan engine are independent sources. Both
-can supply a versioned diagnostic report to future desktop and web views.
-The CLI reads one saved file for import or inspection and two for
-comparison. It keeps the reports in memory and prints text or JSON with
-available identifiers.
+### Saved Auto-Scans and local reports
 
-| Stage | Result and next evidence |
+1. **Preserve richer saved identification.** Import and detailed inspection expose optional schema v1 metadata for each controller and its numbered subsystems in report order. Synthetic tests cover printed part numbers, components, revisions, serial numbers, ASAM text and label and ROD references, preserving field ownership, unknown values, leading zeros and filename selectors. Existing fields retain their meaning, and the identity and fault comparison results stay the same when only the new metadata differs.
+2. **Choose the next offline CLI report contract.** Record the owner's choice of the next report workflow and its command arguments, output format, identifier handling and compatibility rules before implementation.
+3. **Support the selected local report export.** The CLI saves a synthetic scan with source, controller details, reported faults and unread outcomes intact.
+4. **Verify report output destinations.** The chosen format can be copied from CLI output. Tests cover a successful file write, a refused overwrite or the approved replacement behavior, and a destination error.
+5. **Preview a workshop report if selected.** The CLI renders a local print-ready artifact that preserves the difference between unread and fault-free controllers.
+6. **Apply workshop identity and branding if selected.** The CLI preview shows the locally configured identity and branding and can omit them on request.
+7. **Verify interrupted scans across CLI output formats.** An export from discovery that stopped before the first controller keeps the source and incomplete outcome. A partial scan preserves its observed controller data.
+8. **Verify successive-scan output through the CLI.** A synthetic earlier and later pair exercises changed fault status and an unread later controller, preserving unknown fault outcomes in the selected output contract.
+9. **Document the offline workshop workflow.** A runnable example covers import, inspect, compare and the selected save, copy and print workflows with synthetic reports.
+
+### Simulator and frame guard
+
+10. **Compare complete text and JSON simulation reports.** A proposed CLI test compares the controller evidence in both outputs across the simulated MQB car, including discovery, identification, reported DTCs and unread results.
+11. **Verify CLI behavior for degraded reads.** Proposed CLI tests reuse the existing gateway fallback, refused read and timeout cases and assert their diagnostics and exit statuses.
+12. **Verify transmit failure propagation through the CLI.** Proposed CLI tests assert diagnostics and exit statuses for a guard refusal and a transport failure. A frame spy confirms that the guard never forwards the rejected frame.
+
+### Q3 diagnostic coverage and the Badrax integration
+
+13. **Complete the Q3 controller evidence inventory.** Required controller identities, logical addresses, protocols and supported reads each have a source or are marked unknown.
+14. **Establish the Q3 gateway-list format.** Record the evidence for the format and the per-controller addressing used in the synthetic Q3 fixture.
+15. **Exercise Q3 discovery offline.** The fixture covers successful and interrupted discovery and reports unsupported and unread controllers explicitly.
+16. **Resolve catalog-use rights.** Record permitted uses and redistribution limits for diagnostic descriptions and metadata before incorporating catalog content into the app.
+17. **Confirm whether Badrax has a supported live-read interface.** Record the documented interface and its capabilities or keep live access pending if the evidence supports only file exchange.
+18. **Evaluate the HEX-V2 integration against the scan guard.** Document whether it exposes frames before transmission and can distinguish an unconfirmed send from a confirmed send with no reply.
+19. **Decide on the live transport and bench scope.** Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
+20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.
+21. **Set the first parked-Q3 scan scope.** Record the allowed read-only requests, reference scan procedure and stop conditions, and obtain separate owner approval for the real-car run.
+22. **Validate the first read-only parked-Q3 scan.** Compare module identity and DTCs with the reference tool and record refused, unread and unsupported results.
+
+### Read-only diagnostics and measurements
+
+23. **Support module selection.** The shared engine exposes the installed list and accepts a manual logical address within the approved policy, with explicit outcomes for unavailable modules.
+24. **Add live advanced identification.** Supported fixtures expose hardware, software, subsystem and calibration identifiers where available and mark missing fields unknown.
+25. **Add fault detail output.** CLI results show source-backed descriptions, DTC status and available freeze frames for supported controllers.
+26. **Add supported-code lookup.** A CLI query distinguishes codes a controller supports from codes it has reported and identifies unavailable coverage.
+27. **Add generic OBD-II vehicle and measurement reads.** CLI fixtures cover vehicle information and available live data under the approved read policy.
+28. **Add generic OBD-II emissions status.** CLI fixtures cover readiness, freeze frames, current, pending and permanent DTCs, and monitor results under the approved read policy.
+29. **Read service intervals.** A supported controller reports available oil and inspection intervals and marks unavailable values explicitly.
+30. **Read and export channel maps.** Measurement and adaptation maps from supported controllers can be saved and compared offline, with incomplete reads identified.
+31. **Support named measurements, measuring blocks and legacy single readings.** Synthetic inputs exercise the available reading types, timestamps, units and unavailable values.
+32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
+33. **Verify replay through the CLI.** Replaying a saved log emits readings in time order and diagnoses malformed records under the approved output contract.
+34. **Validate high-rate logging where supported.** Record observed sampling rate and dropped samples for a supported configuration.
+35. **Add adapter status and support tools.** A connection test exposes available voltage and version details, plus a local debug export whose contents can be reviewed before sharing.
+36. **Add benchmarking and expert timing controls.** Benchmark a supported configuration and verify that timing overrides preserve the approved transmit policy.
+
+### Selected-module clearing and workshop functions
+
+37. **Approve a separate bulk-clearing design.** Record the owner's decisions on eligible modules, confirmation, transmit policy, pre-clear reports and uncertain outcomes. The proposal keeps brakes, steering and airbags read-only until separately approved.
+38. **Implement and test the approved clearing flow in simulation.** One confirmed selection from a fresh scan saves a pre-clear report and records each eligible module's result and fault readback. Timeouts and partial success are visible, and uncertain retries require fresh confirmation.
+39. **Validate bulk clearing on an approved bench.** Demonstrate selection enforcement, per-module outcomes and interrupted-operation handling before requesting approval for any parked-car trial.
+40. **Validate and release clearing for the approved scope.** A separately authorized parked-Q3 trial confirms results with a reference tool. Document supported eligibility, partial outcomes and retry behavior before release.
+41. **Show protected-function restrictions and handoff.** Login/Coding II, Security Access, legacy PIN/SKC and SFD workflows identify the restriction and refer the operator to an authorized tool.
+42. **Validate an approved service-reminder reset.** Verify a separately scoped oil or inspection reset and confirm the resulting value on a supported controller.
+43. **Validate approved adaptation edits and restore.** Verify reads, edits and restoration, including long adaptations where supported, with preservation of original values and clear partial outcomes.
+44. **Validate approved controller and subsystem coding.** Verify viewing, decoding, comparing and editing supported short and long coding, with a long-coding helper and an original-value record.
+45. **Validate an approved guided calibration or relearn.** The owner chooses the supported procedure and prerequisites, and verification demonstrates completion and interruption handling.
+46. **Validate an approved actuator test.** The owner chooses the actuator and controller and approves operating conditions and stop behavior before a scoped test.
+47. **Evaluate later installation-list editing and transport mode.** Keep separate owner decisions and validation criteria for each operation. Document supported vehicles and confirm the resulting state for any approved trial.
+
+### Specialist and wider vehicle coverage
+
+48. **Prioritize specialist diagnostics by controller evidence.** Record compatibility and exercise an available supported case for each selected tool among MOST optical-bus diagnostics, battery history, EDC15/16 mileage and the legacy TDI timing graph.
+49. **Prioritize post-Q3 vehicle families.** Rank K-line, dual-ECU, Crafter/LT3 and DoIP/HEX-NET by available vehicle evidence and record the next owner-approved target and adapter.
+50. **Validate the next read-only vehicle target.** Record coverage per chassis, controller variant, adapter and operation. Validate synthetic cases and compare approved live results with a reference tool before claiming coverage.
+
+## Product milestones and interface order
+
+| Milestone | Evidence or delivery |
 | --- | --- |
-| Saved report import | Implemented in the CLI. Read English UTF-8 or Windows-1252 reports, preserve unread results, fault status and freeze frames, and expose schema version 1. See the [CLI contract](diagnostics.md#saved-auto-scan-import). |
-| Compare reports | Implemented in the CLI. Match vehicle and controller identity, compare gateway and fault status, and preserve unknown results. See the [comparison contract](diagnostics.md#compare-saved-scans). |
-| Inspect saved controllers | Implemented in the offline CLI. List observations or show the available details for one address, with distinct results for planned-only and absent controllers. See the [inspection contract](diagnostics.md#inspect-saved-controllers). |
-| Live transport | Whether the installed pack offers a supported live-read interface remains open under milestone 2a. Milestone 2b verifies frame control and transmit outcomes for the selected integration on an approved bench. |
-| Desktop and web | Reuse the Rust report and comparison logic. Pick UI frameworks at the corresponding milestones. |
+| Establish Q3 diagnostic coverage | [Q3 evidence inventory](q3-coverage.md) and the CLI discovery fixtures. |
+| Read a saved Badrax scan | The importer has covered complete and interrupted files. The [saved-file contract](diagnostics.md#saved-auto-scan-import) documents current behavior. |
+| Prove live HEX-V2 access | The selected integration meets the frame-control and send-outcome requirements on an approved bench. |
+| Read faults on the parked Q3 | An approved read-only CLI scan matches reference-tool outcomes within the recorded scope. |
+| Deliver the interfaces | The shared Rust engine and report support the Mac desktop app, local web app and terminal UI. |
+| Validate and release bulk clearing | The separately approved design passes simulation, bench and any separately authorized parked-Q3 trial before release. |
 
-## Proposed implementation order
+### Proposed implementation order
 
-1. **CLI first.** The CLI runs a simulated scan, imports a saved Badrax
-   report, inspects saved controllers and compares two saved scans locally.
-   An interrupted scan preserves unknown fault results. The live milestones
-   use the CLI for approved HEX-V2 bench checks and the first read-only Q3
-   scan.
-2. **Mac desktop UI next.** Add a file picker, controller and fault details,
-   and a side-by-side comparison using the same Rust report data. The
-   desktop workflow can start with saved files while hardware work continues.
-3. **Local web UI after desktop.** Reuse the report and comparison logic
-   for browser access on the Mac. Decide the network and authentication
-   boundary before enabling access from a phone.
+The CLI comes first. The Mac desktop app follows with a file picker, report
+details and side-by-side comparison. Its offline workflow can start while
+hardware work continues. The local web app follows desktop, with network and
+authentication decisions required before phone access. The keyboard-driven
+terminal UI has an open delivery date. The wider interface scope includes
+measurement graphs and gauges, local preferences and app update checks.
+See the [feature decision record](vcds-features.md#owner-decisions).
 
-The interactive terminal UI remains a planned keyboard-driven view of the
-same results. Its delivery date is open. The first CLI milestone needs
-only command arguments and text output.
+### Bulk clearing design to approve
 
-## Bulk clearing design to approve
+See the [CLI clearing phase](#selected-module-clearing-and-workshop-functions)
+for the proposed flow, separate approvals and validation criteria.
 
-- Proposed meaning of one action. The operator selects eligible modules
-  from a fresh scan and confirms the list once. The engine executes a
-  separately validated operation per selected module.
-- Preserve a local pre-clear report. Show each module's outcome and read
-  back faults to verify what remains. Surface timeouts and partial success
-  explicitly, and require a new confirmation before retrying an uncertain
-  or interrupted operation.
-- Proposed initial eligibility. Keep brakes, steering and airbags read-only
-  until the owner explicitly approves a supported policy for them. The
-  final eligibility rules and confirmation flow are open decisions.
-- [The current scan guard](../src/guard.rs) remains the contract for ordinary
-  scans. A clearing implementation requires a separately approved change
-  to the transmit policy, with its own tests and authorization for any
-  real-car trial.
+## Feature decisions
+
+The [feature decision record](vcds-features.md#owner-decisions) contains all
+22 scope choices from 6 December 2026. Its
+[desktop VCDS inventory](vcds-features.md#desktop-vcds-inventory) links
+the feature families to Ross-Tech's documentation. Acceleration timing,
+generic OBD-II emissions-code clearing and guided readiness procedures
+are excluded. Vendor firmware, registration and licensing stay with the
+vendor utilities.
+
+## Scope and evidence rules
+
+Ordinary scans retain the [frame-level guard](../src/guard.rs), the opt-in
+extended session and the ban on broadcasts. Each write-capable operation
+requires separately approved scope and transmit policy, simulation and
+bench evidence as applicable, and explicit authorization for any real-car
+trial. Adapter or dependency changes and wider requests, addresses or
+services require an owner decision. Record hardware behavior as unverified
+until observed on the relevant bench configuration or target vehicle.
 
 Keep real VINs, fault reports and traces in the gitignored `captures/`
 directory. Use synthetic data in fixtures and public examples.
