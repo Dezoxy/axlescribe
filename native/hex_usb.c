@@ -79,6 +79,7 @@ int32_t axlescribe_hex_descriptor(uint8_t bytes[18], int32_t *native_status)
     io_iterator_t iter = IO_OBJECT_NULL;
     IOReturn status = IOServiceGetMatchingServices(MACH_PORT_NULL, match, &iter);
     if (status != kIOReturnSuccess) return os_error(native_status, status);
+    if (iter == IO_OBJECT_NULL) return AX_NOT_FOUND;
 
     io_service_t first = IOIteratorNext(iter);
     io_service_t other = IOIteratorNext(iter);
