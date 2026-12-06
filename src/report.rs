@@ -54,6 +54,8 @@ pub struct SavedIdentification {
     pub rod: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coding: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subsystems: Vec<SavedSubsystem>,
 }
@@ -70,6 +72,8 @@ pub struct SavedSubsystem {
     pub component: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coding: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub serial_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -531,6 +535,7 @@ impl Controller {
                 ("Labels", &saved.label),
                 ("ROD", &saved.rod),
                 ("Revision", &saved.revision),
+                ("Coding", &saved.coding),
             ] {
                 if let Some(value) = value {
                     writeln!(f, "  {field}: {value}")?;
@@ -543,6 +548,7 @@ impl Controller {
                     ("Hardware", &subsystem.hardware_number),
                     ("Component", &subsystem.component),
                     ("Revision", &subsystem.revision),
+                    ("Coding", &subsystem.coding),
                     ("Serial", &subsystem.serial_number),
                     ("ASAM Dataset", &subsystem.asam_dataset),
                     ("Labels", &subsystem.label),

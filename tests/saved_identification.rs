@@ -1,6 +1,6 @@
 use axlescribe::{autoscan::parse, compare::compare};
 use serde_json::{Value, json};
-use std::process::Command;
+use std::{fs, path::PathBuf, process::Command};
 
 const PATH: &str = "tests/fixtures/saved-identification.txt";
 const SCAN: &str = include_str!("fixtures/saved-identification.txt");
@@ -15,6 +15,132 @@ fn run(args: &[&str]) -> Vec<u8> {
         "{args:?}: {output:?}"
     );
     output.stdout
+}
+
+#[test]
+fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() {
+    struct Scratch(PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let path = std::env::temp_dir().join(format!(
+        "axlescribe-saved-coding-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&path).unwrap();
+    let scratch = Scratch(path);
+    let before = scratch.0.join("SIM before.txt");
+    let after = scratch.0.join("SIM after.txt");
+    let scan = SCAN
+        .replace(
+            "   ROD: EV_SIM_ENGINE.rod",
+            "   ROD: EV_SIM_ENGINE.rod\n   Coding: 00aB12",
+        )
+        .replace(
+            "   ROD: EV_SIM_CHILD.rod",
+            "   ROD: EV_SIM_CHILD.rod\n   Coding: 000CdE",
+        )
+        .replace(
+            "   Component: SIM Malformed Component",
+            "   Coding: SIM-MALFORMED-CODING\n   Component: SIM Malformed Component",
+        )
+        .replace("   ROD: ---", "   ROD: ---\n   Coding:")
+        .replace(
+            "       ROD: EV_SIM_FAULT.rod",
+            "       ROD: EV_SIM_FAULT.rod\n       Coding: SIM-FAULT-CODING",
+        );
+    fs::write(&before, &scan).unwrap();
+    fs::write(
+        &after,
+        scan.replace("00aB12", "00Ac12").replace("000CdE", "000cde"),
+    )
+    .unwrap();
+    let before = before.to_str().unwrap();
+    let after = after.to_str().unwrap();
+
+    let imported: Value = serde_json::from_slice(&run(&["import", "--json", before])).unwrap();
+    let inspected: Value =
+        serde_json::from_slice(&run(&["inspect", "--json", before, "01"])).unwrap();
+    assert_eq!(imported["schema_version"], 1);
+    assert_eq!(inspected["schema_version"], 1);
+    let engine = &imported["controllers"][0];
+    assert_eq!(inspected["controller"], *engine);
+    let saved = &engine["saved_identification"];
+    assert_eq!(saved["coding"], "00aB12");
+    assert_eq!(saved["subsystems"][0]["number"], "009");
+    assert_eq!(saved["subsystems"][0]["coding"], "000CdE");
+    assert!(saved["subsystems"][1].get("coding").is_none());
+    assert!(saved["subsystems"][2].get("coding").is_none());
+    assert!(
+        imported["controllers"][2]
+            .get("saved_identification")
+            .is_none()
+    );
+    assert_eq!(
+        engine["faults"]["records"][0]["freeze_frames"][0][2],
+        json!({"name": "Coding", "value": "SIM-FAULT-CODING"})
+    );
+
+    for args in [&["import", before][..], &["inspect", before, "01"]] {
+        let text = String::from_utf8(run(args)).unwrap();
+        assert!(text.contains("\n  Coding: 00aB12\n"), "{text}");
+        assert!(text.contains("\n    Coding: 000CdE\n"), "{text}");
+        assert!(!text.contains("SIM-MALFORMED-CODING"), "{text}");
+        assert!(text.contains("Coding: SIM-FAULT-CODING"), "{text}");
+    }
+
+    let text = String::from_utf8(run(&["compare", before, after])).unwrap();
+    assert!(text.contains("Coding changed: 00aB12 (before), 00Ac12 (after)"));
+    assert!(!text.contains("000CdE"));
+    assert!(!text.contains("000cde"));
+    let compare_json = || -> Value {
+        serde_json::from_slice(&run(&["compare", "--json", before, after])).unwrap()
+    };
+    let baseline: Value =
+        serde_json::from_slice(&run(&["compare", "--json", before, before])).unwrap();
+    let mut changed = compare_json();
+    assert_eq!(
+        changed["controllers"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("coding_change"),
+        Some(json!({"before": "00aB12", "after": "00Ac12"}))
+    );
+    assert_eq!(changed, baseline);
+
+    for replacement in ["", "Coding: n/A", "Coding: ---", "Coding: UNKNOWN"] {
+        fs::write(after, scan.replace("Coding: 00aB12", replacement)).unwrap();
+        assert_eq!(compare_json(), baseline, "{replacement}");
+    }
+
+    fs::write(after, scan.replace("000CdE", "000cde")).unwrap();
+    assert_eq!(compare_json(), baseline);
+
+    fs::write(after, scan.replace("00aB12", "000000")).unwrap();
+    assert_eq!(
+        compare_json()["controllers"][0]["coding_change"],
+        json!({"before": "00aB12", "after": "000000"})
+    );
+
+    fs::write(
+        after,
+        scan.replace("00aB12", "00Ac12")
+            .replace("SIM-ENGINE-SW", "SIM-DIFFERENT-ENGINE"),
+    )
+    .unwrap();
+    let conflict = compare_json();
+    assert_eq!(
+        conflict["controllers"][0]["faults"]["kind"],
+        "identity_changed"
+    );
+    assert!(conflict["controllers"][0].get("coding_change").is_none());
 }
 
 #[test]
