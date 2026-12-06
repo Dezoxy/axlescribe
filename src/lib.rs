@@ -15,6 +15,7 @@ pub mod compare;
 pub mod dtc;
 pub mod guard;
 pub mod ident;
+pub mod inspect;
 pub mod modules;
 pub mod report;
 pub mod scan;

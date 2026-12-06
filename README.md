@@ -7,15 +7,23 @@ Golf 7, Octavia 3, Leon 3, A3 8V and their siblings). It finds the control
 modules a car has, reads what each one says about itself, and reads its
 stored faults. It never writes to a module.
 
-AxleScribe runs an MQB simulation and imports and compares saved English VCDS/Badrax
-Auto-Scan files. Live adapter support is planned. The import runs offline
-and displays available vehicle identifiers by default.
+AxleScribe runs an MQB simulation and imports, inspects and compares saved
+English VCDS/Badrax Auto-Scan files. Live adapter support is planned. File
+commands run offline and may display vehicle identifiers.
 
 Read a saved report as text or versioned JSON:
 
 ```bash
 cargo run --locked -- import tests/fixtures/sim-autoscan.txt
 cargo run --locked -- import --json tests/fixtures/sim-autoscan.txt
+```
+
+List observed controllers or inspect one by address. Add `--json` for the
+full controller records in a versioned result.
+
+```bash
+cargo run --locked -- inspect tests/fixtures/sim-autoscan.txt
+cargo run --locked -- inspect --json tests/fixtures/sim-autoscan.txt 01
 ```
 
 Compare an earlier and a later scan. Add `--json` for script output.
@@ -70,8 +78,9 @@ No answer from:
 | A USB CAN adapter | Not started |
 | Fault text ("what does 9453074 mean") | Not started; needs a catalogue per module |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
+| Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |
 | Saved scan comparison | Compare controller reads, gateway status and reported faults across two English exports |
-| JSON output | Versioned diagnostic report for import and simulation, and a separate versioned comparison |
+| JSON output | Versioned diagnostic report for import and simulation, and versioned inspection and comparison results |
 | Coding, adaptation, clearing faults, anything that writes | Out of scope |
 
 ## Documentation

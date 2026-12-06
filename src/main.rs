@@ -7,14 +7,17 @@ use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
 
 const USAGE: &str = "\
-AxleScribe: import or compare saved VCDS Auto-Scans and scan a simulated MQB car
+AxleScribe: import, inspect or compare saved VCDS Auto-Scans and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe import [--json] <FILE>
+       axlescribe inspect [--json] <FILE> [<ADDRESS>]
        axlescribe compare [--json] <BEFORE> <AFTER>
 
   --sim                Scan the built-in simulated car.
   import <FILE>        Read an English saved VCDS Auto-Scan locally.
+  inspect <FILE>       List saved controllers or show details for one address
+                       (two or four hexadecimal digits).
   compare              Compare an earlier and a later saved Auto-Scan.
   --json               Emit versioned JSON including available identifiers.
   --extended-session   Let the scan open the extended diagnostic session on a
@@ -22,7 +25,8 @@ Usage: axlescribe --sim [--extended-session] [--json]
                        a moving car.
   -h, --help           Show this help.
 
-File commands: 0 complete (including differences), 1 partial or invalid input, 2 invalid usage.
+File commands: 0 complete (including differences), 1 partial, missing
+requested controller or invalid input, 2 invalid usage.
 Simulation exit status: 0 when a module answered and none failed outright; 1 when
 nothing answered or a module answered and then gave nothing usable; 2 for a
 usage error. Exit 0 does not mean every field or fault list was read: look
@@ -35,7 +39,7 @@ async fn main() -> ExitCode {
     if let Some(mode) = args
         .first()
         .and_then(|a| a.to_str())
-        .filter(|a| matches!(*a, "import" | "compare"))
+        .filter(|a| matches!(*a, "import" | "inspect" | "compare"))
     {
         return file_cli::run(mode, &args[1..]);
     }

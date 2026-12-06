@@ -1,7 +1,8 @@
 # Diagnostic reference
 
-The CLI imports and compares saved English Auto-Scans and scans a simulated MQB car. For the quick start and capability
-status, see the [repository README](../README.md).
+The CLI imports, inspects and compares saved English Auto-Scans and scans a
+simulated MQB car. See the [repository README](../README.md) for the quick
+start and capability status.
 
 ## Saved Auto-Scan import
 
@@ -32,6 +33,45 @@ repeats, its first section supplies the available observations and its fault
 list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
+
+## Inspect saved controllers
+
+Run `axlescribe inspect [--json] <FILE> [<ADDRESS>]`. The command uses the
+same offline input format and size limit as [import](#saved-auto-scan-import).
+Use `--` before a filename beginning with a dash. An address consists of
+exactly two or four ASCII hexadecimal digits. Matching ignores letter case,
+preserves leading zeros, and treats `01` and `0001` as different addresses.
+
+```bash
+axlescribe inspect tests/fixtures/sim-autoscan.txt
+axlescribe inspect --json tests/fixtures/sim-autoscan.txt 01
+```
+
+With no address, text output gives one row per observed controller with its
+address, name, read state, available gateway status and fault count or
+unread state. Partial counts are labelled. List JSON includes the full
+controller objects from the import schema. With an address, both formats
+show the available controller identity and fault records, including
+reported status and freeze frames.
+
+An observed controller (a detail section or gateway status entry) takes
+precedence over the `Scan:` line. A gateway-only controller is an
+observation with unread faults. An address found solely on the `Scan:`
+line is planned only. An address found in neither place is absent.
+
+Inspection JSON version 1 includes `schema_version`, `source`, `complete`,
+`warnings`, `vin`, `license_plate` and `chassis`. The `outcome` field is
+`list` (with `controllers`), `observed` (with `address` and `controller`),
+`planned_only` or `absent` (both with `address`). The `complete` field
+describes the source report.
+
+Exit 0 means the source report is complete and the command listed
+controllers or found the requested observation. Exit 1 prints the result
+to stdout for an incomplete report, a planned-only address or an absent
+address. Incomplete results retain the available observations and source
+warnings. Unreadable files or invalid reports exit 1 with an error on
+stderr and no result. Invalid arguments exit 2 before the command opens
+the file.
 
 ## Compare saved scans
 
@@ -127,6 +167,7 @@ report `incomplete` fields or `faults not read`.
 | [src/autoscan.rs](../src/autoscan.rs) | English text decoding and offline report parsing |
 | [src/report.rs](../src/report.rs) | Shared report, simulation projection and schema version |
 | [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
+| [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |
 | [src/lib.rs](../src/lib.rs) | The crate's module declarations |
