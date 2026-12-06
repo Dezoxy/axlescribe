@@ -47,6 +47,26 @@ with no reply remains unverified. [HEX-V2 specifications][hex-v2] ·
 [Interface comparison][ross-tech-interfaces] ·
 [Third-party software FAQ][ross-tech-third-party]
 
+The [offline trace reader](diagnostics.md#inspect-a-saved-hex-v2-usb-trace)
+reads the Wine `badraxusb` metadata saved in the sibling
+`vcds-parallels-solution` checkout. The three archived `USB-Trace.log`
+files are under `private/usb-trace.*/` and `private/usb-restart-trace.*/`.
+All 6,045 events in those files matched an independent reading, including
+3,199 input callbacks and 2,823 output calls. The longest input interval
+in a whole file was 109,606 ms, including time outside the scan window.
+The sibling's `INVESTIGATION.md` records the separately timed scan windows.
+In three failed gateway attempts, four USB writes completed during each
+roughly 4.8-second pause between input callbacks. Their CAN transmission
+outcomes are unknown.
+
+Live HEX-V2 support remains pending. It requires evidence defining how
+this cable represents a diagnostic request, response and error in its HID
+reports, which CAN frames the host controls and which the cable generates,
+and how to distinguish a confirmed CAN transmission with no ECU reply
+from an unconfirmed send. The archived lengths, timings and USB results
+supply none of those mappings. A future adapter must meet the existing
+frame guard and be verified on a separately approved bench.
+
 ## Red VNCI 6154A on the Mac
 
 Live USB inventory on the Mac showed the red VNCI at `103a:6154` in
@@ -176,7 +196,9 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 15. **Exercise Q3 discovery offline.** The fixture covers successful and interrupted discovery and reports unsupported and unread controllers explicitly.
 16. **Resolve catalog-use rights.** Record permitted uses and redistribution limits for diagnostic descriptions and metadata before incorporating catalog content into the app.
 17. **Confirm whether Badrax has a supported live-read interface.** File exchange is verified. Ross-Tech documents HEX-V2 for Windows VCDS and excludes third-party software support. The owner selected the file workflow pending documentation of a supported live interface. [HEX-V2 specifications][hex-v2] · [Third-party software FAQ][ross-tech-third-party]
-18. **Evaluate the HEX-V2 integration against the scan guard.** Document whether it exposes frames before transmission and can distinguish an unconfirmed send from a confirmed send with no reply.
+18. **Evaluate the HEX-V2 integration against the scan guard.** The offline
+    reader covers archived USB events. Live frame control and CAN transmit
+    confirmation remain pending. See the [HEX-V2 evidence](#badrax-pack-and-hex-v2-on-the-mac).
 19. **Decide on the live transport and bench scope.** The [red VNCI 6154A assessment](#red-vnci-6154a-on-the-mac) is pending for live integration. Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
 20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.
 21. **Set the first parked-Q3 scan scope.** Record the allowed read-only requests, reference scan procedure and stop conditions, and obtain separate owner approval for the real-car run.
