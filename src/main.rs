@@ -50,6 +50,9 @@ Usage: axlescribe --sim [--extended-session] [--json]
                        a moving car.
   -h, --help           Show this help.
 
+Use an authorized diagnostic tool for protected functions: Login/Coding II,
+Security Access, legacy PIN/SKC and SFD. AxleScribe cannot perform them.
+
 File commands: 0 complete (including differences), 1 partial, missing
 requested controller or profile, invalid input, configuration or output error,
 2 invalid usage.

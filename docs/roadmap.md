@@ -211,7 +211,12 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 38. **Implement and test the approved clearing flow in simulation.** One confirmed selection from a fresh scan saves a pre-clear report and records each eligible module's result and fault readback. Timeouts and partial success are visible, and uncertain retries require fresh confirmation.
 39. **Validate bulk clearing on an approved bench.** Demonstrate selection enforcement, per-module outcomes and interrupted-operation handling before requesting approval for any parked-car trial.
 40. **Validate and release clearing for the approved scope.** A separately authorized parked-Q3 trial confirms results with a reference tool. Document supported eligibility, partial outcomes and retry behavior before release.
-41. **Show protected-function restrictions and handoff.** Login/Coding II, Security Access, legacy PIN/SKC and SFD workflows identify the restriction and refer the operator to an authorized tool.
+41. **Show protected-function restrictions and handoff.** CLI help directs
+    operators to an authorized tool for Login/Coding II, Security Access,
+    legacy PIN/SKC and SFD. In simulation, a gateway-list or fault read
+    explicitly denied for security access retains the refusal code and
+    directs the operator to the same handoff. See
+    [protected functions](diagnostics.md#protected-functions).
 42. **Validate an approved service-reminder reset.** Verify a separately scoped oil or inspection reset and confirm the resulting value on a supported controller.
 43. **Validate approved adaptation edits and restore.** Verify reads, edits and restoration, including long adaptations where supported, with preservation of original values and clear partial outcomes.
 44. **Validate approved controller and subsystem coding.** Verify viewing, decoding, comparing and editing supported short and long coding, with a long-coding helper and an original-value record.
