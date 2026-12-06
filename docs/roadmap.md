@@ -17,7 +17,7 @@ still need verification. [Platform background][q3-platform] ·
 | Milestone | Done when |
 | --- | --- |
 | **1. Establish Q3 diagnostic coverage** | Review the sibling project evidence below. Record the source for each controller identity, address and protocol, and mark unknowns. Exercise successful and interrupted gateway discovery with synthetic fixtures. Report unsupported and unread modules explicitly. |
-| **2a. Use the existing Badrax pack with AxleScribe** | Demonstrate an offline workflow for reading a saved scan from the pack. Show its source and preserve partial results. Document whether the installed pack offers a supported interface for requesting a live read. |
+| **2a. Read a saved Badrax scan in the CLI** | Accept an exported Auto-Scan file by path and print its source, identified controllers, reported faults and unread results. Verify complete and interrupted reports offline with synthetic fixtures. Document whether the installed pack offers a supported interface for requesting a live read. |
 | **2b. Prove live HEX-V2 access from AxleScribe** | Establish how the selected integration lets AxleScribe enforce its frame guard. On an approved bench, verify one read request and response, disconnect handling, and whether the cable can distinguish an unconfirmed send from a confirmed send with no reply. |
 | **3. Read faults on the parked Q3** | Run a separately approved, narrowly scoped read-only scan. Compare module identification and DTCs with a reference tool. The scan reports refused, unread and unsupported results explicitly. |
 | **4. Deliver the interfaces** | The desktop app, terminal UI and local web app each use the same Rust scan engine and report. Start in simulation, then validate each interface against the supported read-only workflow. |
@@ -83,14 +83,21 @@ and says it lacks generic serial pass-through. [HEX-V2 specifications][hex-v2]
 
 ## Proposed implementation order
 
-Use the existing CLI for the first hardware milestone. The proposed UI
-order is **desktop app → terminal UI → local web app**. Desktop comes
-first for the Mac workflow. The terminal UI gives the same workflow a
-keyboard-driven interface. The local web app adds browser access. Start
-with access on the Mac and decide the authentication and network boundary
-before enabling phone access. Each interface displays the same structured
-results and calls the same diagnostic operations. Select frameworks when
-the corresponding milestone begins.
+1. **CLI first.** The current CLI already runs a simulated scan. Start
+   with one offline task: read one saved Badrax report and print a summary.
+   An interrupted scan must leave unread fault results unknown. Next,
+   compare two saved scans locally. Use the CLI again for the approved
+   HEX-V2 bench checks and the first read-only Q3 scan.
+2. **Mac desktop UI next.** Add a file picker, controller and fault details,
+   and a side-by-side comparison using the same Rust report data. The
+   desktop workflow can start with saved files while hardware work continues.
+3. **Local web UI after desktop.** Reuse the report and comparison logic
+   for browser access on the Mac. Decide the network and authentication
+   boundary before enabling access from a phone.
+
+The interactive terminal UI remains a planned keyboard-driven view of the
+same results. Its delivery date is open. The first CLI milestone needs
+only command arguments and text output.
 
 ## Bulk clearing design to approve
 
