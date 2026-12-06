@@ -22,6 +22,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe --sim --module <ADDRESS> [--supported-codes] [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
+       axlescribe inspect-block-map [--json] [--output <PATH>] <FILE>
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
 
@@ -34,6 +35,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   import <FILE>        Read an English saved VCDS Auto-Scan locally.
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
+  inspect-block-map    Read a saved classic VCDS measuring-block CSV map.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
   --json               Emit versioned JSON including available identifiers.
@@ -71,11 +73,12 @@ fn usage_error(message: &str) -> ExitCode {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if let Some(mode) = args
-        .first()
-        .and_then(|a| a.to_str())
-        .filter(|a| matches!(*a, "import" | "inspect" | "compare" | "preview"))
-    {
+    if let Some(mode) = args.first().and_then(|a| a.to_str()).filter(|a| {
+        matches!(
+            *a,
+            "import" | "inspect" | "inspect-block-map" | "compare" | "preview"
+        )
+    }) {
         return file_cli::run(mode, &args[1..]);
     }
     let mut json = false;

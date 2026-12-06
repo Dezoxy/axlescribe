@@ -1,6 +1,7 @@
 //! File and output boundaries for the offline file commands.
 use axlescribe::{
-    autoscan, compare::compare, inspect::inspect, report::DiagnosticReport, workshop_html,
+    autoscan, block_map, compare::compare, inspect::inspect, report::DiagnosticReport,
+    workshop_html,
 };
 #[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
@@ -17,12 +18,16 @@ pub fn write_json(out: &mut impl Write, report: &impl serde::Serialize) -> io::R
     writeln!(out)
 }
 
-fn load(path: &Path) -> Result<DiagnosticReport, Box<dyn std::error::Error>> {
+fn load_bytes(path: &Path) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     File::open(path)?
         .take(autoscan::MAX_BYTES as u64 + 1)
         .read_to_end(&mut bytes)?;
-    Ok(autoscan::parse(&bytes)?)
+    Ok(bytes)
+}
+
+fn load(path: &Path) -> Result<DiagnosticReport, Box<dyn std::error::Error>> {
+    Ok(autoscan::parse(&load_bytes(path)?)?)
 }
 
 fn write_report(
@@ -145,6 +150,16 @@ fn execute_inspect(
     Ok(result.success())
 }
 
+fn execute_inspect_block_map(
+    path: &Path,
+    json: bool,
+    output: Option<&Path>,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = block_map::parse(&load_bytes(path)?)?;
+    emit(&report, json, output)?;
+    Ok(report.complete)
+}
+
 fn execute_preview(
     path: &Path,
     output: &Path,
@@ -237,6 +252,8 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
             None => None,
         };
         execute_inspect(paths[0], address.as_deref(), json, output)
+    } else if mode == "inspect-block-map" {
+        execute_inspect_block_map(paths[0], json, output)
     } else {
         execute(&paths, json, output)
     };

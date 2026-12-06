@@ -56,6 +56,36 @@ list remains incomplete. Exit 2 means invalid usage.
 A complete report may contain faults. `--sim --json` uses the same schema
 with available wire IDs. Simulation retains its original exit semantics.
 
+## Inspect a classic measuring-block map
+
+```bash
+axlescribe inspect-block-map tests/fixtures/sim-classic-block-map.csv
+axlescribe inspect-block-map --json --output map.json tests/fixtures/sim-classic-block-map.csv
+```
+
+This command reads the English classic measuring-block CSV layout shown
+in the [Ross-Tech channel-map example](https://www.ross-tech.com/vcds/tour/controller-channels-map.php).
+It accepts UTF-8 or Windows-1252 input up to 16 MiB. The controller line
+and five printed date/time cells precede the group header. A group can
+contain one to four value/type pairs. A short group is valid. Quoted cells
+can contain commas, doubled quotes and line breaks.
+
+JSON v1 identifies the `source` as `vcds_classic_measuring_block_csv`.
+`controller` holds the printed controller text, `date` holds the five
+source cells, and `groups` retains row order. Each group has a `group`
+string and ordered `fields` with `value` and `data_type` strings. Empty
+cells, significant spaces, units, and repeated group numbers are preserved.
+
+Exit 0 means the file parsed completely. It makes no claim about how
+many groups the vehicle originally answered. With a recognized header,
+a malformed group produces a warning with its line number. Recoverable
+groups are returned with `complete: false` and exit 1. An unreadable or
+unrecognized file exits 1 with an error on stderr. An unclosed quoted
+cell can span the rest of the file. The warning identifies its opening
+row, and earlier valid groups remain available. Incorrect usage exits 2.
+The usual `--output` behavior saves complete or partial results to a new
+file and refuses an occupied destination.
+
 ## Inspect saved controllers
 
 Run `axlescribe inspect [--json] <FILE> [<ADDRESS>]`. The command uses the
@@ -304,6 +334,7 @@ report `incomplete` fields or `faults not read`.
 | [src/autoscan.rs](../src/autoscan.rs) | English text decoding and offline report parsing |
 | [src/report.rs](../src/report.rs) | Shared report, simulation projection and schema version |
 | [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
+| [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |
 | [src/main.rs](../src/main.rs) | The command line, flags and exit status |

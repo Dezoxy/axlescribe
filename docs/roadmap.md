@@ -149,11 +149,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 29. **Read service intervals.** A supported controller reports available oil and inspection intervals and marks unavailable values explicitly.
 30. **Read and export channel maps.** Measurement and adaptation maps from
     supported controllers can be saved and compared offline, with
-    incomplete reads identified. An offline candidate is inspection of a
-    saved classic measuring-block CSV, using the
-    [documented format and example](https://www.ross-tech.com/vcds/tour/controller-channels-map.php).
-    The input format and CLI contract need an owner decision. Q3 UDS map
-    compatibility needs its own sample.
+    incomplete reads identified. The first offline increment ships
+    [classic measuring-block CSV inspection](diagnostics.md#inspect-a-classic-measuring-block-map)
+    with text, JSON v1 and no-clobber export. Row warnings retain
+    recoverable groups. Comparison, adaptation maps and vehicle collection
+    remain pending. Q3 UDS map compatibility needs its own sample.
 31. **Support named measurements, measuring blocks and legacy single readings.** Synthetic inputs exercise the available reading types, timestamps, units and unavailable values.
 32. **Record measurement logs.** A captured synthetic session saves CSV with timestamps, names, units and missing samples preserved.
 33. **Verify replay through the CLI.** Replaying a saved log emits readings in time order and diagnoses malformed records under the approved output contract.

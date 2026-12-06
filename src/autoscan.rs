@@ -7,7 +7,7 @@ use std::{borrow::Cow, collections::BTreeMap};
 
 pub const MAX_BYTES: usize = 16 * 1024 * 1024;
 
-fn decode(bytes: &[u8]) -> Result<Cow<'_, str>, &'static str> {
+pub(crate) fn decode(bytes: &[u8]) -> Result<Cow<'_, str>, &'static str> {
     if bytes.len() > MAX_BYTES {
         return Err("report exceeds 16 MiB");
     }

@@ -27,7 +27,12 @@ For comparison, the CLI passes two imported reports to the Rust library.
 The library matches controller addresses and classifies the fault evidence.
 Future interfaces can consume the same result.
 
-![Saved report import and comparison path](embed:ImportComponents)
+For measuring-block map inspection, the command passes classic VCDS CSV
+bytes to the block-map parser. It preserves the file metadata, ordered
+group rows, field values and parsing completeness in a map report. The CLI
+uses the existing text, JSON and local export path for that report.
+
+![Saved Auto-Scan and measuring-block map paths](embed:ImportComponents)
 
 ### How a simulated scan runs
 

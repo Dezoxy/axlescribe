@@ -11,6 +11,7 @@
 //! - [`scan`]: the scan itself, on top of the `automotive` crate.
 
 pub mod autoscan;
+pub mod block_map;
 pub mod compare;
 pub mod dtc;
 pub mod guard;
