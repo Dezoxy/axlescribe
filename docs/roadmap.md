@@ -1,7 +1,8 @@
 # Roadmap
 
 The first real-car target is a **2013 Audi Q3 (8U)** connected to the owner's
-**Mac** through their existing **HEX-V2 USB cable**.
+**Mac** through their existing **HEX-V2 USB cable**. Their working setup
+uses the Badrax loader and VCDS running under Wine on macOS.
 The goal is to read diagnostic trouble codes (DTCs) and eventually clear
 faults on multiple selected modules in one action. The roadmap includes a
 desktop app, a terminal UI and a local web app.
@@ -16,38 +17,47 @@ still need verification. [Platform background][q3-platform] ·
 | Milestone | Done when |
 | --- | --- |
 | **1. Establish Q3 diagnostic coverage** | Review the sibling project evidence below. Record the source for each controller identity, address and protocol, and mark unknowns. Exercise successful and interrupted gateway discovery with synthetic fixtures. Report unsupported and unread modules explicitly. |
-| **2. Prove the owner's HEX-V2 on macOS** | Identify the cable over USB on the Mac. On an approved bench, demonstrate that car-scan can enforce its frame guard, exchange a read request and response, and report a disconnect. Distinguish an unconfirmed send from a confirmed send with no reply. |
+| **2a. Use the existing Badrax pack with car-scan** | Demonstrate an offline workflow for reading a saved scan from the pack. Show its source and preserve partial results. Document whether the installed pack offers a supported interface for requesting a live read. |
+| **2b. Prove live HEX-V2 access from car-scan** | Establish how the selected integration lets car-scan enforce its frame guard. On an approved bench, verify one read request and response, disconnect handling, and whether the cable can distinguish an unconfirmed send from a confirmed send with no reply. |
 | **3. Read faults on the parked Q3** | Run a separately approved, narrowly scoped read-only scan. Compare module identification and DTCs with a reference tool. The scan reports refused, unread and unsupported results explicitly. |
 | **4. Deliver the interfaces** | The desktop app, terminal UI and local web app each use the same Rust scan engine and report. Start in simulation, then validate each interface against the supported read-only workflow. |
 | **5. Validate and release bulk clearing** | After the owner approves a separate clearing design, test the operation against simulation and a bench before any approved trial on the parked Q3. The operator can select multiple eligible modules and see the outcome for each one. |
 
 ## Evidence from the sibling VCDS project
 
-Start with the vehicle-test and fresh-profile sections of `INVESTIGATION.md`
-in the sibling `vcds-parallels-solution` repository. Its VCDS-on-Wine setup
-recorded 22 gateway status entries and identified all 20 controllers it
-queried in a successful Q3 scan. Other runs stopped during gateway discovery
-before producing any controller sections. Use those cases to specify how
-car-scan reports gateway status, controller identification and an incomplete
-scan. An interrupted scan leaves fault status unknown.
+The [Q3 coverage inventory](q3-coverage.md) matches the saved scan to the
+installed VCDS filenames and records successful, partial and interrupted
+discovery. Milestone 1 is in progress. The next evidence needed is the
+Q3 gateway-list format and per-controller addressing for a synthetic
+read-only fixture.
 
-Inventory relevant vehicle profiles, controller definitions and protocol
-notes in the sibling project. For each candidate, record its origin,
-permitted use and the controller variant it covers before importing it.
-Keep real reports and traces private and build synthetic fixtures for the
-shared test suite. A report can establish which controllers answered.
-Wire addresses and protocol details need their own evidence.
+Beyond the Q3, the goal is read-only coverage across the cars VCDS can
+scan. Track support per chassis, controller variant, adapter and operation.
+The English catalog has been copied and verified in the owner's worktree.
+The inventory records its scope, the rights still to establish for app use
+and redistribution, and the limits of the HEX-V2.
 
-## HEX-V2 on the Mac
+## Badrax pack and HEX-V2 on the Mac
 
-The sibling project demonstrates the cable working with VCDS through Wine.
-Native access from car-scan is still unverified. Ross-Tech documents USB HID
-enumeration for the HEX-V2 and says it lacks generic serial pass-through.
-USB detection is therefore the first check. The bench milestone also needs
-to establish which outgoing diagnostic frames car-scan can control and
-which transmission outcomes the cable can confirm. Record any limitation
-before deciding whether the adapter design needs to change.
-[Ross-Tech HEX-V2 specifications][hex-v2]
+The sibling project records a completed Q3 scan with the installed Badrax
+VCDS v1.6 app and this cable. On session close, the pack exports its scans
+under `Documents/VCDS Logs`. That gives car-scan a file it can read while
+the cable is disconnected. The [Q3 coverage inventory](q3-coverage.md)
+records which controllers appeared in complete and interrupted scans.
+
+The proposed first integration is to let the owner select an exported
+Auto-Scan. Test it offline with synthetic complete and interrupted reports.
+Support means showing the report source, identified controllers and any
+unread results, including the case where discovery ended before the first
+controller section. This workflow uses the owner's existing installation.
+
+For live scanning, first establish whether the pack exposes a documented
+interface that car-scan may use and what control it gives over outgoing
+requests. The existing export demonstrates file exchange only. If the
+pack cannot provide the required frame control, review the native adapter
+option with the owner before choosing a live integration. Native access
+remains unverified. Ross-Tech documents USB HID enumeration for the HEX-V2
+and says it lacks generic serial pass-through. [HEX-V2 specifications][hex-v2]
 
 ## Proposed implementation order
 
