@@ -47,6 +47,30 @@ with no reply remains unverified. [HEX-V2 specifications][hex-v2] ·
 [Interface comparison][ross-tech-interfaces] ·
 [Third-party software FAQ][ross-tech-third-party]
 
+## Red VNCI 6154A on the Mac
+
+Live USB inventory on the Mac showed the red VNCI at `103a:6154` in
+configuration 1, with no bound macOS network or diagnostic driver. Native
+diagnostic access remains undocumented. The Mac has a configuration quirk
+installed at `/Library/Extensions/VNCIPreferRNDIS.kext`. This codeless kext
+selects the USB configuration used for Windows RNDIS networking. In the sibling
+`vag-cars-upgrade` repository, see `docs/odis/vnci-mac-usb-fix.md` and the
+quirk source at `scripts/macos/VNCIPreferRNDIS.kext/Contents/Info.plist`.
+
+The sibling checkout's local archive at
+`sessions/2026-10-19-vnci-cache-bypass-success.md`
+records an ODIS Engineering PC-to-interface connection through Parallels
+with the OBD plug disconnected. That test used Windows RNDIS and a modified
+VW D-PDU 34.0.0 driver. AxleScribe has no verified VNCI transport. Raw CAN
+visibility, pre-send frame control and CAN send confirmation remain unverified.
+Step 19 requires a transport that lets the
+current guard check raw frames before transmission and distinguishes an
+unconfirmed send from a confirmed send with no reply.
+
+The owner limited follow-up to archived evidence and excluded a VM run.
+Live integration and the bench and vehicle checks at steps 19–22 remain
+pending.
+
 ## 50 forward CLI steps
 
 Steps 1–13 are complete. The [offline report examples](diagnostics.md#save-and-copy-local-reports)
@@ -153,7 +177,7 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 16. **Resolve catalog-use rights.** Record permitted uses and redistribution limits for diagnostic descriptions and metadata before incorporating catalog content into the app.
 17. **Confirm whether Badrax has a supported live-read interface.** File exchange is verified. Ross-Tech documents HEX-V2 for Windows VCDS and excludes third-party software support. The owner selected the file workflow pending documentation of a supported live interface. [HEX-V2 specifications][hex-v2] · [Third-party software FAQ][ross-tech-third-party]
 18. **Evaluate the HEX-V2 integration against the scan guard.** Document whether it exposes frames before transmission and can distinguish an unconfirmed send from a confirmed send with no reply.
-19. **Decide on the live transport and bench scope.** Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
+19. **Decide on the live transport and bench scope.** The [red VNCI 6154A assessment](#red-vnci-6154a-on-the-mac) is pending for live integration. Record the owner's decision on the integration and any adapter, crate, request, address or policy changes. Secure explicit authorization before opening a real CAN interface or transmitting.
 20. **Prove the selected transport on an approved bench.** The guarded CLI observes one approved read and response, reports the supported send outcomes and handles disconnects.
 21. **Set the first parked-Q3 scan scope.** Record the allowed read-only requests, reference scan procedure and stop conditions, and obtain separate owner approval for the real-car run.
 22. **Validate the first read-only parked-Q3 scan.** Compare module identity and DTCs with the reference tool and record refused, unread and unsupported results.
