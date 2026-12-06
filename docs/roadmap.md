@@ -127,7 +127,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     text and JSON, including unavailable fields. Live subsystem and
     calibration identifiers still need source-backed read definitions and
     fixtures. Saved Auto-Scan subsystem records are covered by step 1.
-25. **Add fault detail output.** CLI results show source-backed descriptions, DTC status and available freeze frames for supported controllers.
+25. **Add fault detail output.** Saved Auto-Scans expose printed fault
+    descriptions, status and freeze frames through `import` and `inspect`.
+    Repeated readings and unlabeled lines keep their place in each frame.
+    The MQB simulator supplies fault codes and raw status bytes. Live
+    descriptions and freeze frames still need a supported source.
 26. **Add supported-code lookup.** A CLI query distinguishes codes a controller supports from codes it has reported and identifies unavailable coverage.
 27. **Add generic OBD-II vehicle and measurement reads.** CLI fixtures cover vehicle information and available live data under the approved read policy.
 28. **Add generic OBD-II emissions status.** CLI fixtures cover readiness, freeze frames, current, pending and permanent DTCs, and monitor results under the approved read policy.

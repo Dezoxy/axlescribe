@@ -84,6 +84,55 @@ fn text_list_and_detail_show_saved_evidence() {
 }
 
 #[test]
+fn saved_fault_details_preserve_freeze_frame_groups_and_order() {
+    let output = run(&["inspect", COMPLETE, "01"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert!(output.stderr.is_empty());
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        text.contains(concat!(
+            "  01234 SIM temperature signal\n",
+            "    008 - Implausible Signal\n",
+            "    Status: 01101000\n",
+            "    Freeze frame\n",
+            "      Fault Status: 01101000\n",
+            "      Fault Priority: 3\n",
+            "      Temperature: 24 °C\n",
+            "      Temperature: 26 °C\n",
+            "    Freeze frame\n",
+            "      0.0 km/h\n",
+            "  24567 SIM sensor response\n",
+        )),
+        "{text}"
+    );
+
+    let detail = json_output(&["inspect", "--json", COMPLETE, "01"], 0);
+    assert_eq!(detail["schema_version"], 1);
+    assert_eq!(detail["outcome"], "observed");
+    let faults = &detail["controller"]["faults"];
+    assert_eq!(faults["state"], "read");
+    let records = faults["records"].as_array().unwrap();
+    assert_eq!(records.len(), 2);
+    assert_eq!(records[0]["code"], "01234");
+    assert_eq!(records[0]["description"], "SIM temperature signal");
+    assert_eq!(records[0]["details"], json!(["008 - Implausible Signal"]));
+    assert_eq!(records[0]["status"], "01101000");
+    assert_eq!(
+        records[0]["freeze_frames"],
+        json!([
+            [
+                {"name": "Fault Status", "value": "01101000"},
+                {"name": "Fault Priority", "value": "3"},
+                {"name": "Temperature", "value": "24 °C"},
+                {"name": "Temperature", "value": "26 °C"}
+            ],
+            [{"name": "", "value": "0.0 km/h"}]
+        ])
+    );
+    assert_eq!(records[1]["code"], "24567");
+}
+
+#[test]
 fn partial_file_keeps_whole_scan_warnings_and_address_width() {
     let imported = json_output(&["import", "--json", PARTIAL], 1);
     let list = json_output(&["inspect", "--json", PARTIAL], 1);
