@@ -169,6 +169,13 @@ apply to this repository.
 | Rules (6) | `rules/common/agents.md`, `code-review.md`, `git-workflow.md`, `security.md`, `testing.md`, `merge-discipline.md` |
 | Commands (1) | `build-fix` |
 
+`hooks/guard-bash.sh`, `agents/implementer.md`,
+`rules/common/merge-discipline.md` and `settings.json` are the owner's own
+work, under this repository's MIT licence. Every other file listed derives
+from ECC, and `UPSTREAM-LICENSE` applies to it. The header of
+`guard-bash.sh` refers to a README section and a test file of the
+development base; neither is in this repository.
+
 Not taken: the check hooks and the session hooks, the other fifteen agents,
 `rules/common/coding-style.md`, `development-workflow.md`, `patterns.md`,
 `performance.md` and `hooks.md`, the language rule sets, every skill, the

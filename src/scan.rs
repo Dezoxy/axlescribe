@@ -136,7 +136,9 @@ pub struct ScanReport {
 
 impl ScanReport {
     /// The scan is not a result to rely on: nothing answered at all, or a
-    /// module broke off. The command-line tool exits non-zero on this.
+    /// module answered the probe and then gave nothing usable. The
+    /// command-line tool exits non-zero on this. A report that passes can
+    /// still hold a module marked incomplete or with an unread fault list.
     pub fn is_unreliable(&self) -> bool {
         self.modules.is_empty() || !self.failed.is_empty()
     }
@@ -205,7 +207,7 @@ async fn discover(can: &AsyncCanAdapter, options: &ScanOptions) -> Found {
             Some(GATEWAY_REQUEST_ID) => {}
             Some(request_id) => targets.push(Target::new(request_id)),
             // Node 0 is the broadcast address, never a module. It was set in
-            // the one real list this was checked against.
+            // the one published list this was checked against.
             None if node == 0 => {}
             None => unsupported_nodes.push(node),
         }

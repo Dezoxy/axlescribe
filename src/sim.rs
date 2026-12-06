@@ -208,7 +208,7 @@ pub fn demo_car() -> Vec<SimEcu> {
     };
     gateway.dids.push((
         ident::INSTALLATION_LIST,
-        // 0x00: the broadcast address, set on real cars too. 0x46: climate
+        // 0x00: the broadcast address, set in a published list too. 0x46: climate
         // control, listed but not answering. 0x90: reached on 29-bit only.
         installation_list(&[0x00, 0x0E, 0x14, 0x15, 0x46, 0x76, 0x90]),
     ));
