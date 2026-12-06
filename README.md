@@ -96,7 +96,7 @@ No answer from:
 | Stored faults with their status | Implemented, tested against the simulation |
 | The car | Simulated: five invented modules in `src/sim.rs` |
 | A USB CAN adapter | Not started |
-| Fault text ("what does 9453074 mean") | Not started; needs a catalogue per module |
+| Fault descriptions and freeze frames | Available when printed in a saved Auto-Scan. The simulator reports codes and status. [Fault details](docs/diagnostics.md#saved-auto-scan-import) |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
 | Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |
 | Saved scan comparison | Compare controller reads, gateway status and reported faults across two English exports |

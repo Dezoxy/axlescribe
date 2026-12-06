@@ -39,6 +39,14 @@ detail lines and reported status. Freeze frames preserve ordered name/value
 fields, duplicate names and original units. Vendor status text and bits
 remain in their source representation.
 
+A freeze-frame line with no field label prints on its own. In JSON, the
+entry has an empty `name` and the reading in `value`. To see an example
+with two freeze frames for one fault, inspect the synthetic engine scan:
+
+```bash
+axlescribe inspect tests/fixtures/sim-autoscan.txt 01
+```
+
 For an import, exit 0 means the file has an end marker and every detailed
 controller section has a consistent fault result. Listed-only controllers
 may still be unread. Exit 1 means an incomplete report (still printed),

@@ -24,6 +24,8 @@ Address 01: Engine (SIM)       Labels: SIM.clb
                     Fault Priority: 3
                     Temperature: 24 °C
                     Temperature: 26 °C
+             Freeze Frame:
+                    0.0 km/h
 24567 - SIM sensor response
           P1234 00 [101] - Intermittent
           Confirmed - Tested Since Memory Clear

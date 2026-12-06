@@ -529,7 +529,11 @@ impl Controller {
             for frame in &fault.freeze_frames {
                 writeln!(f, "    Freeze frame")?;
                 for field in frame {
-                    writeln!(f, "      {}: {}", field.name, field.value)?;
+                    if field.name.is_empty() {
+                        writeln!(f, "      {}", field.value)?;
+                    } else {
+                        writeln!(f, "      {}: {}", field.name, field.value)?;
+                    }
                 }
             }
         }
