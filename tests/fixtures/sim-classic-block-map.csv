@@ -1,0 +1,6 @@
+SIM-CLASSIC-001  ---  SIM Controller
+Sunday,6,December,2026,12:34:56
+
+Group,Field 1,Data type,Field 2,Data type,Field 3,Data type,Field 4,Data type,
+1,0 /min,RPM,0 /min,RPM,,Load,    0000,Bin. Bits,
+2,  SIM free text  ,,

@@ -8,8 +8,9 @@ modules a car has, reads what each one says about itself, and reads its
 stored faults. It never writes to a module.
 
 AxleScribe runs an MQB simulation and imports, inspects and compares saved
-English VCDS/Badrax Auto-Scan files. Live adapter support is planned. File
-commands run offline and may display vehicle identifiers.
+English VCDS/Badrax Auto-Scan files. It also reads saved classic
+measuring-block maps. Live adapter support is planned. File commands run
+offline and may display vehicle identifiers.
 
 Read a saved report as text or versioned JSON:
 
@@ -34,6 +35,15 @@ cargo run --locked -- compare tests/fixtures/sim-autoscan.txt tests/fixtures/sim
 
 Add `--output <PATH>` to any of these three commands to save the same text
 or JSON to a new file. See the [local export examples](docs/diagnostics.md#save-and-copy-local-reports).
+
+Inspect the groups and readings in a saved classic VCDS block map:
+
+```bash
+cargo run --locked -- inspect-block-map tests/fixtures/sim-classic-block-map.csv
+```
+
+Use `--json` for the ordered field/type pairs and `--output <PATH>` to
+save the result. See the [block-map format](docs/diagnostics.md#inspect-a-classic-measuring-block-map).
 
 Create a printable workshop report from one saved scan, then open the HTML
 file in a browser and choose Print. The preview can include your workshop

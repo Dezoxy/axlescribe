@@ -1,7 +1,8 @@
-axleScribe = softwareSystem "AxleScribe" "Imports, inspects and compares saved Auto-Scans and simulates diagnostic scans." {
+axleScribe = softwareSystem "AxleScribe" "Works with saved Auto-Scans and measuring-block maps and simulates diagnostic scans." {
     cli = container "Diagnostic CLI" "Imports, inspects and compares saved reports and runs simulated scans in one local process." "Rust" "Layer Scan" {
         command = component "Command and report" "Parses flags, writes results to stdout or a selected export file and sets the exit status." "Rust CLI" "Layer Scan"
         importer = component "Auto-Scan importer" "Decodes a saved English report and extracts available evidence." "Rust" "Layer Scan"
+        blockMap = component "Measuring-block map parser and report" "Reads classic VCDS CSV and preserves metadata, ordered group rows, field values and parser completeness." "Rust and serde" "Layer Scan"
         report = component "Diagnostic report" "Holds source, controller evidence and faults for rendering or JSON." "Rust and serde" "Layer Scan"
         comparison = component "Saved scan comparison" "Matches addresses and classifies differences using available evidence." "Rust" "Layer Scan"
         scan = component "Scan engine" "Discovers modules and reads identification and fault codes." "Rust" "Layer Scan"
@@ -12,7 +13,7 @@ axleScribe = softwareSystem "AxleScribe" "Imports, inspects and compares saved A
     }
 }
 
-operator -> axleScribe.cli "Imports, inspects or compares saved Auto-Scans or starts a simulated scan" "Terminal"
+operator -> axleScribe.cli "Works with saved Auto-Scans and measuring-block maps or starts a simulated scan" "Terminal"
 
 axleScribe.cli.command -> axleScribe.cli.scan "Starts a scan" "Rust function call"
 axleScribe.cli.scan -> axleScribe.cli.protocol "Issues targeted diagnostic requests" "Rust library API"
@@ -21,6 +22,7 @@ axleScribe.cli.guard -> axleScribe.cli.bus "Forwards allowed frames" "CanAdapter
 axleScribe.cli.bus -> axleScribe.cli.car "Delivers tester frames to the simulator" "Virtual CAN"
 
 axleScribe.cli.command -> axleScribe.cli.importer "Passes saved report bytes" "Rust function call"
+axleScribe.cli.command -> axleScribe.cli.blockMap "Parses saved map bytes and formats the result" "Rust function call, text or JSON"
 axleScribe.cli.importer -> axleScribe.cli.report "Builds a versioned report" "Rust data"
 axleScribe.cli.command -> axleScribe.cli.report "Formats imported, inspected or simulated evidence" "Text or JSON"
 
