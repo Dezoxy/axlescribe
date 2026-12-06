@@ -105,5 +105,6 @@ The import path is documented in the [diagnostic reference](../diagnostics.md#sa
 - [0003 Compare faults using reported controller evidence](decisions/0003-saved-scan-comparison.md)
 - [0004 Model saved measuring-block maps directly](decisions/0004-saved-measuring-block-maps.md)
 - [0005 Replay saved measurement logs immediately](decisions/0005-saved-measurement-log-replay.md)
+- [0006 Design selected-module clearing in the simulator](decisions/0006-simulator-clearing-workflow.md)
 - [ADR template](templates/adr.md). Add numbered records under `decisions/`
   and link them here. Keep the directory limited to importable ADRs.

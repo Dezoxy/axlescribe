@@ -233,7 +233,11 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
 
 ### Selected-module clearing and workshop functions
 
-37. **Approve a separate bulk-clearing design.** Record the owner's decisions on eligible modules, confirmation, transmit policy, pre-clear reports and uncertain outcomes. The proposal keeps brakes, steering and airbags read-only until separately approved.
+37. **Approve a separate bulk-clearing design.** The owner approved the
+    [simulator design](architecture/decisions/0006-simulator-clearing-workflow.md)
+    for explicitly selected `01` and `09` fixtures, confirmed visible faults,
+    a synchronized pre-clear report and journal, and a stop on the first
+    unsuccessful or unverified result. Step 38 covers implementation.
 38. **Implement and test the approved clearing flow in simulation.** One confirmed selection from a fresh scan saves a pre-clear report and records each eligible module's result and fault readback. Timeouts and partial success are visible, and uncertain retries require fresh confirmation.
 39. **Validate bulk clearing on an approved bench.** Demonstrate selection enforcement, per-module outcomes and interrupted-operation handling before requesting approval for any parked-car trial.
 40. **Validate and release clearing for the approved scope.** A separately authorized parked-Q3 trial confirms results with a reference tool. Document supported eligibility, partial outcomes and retry behavior before release.
@@ -294,10 +298,12 @@ terminal UI has an open delivery date. The wider interface scope includes
 measurement graphs and gauges, local preferences and app update checks.
 See the [feature decision record](vcds-features.md#owner-decisions).
 
-### Bulk clearing design to approve
+### Approved simulator bulk-clearing design
 
-See the [CLI clearing phase](#selected-module-clearing-and-workshop-functions)
-for the proposed flow, separate approvals and validation criteria.
+The [simulator design](architecture/decisions/0006-simulator-clearing-workflow.md)
+defines preflight evidence, confirmation, module outcomes and interruption
+handling. The [CLI clearing phase](#selected-module-clearing-and-workshop-functions)
+tracks the separate implementation, bench and real-vehicle milestones.
 
 ## Feature decisions
 
