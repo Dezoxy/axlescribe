@@ -74,13 +74,17 @@ Support means showing the report source, identified controllers and any
 unread results, including the case where discovery ended before the first
 controller section. This workflow uses the owner's existing installation.
 
-For live scanning, first establish whether the pack exposes a documented
-interface that AxleScribe may use and what control it gives over outgoing
-requests. The existing export demonstrates file exchange only. If the
-pack cannot provide the required frame control, review the native adapter
-option with the owner before choosing a live integration. Native access
-remains unverified. Ross-Tech documents USB HID enumeration for the HEX-V2
-and says it lacks generic serial pass-through. [HEX-V2 specifications][hex-v2]
+Ross-Tech supports the HEX-V2 with Windows VCDS over USB. It enumerates as
+a USB HID device and lacks generic serial pass-through. Ross-Tech excludes
+third-party software support, and its public documentation does not specify
+a macOS live-read API, per-frame controls, or CAN transmit confirmation.
+[HEX-V2 specifications][hex-v2] · [Interface comparison][ross-tech-interfaces] ·
+[Third-party software FAQ][ross-tech-third-party]
+
+The installed Badrax pack's export demonstrates file exchange. A documented
+live interface for the pack, including control before each frame is sent and
+the ability to distinguish an unconfirmed send from a confirmed send with no
+reply, remains unverified.
 
 ## Rust layers and CLI delivery
 
@@ -94,8 +98,15 @@ the reports in memory and prints text or JSON with available identifiers.
 | --- | --- |
 | Saved report import | Implemented in the CLI. Read English UTF-8 or Windows-1252 reports, preserve unread results, fault status and freeze frames, and expose schema version 1. See the [CLI contract](diagnostics.md#saved-auto-scan-import). |
 | Compare reports | Implemented in the CLI. Match vehicle and controller identity, compare gateway and fault status, and preserve unknown results. See the [comparison contract](diagnostics.md#compare-saved-scans). |
-| Live transport | The remaining milestone 2a question is whether the installed pack offers a supported interface for live reads. Milestone 2b covers bench verification. |
+| Inspect saved controllers | Planned next for the offline CLI. Use `axlescribe inspect <FILE>` to list controllers and `axlescribe inspect <FILE> <ADDRESS>` to show one controller's details. |
+| Live transport | Whether the installed pack offers a supported live-read interface remains open under milestone 2a. Milestone 2b verifies frame control and transmit outcomes for the selected integration on an approved bench. |
 | Desktop and web | Reuse the Rust report and comparison logic. Pick UI frameworks at the corresponding milestones. |
+
+Controller inspection must distinguish a requested address that appears only
+in the scan plan from one absent from the file. Both outcomes must be distinct
+in text and JSON and exit with status 1. A gateway-only entry shows unread
+faults. When the requested controller has an observation in an incomplete
+file, return the available evidence and source warnings with exit status 1.
 
 ## Proposed implementation order
 
@@ -138,3 +149,5 @@ directory. Use synthetic data in fixtures and public examples.
 [can-coverage]: https://www.ross-tech.com/vcds/canbus.html
 [q3-modules]: https://wiki.ross-tech.com/wiki/index.php/Audi_Q3_%288U/FS%29
 [hex-v2]: https://www.ross-tech.com/vcds/hex-v2.php
+[ross-tech-interfaces]: https://www.ross-tech.com/vcds/interfaces.php
+[ross-tech-third-party]: https://www.ross-tech.com/vag-com/faq_4.php

@@ -61,7 +61,10 @@ Report which checks ran and distinguish simulation from hardware evidence.
   agent configuration or CI workflows.
 - Codex skills are in `.agents/skills/`. Use `axlescribe-build-fix` for Cargo
   build and lint failures and `axlescribe-docs-sync` for documentation drift.
-- When delegation is authorized, `.codex/agents/` supplies an implementer
-  and general, security and silent-failure review roles. Choose the role
-  that matches the work. [CLAUDE.md](CLAUDE.md) is the companion entry point
-  for Claude Code. Keep shared project boundaries consistent across both.
+- The main Codex agent orchestrates the work, integrates results, and brings
+  consequential decisions to the owner. When delegation is authorized, use
+  `gpt-6.2-sol` for every worker, including implementation, research, and
+  reviews. Use `gpt-6.2-astra` for the advisor. Choose the matching role in
+  `.codex/agents/` when one is available.
+- [CLAUDE.md](CLAUDE.md) is the companion entry point for Claude Code. Keep
+  shared project boundaries consistent across both.

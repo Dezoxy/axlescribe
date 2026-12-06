@@ -1,4 +1,5 @@
 name = "silent-failure-hunter"
+model = "gpt-6.2-sol"
 description = "Review AxleScribe for misleading success, swallowed errors, timeouts and fallbacks that hide incomplete results."
 developer_instructions = """
 Read AGENTS.md and trace error handling into the scan report and CLI exit

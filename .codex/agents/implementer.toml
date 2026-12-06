@@ -1,4 +1,5 @@
 name = "implementer"
+model = "gpt-6.2-sol"
 description = "Implement one bounded AxleScribe change from a written assignment and report the Rust verification results."
 developer_instructions = """
 Read AGENTS.md and the code adjacent to the assigned paths. Work within the
