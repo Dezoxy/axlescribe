@@ -235,7 +235,15 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     [protected functions](diagnostics.md#protected-functions).
 42. **Validate an approved service-reminder reset.** Verify a separately scoped oil or inspection reset and confirm the resulting value on a supported controller.
 43. **Validate approved adaptation edits and restore.** Verify reads, edits and restoration, including long adaptations where supported, with preservation of original values and clear partial outcomes.
-44. **Validate approved controller and subsystem coding.** Verify viewing, decoding, comparing and editing supported short and long coding, with a long-coding helper and an original-value record.
+44. **Validate approved controller and subsystem coding.** Saved Auto-Scan
+    [import and inspection](diagnostics.md#saved-auto-scan-import) show
+    printed controller and subsystem coding as text and optional JSON v1
+    metadata. Case and leading zeros are preserved, and blank or absent
+    coding is omitted. [Scan comparison](diagnostics.md#compare-saved-scans)
+    shows changes between two printed primary coding values when the
+    known controller identity fields have no conflict. Subsystem coding
+    comparison, decoding, live reads, edits, the long-coding helper and
+    original-value records remain open.
 45. **Validate an approved guided calibration or relearn.** The owner chooses the supported procedure and prerequisites, and verification demonstrates completion and interruption handling.
 46. **Validate an approved actuator test.** The owner chooses the actuator and controller and approves operating conditions and stop behavior before a scoped test.
 47. **Evaluate later installation-list editing and transport mode.** Keep separate owner decisions and validation criteria for each operation. Document supported vehicles and confirm the resulting state for any approved trial.

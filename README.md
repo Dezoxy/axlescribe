@@ -151,10 +151,11 @@ No answer from:
 | Fault descriptions and freeze frames | Available when printed in a saved Auto-Scan. The simulator reports codes and status. [Fault details](docs/diagnostics.md#saved-auto-scan-import) |
 | Saved English Auto-Scan import | Implemented, tested with synthetic reports and privately verified on a saved Q3 export |
 | Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |
-| Saved scan comparison | Compare controller reads, gateway status and reported faults across two English exports |
+| Saved scan comparison | Compare controller reads, gateway status, reported faults and printed parent coding across two English exports. |
 | Saved classic measuring-block maps | Inspect or compare English classic CSV maps offline |
 | JSON output | Versioned diagnostic report for import and simulation, and versioned inspection and comparison results |
-| Coding, adaptation, clearing faults, anything that writes | Out of scope |
+| Saved coding | Import and inspect display the printed coding for a controller and its numbered subsystems. |
+| Coding changes, adaptation changes and fault clearing | Planned workshop functions. The current CLI supports read-only diagnostics. |
 
 ## Documentation
 

@@ -22,13 +22,19 @@ and ASAM dataset remain in `identification`, with the ASAM text in
 `identification.odx_name`. The primary serial stays in `serial_number`.
 
 When available, `saved_identification` carries the primary controller's
-`label`, `rod` and `revision`, plus `subsystems` in the order they appear.
+`label`, `rod`, `revision` and `coding`, plus `subsystems` in report order.
 Each subsystem has a printed `number` (a string that retains leading zeros)
 and may include `part_number`, `hardware_number`, `component`, `revision`,
-`serial_number`, `asam_dataset`, `label` and `rod`. An omitted field means
-the parser found no value. Explicit marker text in these fields is retained
-as printed. JSON omits absent saved fields, empty subsystem lists and the
-whole `saved_identification` object when it has no fields.
+`serial_number`, `asam_dataset`, `label`, `rod` and `coding`. An omitted
+field means the parser found no value. Explicit marker text in these
+fields is retained as printed. JSON omits absent saved fields, empty
+subsystem lists and the whole `saved_identification` object when it has
+no fields.
+
+Import and detailed inspection show nonblank `Coding:` values under the
+controller or numbered subsystem that printed them. They retain the
+original case, leading zeros and printed placeholders. Blank or absent
+coding is omitted. Coding printed in a freeze frame remains fault detail.
 
 Detailed text places the saved fields and numbered subsystem blocks before
 the fault section, including when faults are unread.
@@ -267,6 +273,13 @@ conflict, the output shows each controller's identifiers and fault records
 separately. A conflict alone cannot establish that someone replaced a module.
 Controller identity matching uses the primary part numbers and serial.
 Saved identification metadata and subsystem fields do not affect matching.
+When both reports include different primary controller coding values for
+the same address and the known identity fields have no conflict, the comparison
+shows both printed strings in caller-supplied order. JSON v1 includes
+`coding_change` with `before` and `after`. The comparison preserves case
+and leading zeros and skips absent values and placeholders such as
+`N/A` or `---`. Subsystem coding is available in import and inspection.
+Coding differences leave identity and fault comparisons unchanged.
 
 For matching addresses, the comparison groups observations by the printed
 fault code, preserving leading zeros. Each address shows both controller read

@@ -79,6 +79,7 @@ const IDENTIFICATION_FIELDS: &[&str] = &[
     "Component:",
     "ASAM Dataset:",
     "Revision:",
+    "Coding:",
     "Serial number:",
     "Labels:",
     "ROD:",
@@ -247,6 +248,7 @@ fn read_section<'a>(lines: impl Iterator<Item = &'a str>, c: &mut Controller) ->
                     "Component:" => child.component = v,
                     "ASAM Dataset:" => child.asam_dataset = v,
                     "Revision:" => child.revision = v,
+                    "Coding:" => child.coding = v,
                     "Serial number:" => child.serial_number = v,
                     "Labels:" => child.label = v,
                     "ROD:" => child.rod = v,
@@ -259,10 +261,11 @@ fn read_section<'a>(lines: impl Iterator<Item = &'a str>, c: &mut Controller) ->
                     "Component:" => c.identification.system_name = v,
                     "ASAM Dataset:" => c.identification.odx_name = v,
                     "Serial number:" => c.serial_number = v,
-                    "Revision:" | "Labels:" | "ROD:" if v.is_some() => {
+                    "Revision:" | "Labels:" | "ROD:" | "Coding:" if v.is_some() => {
                         let saved = c.saved_identification.get_or_insert_default();
                         match key {
                             "Revision:" => saved.revision = v,
+                            "Coding:" => saved.coding = v,
                             "Labels:" => saved.label = v,
                             "ROD:" => saved.rod = v,
                             _ => {}

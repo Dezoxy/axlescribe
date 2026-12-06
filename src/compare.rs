@@ -21,7 +21,15 @@ pub struct ControllerComparison<'a> {
     pub after: Option<Observation<'a>>,
     pub read_state_changed: Option<bool>,
     pub gateway_status_changed: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coding_change: Option<CodingChange<'a>>,
     pub faults: FaultComparison<'a>,
+}
+
+#[derive(Serialize)]
+pub struct CodingChange<'a> {
+    pub before: &'a str,
+    pub after: &'a str,
 }
 
 #[derive(Serialize)]
@@ -122,6 +130,20 @@ fn differs(a: Option<&str>, b: Option<&str>) -> bool {
         .is_some_and(|(x, y)| !x.eq_ignore_ascii_case(y))
 }
 
+fn printed_coding(controller: &Controller) -> Option<&str> {
+    controller
+        .saved_identification
+        .as_ref()?
+        .coding
+        .as_deref()
+        .filter(|value| {
+            value.bytes().any(|b| b.is_ascii_alphanumeric())
+                && !["N/A", "UNKNOWN", "NONE"]
+                    .iter()
+                    .any(|placeholder| value.eq_ignore_ascii_case(placeholder))
+        })
+}
+
 fn records(controller: Option<&Controller>) -> &[Fault] {
     match controller.map(|c| &c.faults) {
         Some(FaultRead::Read(v) | FaultRead::Partial(v)) => v,
@@ -145,6 +167,12 @@ fn compare_controller<'a>(
             || differs(a.hardware_number, b.hardware_number)
             || differs(a.serial_number, b.serial_number)
     });
+    let coding_change = before
+        .zip(after)
+        .filter(|_| !identity_changed)
+        .and_then(|(a, b)| printed_coding(a).zip(printed_coding(b)))
+        .filter(|(a, b)| a != b)
+        .map(|(before, after)| CodingChange { before, after });
     let faults = if identity_changed {
         FaultComparison::IdentityChanged {
             before: records(before).iter().map(Into::into).collect(),
@@ -191,6 +219,7 @@ fn compare_controller<'a>(
     ControllerComparison {
         read_state_changed,
         gateway_status_changed,
+        coding_change,
         address,
         before: old,
         after: new,
@@ -328,6 +357,13 @@ impl fmt::Display for Comparison<'_> {
             }
             if c.gateway_status_changed == Some(true) {
                 writeln!(f, "  Gateway status changed")?;
+            }
+            if let Some(change) = &c.coding_change {
+                writeln!(
+                    f,
+                    "  Coding changed: {} (before), {} (after)",
+                    change.before, change.after
+                )?;
             }
             match &c.faults {
                 FaultComparison::IdentityChanged { before, after } => {
