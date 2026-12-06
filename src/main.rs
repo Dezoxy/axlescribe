@@ -78,10 +78,10 @@ requested controller or profile, invalid input, configuration or output error,
 2 invalid usage.
 USB probe exit status: 0 descriptor read, 1 probe unavailable or failed,
 2 invalid usage.
-Simulation exit status: 0 when a module answered and none failed outright; 1 when
-nothing answered or a module answered and then gave nothing usable; 2 for a
-usage error. Exit 0 does not mean every field or fault list was read: look
-for 'incomplete' and 'faults not read' in the report.
+Whole-car simulation exits 1 if no module yielded data or a module read failed
+outright, including a probe whose transmission was unconfirmed. Invalid usage
+exits 2. Otherwise it exits 0. Check the report for incomplete fields and
+unread fault lists.
 With --list-modules, exit 0 means the list was available and exit 1 means it was
 unavailable. With --module, exit 0 means the read completed and exit 1 means
 a partial or failed read, no response, or an unknown address. With

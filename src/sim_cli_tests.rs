@@ -21,17 +21,21 @@ async fn run_with_session_fallback(
     json: bool,
     extended_session_fallback: bool,
 ) -> (ExitCode, String) {
-    let options = ScanOptions {
-        extended_session_fallback,
-        probe_timeout: Duration::from_millis(100),
-        response_timeout: Duration::from_millis(300),
-        ..ScanOptions::default()
-    };
+    let options = scan_options(extended_session_fallback);
     let mut output = Vec::new();
     let status = run_simulation(adapter, &options, json, &mut output)
         .await
         .unwrap();
     (status, String::from_utf8(output).unwrap())
+}
+
+fn scan_options(extended_session_fallback: bool) -> ScanOptions {
+    ScanOptions {
+        extended_session_fallback,
+        probe_timeout: Duration::from_millis(100),
+        response_timeout: Duration::from_millis(300),
+        ..ScanOptions::default()
+    }
 }
 
 struct FrameSpy {
@@ -200,9 +204,15 @@ async fn timeout_after_probe_is_an_incomplete_controller_and_fails_the_command()
                 warning.starts_with("17 Instrument cluster") && warning.contains("Timeout")
             }));
         } else {
-            assert!(output.contains("Answered at first, then nothing usable:"));
-            assert!(output.contains("17 Instrument cluster (0x714):"));
-            assert!(output.contains("Timeout"));
+            assert!(output.contains("Scan failures:"));
+            assert!(
+                output.lines().any(|line| {
+                    line.trim_start()
+                        .starts_with("17 Instrument cluster (0x714):")
+                        && line.contains("Timeout")
+                }),
+                "{output}"
+            );
         }
     }
 }
@@ -251,4 +261,158 @@ async fn transmit_error_reaches_the_report_and_fails_the_command() {
             );
         }
     }
+}
+
+/// Drop only the confirmation for the selected request, leaving the virtual bus usable.
+struct DropRequestEcho {
+    bus: vbus::VirtualCan,
+    request_id: u32,
+    payload_prefix: &'static [u8],
+}
+
+impl CanAdapter for DropRequestEcho {
+    fn send(&mut self, frames: &mut VecDeque<Frame>) -> automotive::Result<()> {
+        self.bus.send(frames)
+    }
+
+    fn recv(&mut self) -> automotive::Result<Vec<Frame>> {
+        let mut frames = self.bus.recv()?;
+        frames.retain(|frame| {
+            !(frame.loopback
+                && frame.id().is_some_and(|id| id.as_raw() == self.request_id)
+                && frame.data().starts_with(self.payload_prefix))
+        });
+        Ok(frames)
+    }
+}
+
+fn engine_only_bus() -> (vbus::VirtualCan, SimCar) {
+    let (tester, car_end) = vbus::pair();
+    let ecus = sim::demo_car()
+        .into_iter()
+        .filter(|ecu| ecu.request_id == 0x7E0)
+        .collect();
+    (tester, SimCar::start(car_end, ecus).unwrap())
+}
+
+fn cluster_probe_without_echo(bus: vbus::VirtualCan) -> DropRequestEcho {
+    DropRequestEcho {
+        bus,
+        request_id: CLUSTER,
+        payload_prefix: &[0x02, 0x3E, 0x00],
+    }
+}
+
+#[tokio::test]
+async fn selected_module_distinguishes_unconfirmed_transmit_from_silence() {
+    for (drop_echo, outcome, read, reason) in [
+        (
+            false,
+            "no_response",
+            "unreachable",
+            "no answer to the probe",
+        ),
+        (
+            true,
+            "failed",
+            "incomplete",
+            "transmit confirmation timed out",
+        ),
+    ] {
+        let (bus, _car) = engine_only_bus();
+        let options = scan_options(false);
+        let result = if drop_echo {
+            super::read_module(cluster_probe_without_echo(bus), &options, "17").await
+        } else {
+            super::read_module(bus, &options, "17").await
+        };
+
+        for json in [false, true] {
+            let mut output = Vec::new();
+            let status =
+                super::write_module_result(&mut output, &result, result.success(), json).unwrap();
+            let output = String::from_utf8(output).unwrap();
+            assert_eq!(status, ExitCode::FAILURE, "{output}");
+            if json {
+                let report = report(&output);
+                assert_eq!(report["outcome"], outcome);
+                assert_eq!(report["controller"]["read"], read);
+                assert_eq!(report["controller"]["faults"]["state"], "unknown");
+                assert!(report["reasons"][0].as_str().unwrap().contains(reason));
+            } else {
+                assert!(output.contains(reason), "{output}");
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn unconfirmed_probe_fails_whole_scan_even_when_engine_responds() {
+    for json in [false, true] {
+        let (bus, _car) = engine_only_bus();
+        let (status, output) = run(cluster_probe_without_echo(bus), json).await;
+
+        assert_eq!(status, ExitCode::FAILURE, "{output}");
+        if json {
+            let report = report(&output);
+            assert_eq!(report["complete"], false);
+            let cluster = controller(&report, "17");
+            assert_eq!(cluster["read"], "incomplete");
+            assert_eq!(cluster["faults"]["state"], "unknown");
+            assert_eq!(controller(&report, "01")["read"], "responded");
+            assert!(warnings(&report).iter().any(|warning| {
+                warning.starts_with("17 Instrument cluster")
+                    && warning.contains("transmit confirmation timed out")
+            }));
+        } else {
+            assert!(output.contains("SIM906016A"), "{output}");
+            assert!(
+                output.lines().any(|line| {
+                    line.trim_start()
+                        .starts_with("17 Instrument cluster (0x714):")
+                        && line.contains("transmit confirmation timed out")
+                }),
+                "{output}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn confirmed_silent_probe_still_allows_successful_scan() {
+    let (bus, _car) = engine_only_bus();
+    let (status, output) = run(bus, true).await;
+
+    assert_eq!(status, ExitCode::SUCCESS, "{output}");
+    let report = report(&output);
+    let cluster = controller(&report, "17");
+    assert_eq!(cluster["read"], "unreachable");
+    assert_eq!(cluster["faults"]["state"], "unknown");
+    assert_eq!(controller(&report, "01")["read"], "responded");
+}
+
+fn gateway_list_without_echo(bus: vbus::VirtualCan) -> DropRequestEcho {
+    DropRequestEcho {
+        bus,
+        request_id: modules::GATEWAY_REQUEST_ID,
+        payload_prefix: &[0x03, 0x22, 0x2A, 0x26],
+    }
+}
+
+#[tokio::test]
+async fn gateway_inventory_reports_missing_transmit_confirmation() {
+    let (bus, _car) = engine_only_bus();
+    let result = super::list_modules(gateway_list_without_echo(bus), &scan_options(false)).await;
+    let mut output = Vec::new();
+    let status = super::write_module_result(&mut output, &result, result.success(), true).unwrap();
+
+    let report = report(&String::from_utf8(output).unwrap());
+    assert_eq!(status, ExitCode::FAILURE);
+    assert_eq!(report["outcome"], "unavailable");
+    assert!(
+        report["reason"]
+            .as_str()
+            .unwrap()
+            .contains("transmit confirmation timed out")
+    );
 }
