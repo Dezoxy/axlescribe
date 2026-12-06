@@ -17,6 +17,7 @@ component axleScribe.cli "ScanComponents" "How does a diagnostic request reach a
 component axleScribe.cli "ImportComponents" "How does the CLI process saved diagnostic files?" {
     include axleScribe.cli.command axleScribe.cli.importer axleScribe.cli.report axleScribe.cli.comparison
     include axleScribe.cli.blockMap axleScribe.cli.measurementLog axleScribe.cli.csvRecords
+    include axleScribe.cli.measurementRecorder
     include axleScribe.cli.profile
     autoLayout lr
 }

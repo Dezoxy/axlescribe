@@ -3,7 +3,8 @@
 The operator runs a local command and receives a text report of discovered
 modules, identification fields and diagnostic trouble codes (DTCs). The
 CLI can import, inspect or compare saved reports, replay saved measurement
-logs and start an in-process simulated car. A real vehicle, CAN adapter,
+logs, record a synthetic measurement session and start an in-process
+simulated car. A real vehicle, CAN adapter,
 desktop app, terminal UI, web app and fault clearing are roadmap items.
 
 ![Operator and current scanner](embed:SystemContext)
@@ -40,6 +41,12 @@ For measurement replay, the parser processes sections in file order and
 orders readings inside each section by each signal's own timestamp. The
 command emits the resulting report immediately. Classic map inspection and
 measurement replay share CSV record decoding and quote checks.
+
+For synthetic recording, the CLI passes a staging writer to the
+measurement recorder. The recorder writes simulated observations and
+virtual timestamps using the named replay CSV layout. The CLI then
+publishes the CSV to a new local file. Replay reads this file through
+the same parser as saved named VCDS logs. Recording uses no CAN transport.
 
 For chassis profile inspection, the parser selects matching rows from a
 local profile file and preserves their entry tokens. A profile describes

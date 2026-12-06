@@ -118,6 +118,28 @@ produces warnings and exit 1, with usable observations still printed or
 saved. Unrecognized or unreadable files produce an error on stderr.
 Incorrect usage exits 2. `--output` refuses an occupied destination.
 
+## Record a simulated measurement log
+
+```bash
+axlescribe --sim --record-log sim-session.csv
+axlescribe replay-log sim-session.csv --json
+```
+
+The recorder generates one deterministic session from synthetic
+observations. Its CSV follows the named [measurement replay format](#replay-a-saved-measurement-log)
+and labels both signals `SIM`. Each signal has its own virtual elapsed
+timestamps in seconds and a unit. One coolant sample keeps its timestamp
+with an empty value, which replay represents as JSON null. The command
+generates the session offline without starting the simulated CAN bus.
+
+Supply a new destination in an existing directory. The recorder stages
+the CSV and publishes it to that path only after the write succeeds.
+It refuses occupied destinations, including links. Exit 0 means the CSV
+was saved and stdout is empty. Output errors exit 1 with a message on
+stderr. The recorder requires `--sim` and accepts only its destination
+path, so combinations with JSON output or scan options exit 2. Add
+`--json` to `replay-log` to obtain the versioned report.
+
 ## Inspect a classic measuring-block map
 
 ```bash

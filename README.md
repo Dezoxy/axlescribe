@@ -65,6 +65,16 @@ cargo run --locked -- replay-log tests/fixtures/sim-measurement-log.csv
 Add `--json` for script output or `--output <PATH>` to save a new file.
 See the [replay format](docs/diagnostics.md#replay-a-saved-measurement-log).
 
+Record a deterministic synthetic session to a new CSV and replay it.
+
+```bash
+cargo run --locked -- --sim --record-log sim-session.csv
+cargo run --locked -- replay-log sim-session.csv --json
+```
+
+The CSV labels the signals `SIM` and includes virtual timestamps, units,
+and a timed missing sample. See [simulated recording](docs/diagnostics.md#record-a-simulated-measurement-log).
+
 Look up a chassis selector in a local scan-profile file. The inspector
 prints matching rows and their entries in file order.
 

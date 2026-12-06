@@ -5,7 +5,8 @@ reads identification and reads diagnostic trouble codes (DTCs) from an
 in-process MQB simulation. It imports English Auto-Scans into a report shared
 with the JSON output for simulation, inspects saved controllers and compares
 two saved scans. It also inspects and compares saved classic VCDS
-measuring-block maps and replays saved VCDS measurement logs. The first real-car target is
+measuring-block maps, replays saved VCDS measurement logs and records
+a synthetic measurement session. The first real-car target is
 the 2013 Audi Q3 8U on macOS. Target milestones and open design choices live in the
 [roadmap](../roadmap.md).
 
