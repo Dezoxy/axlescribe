@@ -1,0 +1,35 @@
+## Scope and current behavior
+
+The operator runs a local command and receives a text report of discovered
+modules, identification fields and diagnostic trouble codes (DTCs). The
+current application starts an in-process simulated car. A real vehicle,
+CAN adapter, desktop app, terminal UI, web app and fault clearing are
+roadmap items.
+
+![Operator and current scanner](embed:SystemContext)
+
+### How a simulated scan runs
+
+1. The CLI starts the simulated modules and gives the scan engine the
+   tester end of the virtual Controller Area Network (CAN) bus.
+2. The scanner tries the gateway installation list first. If it cannot use
+   the list, it probes its table of known addresses. It reads supported
+   fields and fault records from modules that answer.
+3. The tester protocol stack uses Unified Diagnostic Services (UDS) over
+   the ISO transport protocol (ISO-TP). Every outgoing tester frame passes
+   the frame guard before it reaches the bus. The diagram shows that request
+   direction. The virtual bus delivers replies back to the tester, and
+   the scanner decodes them into a report.
+4. The CLI prints the report and reports an outright scan failure through
+   its exit status. Missing fields or unread faults can still appear in a
+   report with a successful exit status. An unread fault list is unknown.
+
+![Diagnostic request path inside the CLI](embed:ScanComponents)
+
+### Evidence and next milestone
+
+Simulation tests exercise discovery, frame restrictions, response errors
+and CLI behavior. The simulated devices and scanner encode shared protocol
+assumptions. Confirm the Q3's gateway and module behavior against a reference
+scan or trace before treating the simulation as evidence of car coverage.
+See the [roadmap](https://github.com/Dezoxy/car-scan/blob/main/ROADMAP.md).

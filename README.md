@@ -13,6 +13,9 @@ supported yet, and nothing here has been tried on a real car.
 The [roadmap](ROADMAP.md) covers the first real-car target, macOS hardware,
 the desktop, terminal and local web interfaces, and fault clearing.
 
+The [architecture docs](docs/architecture/README.md) describe the scanner,
+the simulated CAN path, and the boundaries that protect diagnostic data.
+
 ```bash
 cargo run -- --sim
 ```
