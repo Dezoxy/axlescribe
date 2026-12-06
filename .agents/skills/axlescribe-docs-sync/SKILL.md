@@ -12,8 +12,10 @@ Adapted from the development base's `docs-sync` skill.
 2. Check `README.md` for the quick start and capability status. Check
    `docs/diagnostics.md` for allowed requests, exit statuses and source
    layout, and `docs/roadmap.md` for planned versus verified milestones.
-   For workflow changes, compare `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`
-   and `.github/workflows/ci.yml` where they cover the same behavior.
+   For workflow changes, compare `AGENTS.md`, `CONTRIBUTING.md`,
+   `.github/workflows/ci.yml` and the relevant project skills or agent
+   roles. For an architecture change, check the relevant model views and
+   decision records under `docs/architecture/`.
 3. Trace each affected claim to its owning code, test, configuration or
    recorded verification. Check changed relative links. Review any change
    requiring owner approval with the parent chat before editing it. Fix the

@@ -14,9 +14,10 @@ fix, because some changes need the owner's decision before any code.
 - **A new or updated crate.** Say in one line why it is needed.
 - **A hardware adapter.** None is supported yet. The first one changes
   what "it works" means here, so it is designed in the open first.
-- **A change to `.claude/`, `CLAUDE.md` or `.github/`.** The hooks run on
-  the maintainer's machine and the harness is a copy from elsewhere, so
-  it starts as an issue.
+- **Changes to agent instructions, skills, roles or GitHub workflows.**
+  Start with an issue for changes to `AGENTS.md`, `.agents/`, `.codex/`
+  or `.github/`. These files control how contributors and agents verify
+  and deliver changes.
 
 ## Rules a change must keep
 
@@ -69,12 +70,5 @@ By contributing you agree that your contribution is licensed under the
 
 ## Working with an AI agent
 
-For Codex, [AGENTS.md](AGENTS.md) gives the project instructions. The
-project skills are under `.agents/skills/` and the optional custom agents
-are under `.codex/agents/`.
-
-[CLAUDE.md](CLAUDE.md) is the instruction file agent sessions read here,
-and `.claude/` holds the hooks, agents and rules they run with. Opening
-the repository in Claude Code runs the hooks in `.claude/hooks/` on every
-Bash and Edit call; CLAUDE.md says what they need and where they keep
-state. The same rules apply to a change whoever, or whatever, wrote it.
+[AGENTS.md](AGENTS.md) defines the project boundaries and worker handoff.
+Codex uses the [project skills](.agents/skills/) and [agent roles](.codex/agents/).
