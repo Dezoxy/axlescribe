@@ -59,10 +59,12 @@
       "groupName": "crates"
     },
     {
-      "description": "One pull request for the compiler and the secret scanner that CI pins. A new compiler brings new lints: expect the lint gate to need fixes.",
+      "description": "One pull request for the compiler, secret scanner, coverage tool and workflow linter that CI pins. A new compiler brings new lints: expect the lint gate to need fixes.",
       "matchPackageNames": [
         "rust-lang/rust",
-        "gitleaks/gitleaks"
+        "gitleaks/gitleaks",
+        "taiki-e/cargo-llvm-cov",
+        "rhysd/actionlint"
       ],
       "groupName": "tooling"
     }

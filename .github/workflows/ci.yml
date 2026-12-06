@@ -1,9 +1,8 @@
 name: CI
 
-# Each job name is a required status check on the default branch (the
-# `protect-main` ruleset); rename a job and the ruleset entry in the same
-# change. There are no path filters: a required check that a filter skips
-# never reports, and GitHub then blocks the pull request waiting for it.
+# The `protect-main` ruleset identifies required checks by job name.
+# Rename those jobs and their ruleset entries together. There are no path
+# filters: a required check that skips a PR never reports.
 #
 # `rust` runs the three gates of CLAUDE.md with a pinned compiler, so a
 # failure here is one a laptop on the same version shows too. A newer
@@ -19,6 +18,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # renovate: datasource=github-releases depName=rust-lang/rust
+  RUST_VERSION: "1.100.0"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   # A newer push replaces a pull request's run; a run on main finishes.
@@ -29,9 +32,6 @@ jobs:
     name: rust
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    env:
-      # renovate: datasource=github-releases depName=rust-lang/rust
-      RUST_VERSION: "1.100.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -49,6 +49,77 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Tests
         run: cargo test --locked
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      # renovate: datasource=github-releases depName=taiki-e/cargo-llvm-cov extractVersion=^v(?<version>.+)$
+      CARGO_LLVM_COV_VERSION: "0.9.3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain and LLVM tools
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component llvm-tools-preview
+          rustup default "$RUST_VERSION"
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+        with:
+          tool: cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }}
+          fallback: none
+      - name: Run instrumented tests and generate LCOV
+        run: cargo llvm-cov --locked --lcov --output-path lcov.info
+      # Upload before enforcing the floor so a coverage regression can be inspected.
+      - name: Upload LCOV
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-coverage
+          path: lcov.info
+          if-no-files-found: error
+      - name: Report coverage and enforce the line threshold
+        shell: bash
+        run: |
+          {
+            echo '## Rust source coverage (minimum 90% of lines)'
+            echo
+            echo '```text'
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          cargo llvm-cov report --summary-only --fail-under-lines 90 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+  macos-tests:
+    name: macOS tests
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+      - name: Tests
+        run: cargo +"$RUST_VERSION" test --locked
+
+  workflow-lint:
+    name: workflow lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      # renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.+)$
+      ACTIONLINT_VERSION: "1.7.12"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Lint GitHub Actions workflows
+        # Pin the Go module version and verify it through the public checksum database.
+        run: GOSUMDB=sum.golang.org go run "github.com/rhysd/actionlint/cmd/actionlint@v${ACTIONLINT_VERSION}"
 
   secrets:
     name: secret scan
