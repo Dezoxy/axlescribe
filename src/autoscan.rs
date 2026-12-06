@@ -43,7 +43,8 @@ fn decode(bytes: &[u8]) -> Result<Cow<'_, str>, &'static str> {
     Ok(text)
 }
 
-fn address(s: &str) -> Option<String> {
+/// Normalize a two- or four-digit hexadecimal controller address.
+pub fn normalize_address(s: &str) -> Option<String> {
     (matches!(s.len(), 2 | 4) && s.bytes().all(|b| b.is_ascii_hexdigit()))
         .then(|| s.to_ascii_uppercase())
 }
@@ -223,15 +224,15 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
             scan = true;
             report
                 .planned_addresses
-                .extend(list.split_whitespace().filter_map(address));
+                .extend(list.split_whitespace().filter_map(normalize_address));
             while let Some(next) = lines.next_if(|l| {
                 !l.trim().is_empty()
                     && l.starts_with(char::is_whitespace)
-                    && l.split_whitespace().all(|v| address(v).is_some())
+                    && l.split_whitespace().all(|v| normalize_address(v).is_some())
             }) {
                 report
                     .planned_addresses
-                    .extend(next.split_whitespace().filter_map(address));
+                    .extend(next.split_whitespace().filter_map(normalize_address));
             }
         } else if s.contains("Function not supported by the gateway") {
             scan = true;
@@ -244,7 +245,7 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
             scan = true;
             let Some((code, header)) = v
                 .split_once(':')
-                .and_then(|(raw, h)| Some((address(raw.trim())?, h)))
+                .and_then(|(raw, h)| Some((normalize_address(raw.trim())?, h)))
             else {
                 report.warnings.push("Malformed controller heading".into());
                 continue;
@@ -285,7 +286,7 @@ pub fn parse(bytes: &[u8]) -> Result<DiagnosticReport, &'static str> {
             }
         } else if let Some((target, status)) = s.split_once("-- Status:")
             && let Some((raw, name)) = target.split_once('-')
-            && let Some(code) = address(raw)
+            && let Some(code) = normalize_address(raw)
         {
             let c = controllers.entry(code.clone()).or_default();
             c.address = Some(code);

@@ -91,29 +91,25 @@ reply, remains unverified.
 The owner selected one Cargo package with a Rust library and a thin CLI.
 The file importer and simulated scan engine are independent sources. Both
 can supply a versioned diagnostic report to future desktop and web views.
-The CLI reads one saved file for import or two for comparison. It keeps
-the reports in memory and prints text or JSON with available identifiers.
+The CLI reads one saved file for import or inspection and two for
+comparison. It keeps the reports in memory and prints text or JSON with
+available identifiers.
 
 | Stage | Result and next evidence |
 | --- | --- |
 | Saved report import | Implemented in the CLI. Read English UTF-8 or Windows-1252 reports, preserve unread results, fault status and freeze frames, and expose schema version 1. See the [CLI contract](diagnostics.md#saved-auto-scan-import). |
 | Compare reports | Implemented in the CLI. Match vehicle and controller identity, compare gateway and fault status, and preserve unknown results. See the [comparison contract](diagnostics.md#compare-saved-scans). |
-| Inspect saved controllers | Planned next for the offline CLI. Use `axlescribe inspect <FILE>` to list controllers and `axlescribe inspect <FILE> <ADDRESS>` to show one controller's details. |
+| Inspect saved controllers | Implemented in the offline CLI. List observations or show the available details for one address, with distinct results for planned-only and absent controllers. See the [inspection contract](diagnostics.md#inspect-saved-controllers). |
 | Live transport | Whether the installed pack offers a supported live-read interface remains open under milestone 2a. Milestone 2b verifies frame control and transmit outcomes for the selected integration on an approved bench. |
 | Desktop and web | Reuse the Rust report and comparison logic. Pick UI frameworks at the corresponding milestones. |
-
-Controller inspection must distinguish a requested address that appears only
-in the scan plan from one absent from the file. Both outcomes must be distinct
-in text and JSON and exit with status 1. A gateway-only entry shows unread
-faults. When the requested controller has an observation in an incomplete
-file, return the available evidence and source warnings with exit status 1.
 
 ## Proposed implementation order
 
 1. **CLI first.** The CLI runs a simulated scan, imports a saved Badrax
-   report and compares two saved scans locally. An interrupted scan
-   preserves unknown fault results. The live milestones use the CLI for
-   approved HEX-V2 bench checks and the first read-only Q3 scan.
+   report, inspects saved controllers and compares two saved scans locally.
+   An interrupted scan preserves unknown fault results. The live milestones
+   use the CLI for approved HEX-V2 bench checks and the first read-only Q3
+   scan.
 2. **Mac desktop UI next.** Add a file picker, controller and fault details,
    and a side-by-side comparison using the same Rust report data. The
    desktop workflow can start with saved files while hardware work continues.

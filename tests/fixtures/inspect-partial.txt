@@ -1,0 +1,14 @@
+VCDS Version: 24.7.1
+Scan: 0A 000A 000B
+
+Address 0A: SIM Short
+No fault code found.
+
+Address 000A: SIM Long
+No fault code found.
+
+Address 17: SIM Instruments
+No fault code found.
+
+Address 17: SIM Duplicate Instruments
+No fault code found.

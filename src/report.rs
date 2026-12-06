@@ -147,8 +147,81 @@ impl DiagnosticReport {
     }
 }
 
-impl fmt::Display for DiagnosticReport {
+impl ReadState {
+    pub(crate) fn label(&self) -> &'static str {
+        match self {
+            Self::ListedOnly => "gateway entry only",
+            Self::Responded => "responded",
+            Self::Unreachable => "unreachable",
+            Self::Incomplete => "incomplete",
+        }
+    }
+}
+
+impl fmt::Display for Controller {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(
+            f,
+            "{} {}",
+            self.address.as_deref().unwrap_or("??"),
+            self.name
+        )?;
+        if let Some(status) = &self.gateway_status {
+            writeln!(f, "  Gateway: {status}")?;
+        }
+        writeln!(f, "  Controller: {}", self.read.label())?;
+        for (field, value) in [
+            ("Part number", &self.identification.part_number),
+            ("Hardware", &self.identification.hardware_number),
+            ("Component", &self.identification.system_name),
+            ("Dataset", &self.identification.odx_name),
+            ("Serial", &self.serial_number),
+        ] {
+            if let Some(value) = value {
+                writeln!(f, "  {field}: {value}")?;
+            }
+        }
+        let faults = match &self.faults {
+            FaultRead::Unknown => {
+                writeln!(f, "  Faults: unread")?;
+                return Ok(());
+            }
+            FaultRead::Read(v) if v.is_empty() => {
+                writeln!(f, "  Faults: none reported")?;
+                return Ok(());
+            }
+            FaultRead::Read(v) => v,
+            FaultRead::Partial(v) => {
+                writeln!(f, "  Fault list incomplete")?;
+                v
+            }
+        };
+        for fault in faults {
+            writeln!(
+                f,
+                "  {} {}",
+                fault.code,
+                fault.description.as_deref().unwrap_or("")
+            )?;
+            for detail in &fault.details {
+                writeln!(f, "    {detail}")?;
+            }
+            if let Some(status) = &fault.status {
+                writeln!(f, "    Status: {status}")?;
+            }
+            for frame in &fault.freeze_frames {
+                writeln!(f, "    Freeze frame")?;
+                for field in frame {
+                    writeln!(f, "      {}: {}", field.name, field.value)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl DiagnosticReport {
+    pub(crate) fn write_status(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let source = match self.source {
             Source::VcdsAutoScan => "VCDS Auto-Scan (saved file)",
             Source::Simulation => "AxleScribe simulation",
@@ -163,6 +236,33 @@ impl fmt::Display for DiagnosticReport {
                 "incomplete"
             }
         )?;
+        Ok(())
+    }
+
+    pub(crate) fn write_identifiers(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (label, value) in [
+            ("VIN", &self.vin),
+            ("License plate", &self.license_plate),
+            ("Chassis", &self.chassis),
+        ] {
+            if let Some(value) = value {
+                writeln!(f, "{label}: {value}")?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn write_warnings(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for warning in &self.warnings {
+            writeln!(f, "Warning: {warning}")?;
+        }
+        Ok(())
+    }
+}
+
+impl fmt::Display for DiagnosticReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.write_status(f)?;
         if matches!(self.source, Source::VcdsAutoScan) {
             let listed = self
                 .controllers
@@ -179,80 +279,13 @@ impl fmt::Display for DiagnosticReport {
                 "Gateway entries: {listed}; controller sections: {detailed}"
             )?;
         }
-        for (label, value) in [
-            ("VIN", &self.vin),
-            ("License plate", &self.license_plate),
-            ("Chassis", &self.chassis),
-        ] {
-            if let Some(value) = value {
-                writeln!(f, "{label}: {value}")?;
-            }
-        }
+        self.write_identifiers(f)?;
         if !self.planned_addresses.is_empty() {
             writeln!(f, "Scan list: {}", self.planned_addresses.join(" "))?;
         }
-        for c in &self.controllers {
-            writeln!(f, "\n{} {}", c.address.as_deref().unwrap_or("??"), c.name)?;
-            if let Some(status) = &c.gateway_status {
-                writeln!(f, "  Gateway: {status}")?;
-            }
-            let state = match c.read {
-                ReadState::ListedOnly => "gateway entry only",
-                ReadState::Responded => "responded",
-                ReadState::Unreachable => "unreachable",
-                ReadState::Incomplete => "incomplete",
-            };
-            writeln!(f, "  Controller: {state}")?;
-            for (field, value) in [
-                ("Part number", &c.identification.part_number),
-                ("Hardware", &c.identification.hardware_number),
-                ("Component", &c.identification.system_name),
-                ("Dataset", &c.identification.odx_name),
-                ("Serial", &c.serial_number),
-            ] {
-                if let Some(value) = value {
-                    writeln!(f, "  {field}: {value}")?;
-                }
-            }
-            let faults = match &c.faults {
-                FaultRead::Unknown => {
-                    writeln!(f, "  Faults: unread")?;
-                    continue;
-                }
-                FaultRead::Read(v) if v.is_empty() => {
-                    writeln!(f, "  Faults: none reported")?;
-                    continue;
-                }
-                FaultRead::Read(v) => v,
-                FaultRead::Partial(v) => {
-                    writeln!(f, "  Fault list incomplete")?;
-                    v
-                }
-            };
-            for fault in faults {
-                writeln!(
-                    f,
-                    "  {} {}",
-                    fault.code,
-                    fault.description.as_deref().unwrap_or("")
-                )?;
-                for detail in &fault.details {
-                    writeln!(f, "    {detail}")?;
-                }
-                if let Some(status) = &fault.status {
-                    writeln!(f, "    Status: {status}")?;
-                }
-                for frame in &fault.freeze_frames {
-                    writeln!(f, "    Freeze frame")?;
-                    for field in frame {
-                        writeln!(f, "      {}: {}", field.name, field.value)?;
-                    }
-                }
-            }
+        for controller in &self.controllers {
+            write!(f, "\n{controller}")?;
         }
-        for warning in &self.warnings {
-            writeln!(f, "Warning: {warning}")?;
-        }
-        Ok(())
+        self.write_warnings(f)
     }
 }

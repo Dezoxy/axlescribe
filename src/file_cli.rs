@@ -1,5 +1,5 @@
 //! File and output boundaries for the offline file commands.
-use axlescribe::{autoscan, compare::compare, report::DiagnosticReport};
+use axlescribe::{autoscan, compare::compare, inspect::inspect, report::DiagnosticReport};
 use std::{
     ffi::OsString,
     fs::File,
@@ -48,11 +48,22 @@ fn execute(paths: &[&Path], json: bool) -> Result<bool, Box<dyn std::error::Erro
     }
 }
 
+fn execute_inspect(
+    path: &Path,
+    address: Option<&str>,
+    json: bool,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = load(path)?;
+    let result = inspect(&report, address);
+    emit(&result, json)?;
+    Ok(result.success())
+}
+
 pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
-    let (count, operands) = if mode == "compare" {
-        (2, "<BEFORE> <AFTER>")
-    } else {
-        (1, "<FILE>")
+    let (min, max, operands) = match mode {
+        "compare" => (2, 2, "<BEFORE> <AFTER>"),
+        "inspect" => (1, 2, "<FILE> [<ADDRESS>]"),
+        _ => (1, 1, "<FILE>"),
     };
     let mut paths = Vec::new();
     let mut json = false;
@@ -70,17 +81,34 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
             println!("{}", super::USAGE);
             return ExitCode::SUCCESS;
         }
-        if (!positional && arg.to_string_lossy().starts_with('-')) || paths.len() == count {
+        if (!positional && arg.to_string_lossy().starts_with('-')) || paths.len() == max {
             eprintln!("Usage: axlescribe {mode} [--json] {operands}");
             return ExitCode::from(2);
         }
         paths.push(Path::new(arg));
     }
-    if paths.len() != count {
+    if paths.len() < min {
         eprintln!("Usage: axlescribe {mode} [--json] {operands}");
         return ExitCode::from(2);
     }
-    match execute(&paths, json) {
+    let result = if mode == "inspect" {
+        let address = match paths.get(1) {
+            Some(arg) => match arg.to_str().and_then(autoscan::normalize_address) {
+                Some(address) => Some(address),
+                None => {
+                    eprintln!(
+                        "axlescribe: inspect: address must be two or four hexadecimal digits"
+                    );
+                    return ExitCode::from(2);
+                }
+            },
+            None => None,
+        };
+        execute_inspect(paths[0], address.as_deref(), json)
+    } else {
+        execute(&paths, json)
+    };
+    match result {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(e) => {
