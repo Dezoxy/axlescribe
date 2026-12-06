@@ -47,7 +47,7 @@ can be reviewed against the Rust code and its tests.
 fragments from [model/](model/), documentation sections from
 [overview/](overview/), and decisions from [decisions/](decisions/).
 The model covers the simulated scan and offline import, inspection,
-comparison and replay.
+comparison, replay and chassis profile inspection.
 
 To validate from the repository root, use the same Structurizr image version
 as `development-base`. The container reads the architecture directory and
@@ -89,6 +89,8 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 report formatting within the CLI. Measuring-block maps and measurement logs
 share a CSV record reader, and each has a report that uses the local
 command and export path.
+Chassis profile inspection reads rows from a caller-selected local file
+and uses the same output path.
 The import path is documented in the [diagnostic reference](../diagnostics.md#saved-auto-scan-import).
 
 ## Decision records

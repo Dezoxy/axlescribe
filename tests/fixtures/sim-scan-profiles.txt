@@ -1,0 +1,6 @@
+; SIM scan profiles
+
+8U, SIM Mixed, 00, 01, 0a
+  ; SIM source order matters
+8u, SIM Duplicate, 19, 00, 0B, 19
+S2, SIM Lone zero, 00

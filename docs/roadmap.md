@@ -61,9 +61,10 @@ lookup for the synthetic engine.
 
 ### Next offline work
 
-The owner selected **saved measurement-log import and replay first**, then
-**Q3 profile inspection**. Both use local files and can proceed while
-live HEX-V2 work waits for evidence.
+The owner's first two offline priorities have shipped in sequence:
+[saved measurement-log replay](diagnostics.md#replay-a-saved-measurement-log)
+and [standalone Q3 profile inspection](diagnostics.md#inspect-a-scan-profile).
+Both operate on local files.
 
 - **Measurement logs (steps 31 and 33).** Six local VCDS CSV exports
   contain seven recording sections, 1,637 sample rows and 17,890 readings
@@ -82,9 +83,10 @@ live HEX-V2 work waits for evidence.
   the factory row until its meaning is verified. The manual profile has
   27 explicit candidate addresses and its recorded run produced 13
   detailed sections. A separate auto-detect run listed 22 gateway
-  entries and identified all 20 queried controllers. Show the profile
-  and run behind each observation. The [Q3 inventory](q3-coverage.md#scan-outcomes-to-exercise)
-  records these runs.
+  entries and identified all 20 queried controllers. The inspector
+  reports the matching profile rows. The
+  [Q3 inventory](q3-coverage.md#scan-outcomes-to-exercise) records the
+  separate run observations.
 
 The same local logs folder contains two chart PDFs with time axes and
 sensor labels, useful as examples for the planned graphs. Three saved
@@ -93,9 +95,7 @@ controller report includes a voltage reading. These snapshots exercise
 saved diagnostic detail at step 25. For replay, use the CSV timestamps.
 
 Step 30 covers saved classic block maps. Its inspection and export
-command has shipped, and comparing two maps remains open. Saved
-[measurement-log replay](diagnostics.md#replay-a-saved-measurement-log)
-is available. Q3 profile inspection is the next selected offline increment.
+command has shipped, and comparing two maps remains open.
 
 **Next evidence needed (step 14).** The owner has no existing reference or
 capture for this gateway variant that establishes its installation-list

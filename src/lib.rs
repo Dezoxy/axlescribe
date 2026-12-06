@@ -20,6 +20,7 @@ pub mod ident;
 pub mod inspect;
 pub mod measurement_log;
 pub mod modules;
+pub mod profile;
 pub mod report;
 pub mod scan;
 pub mod sim;

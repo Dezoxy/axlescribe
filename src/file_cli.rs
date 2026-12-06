@@ -1,6 +1,6 @@
 //! File and output boundaries for the offline file commands.
 use axlescribe::{
-    autoscan, block_map, compare::compare, inspect::inspect, measurement_log,
+    autoscan, block_map, compare::compare, inspect::inspect, measurement_log, profile,
     report::DiagnosticReport, workshop_html,
 };
 #[cfg(unix)]
@@ -170,6 +170,17 @@ fn execute_replay_log(
     Ok(report.complete)
 }
 
+fn execute_inspect_profile(
+    path: &Path,
+    selector: &str,
+    json: bool,
+    output: Option<&Path>,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let report = profile::inspect(&load_bytes(path)?, selector)?;
+    emit(&report, json, output)?;
+    Ok(report.success())
+}
+
 fn execute_preview(
     path: &Path,
     output: &Path,
@@ -192,6 +203,7 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
     let (min, max, operands) = match mode {
         "compare" => (2, 2, "<BEFORE> <AFTER>"),
         "inspect" => (1, 2, "<FILE> [<ADDRESS>]"),
+        "inspect-profile" => (2, 2, "<FILE> <CODE>"),
         _ => (1, 1, "<FILE>"),
     };
     let mut paths = Vec::new();
@@ -264,6 +276,12 @@ pub fn run(mode: &str, args: &[OsString]) -> ExitCode {
         execute_inspect(paths[0], address.as_deref(), json, output)
     } else if mode == "inspect-block-map" {
         execute_inspect_block_map(paths[0], json, output)
+    } else if mode == "inspect-profile" {
+        let Some(selector) = paths[1].to_str().and_then(profile::normalize_selector) else {
+            eprintln!("axlescribe: inspect-profile: expected a valid chassis profile code");
+            return usage_error();
+        };
+        execute_inspect_profile(paths[0], &selector, json, output)
     } else if mode == "replay-log" {
         execute_replay_log(paths[0], json, output)
     } else {
