@@ -23,6 +23,28 @@ still need verification. [Platform background][q3-platform] ·
 | **4. Deliver the interfaces** | The desktop app, terminal UI and local web app each use the same Rust scan engine and report. Start in simulation, then validate each interface against the supported read-only workflow. |
 | **5. Validate and release bulk clearing** | After the owner approves a separate clearing design, test the operation against simulation and a bench before any approved trial on the parked Q3. The operator can select multiple eligible modules and see the outcome for each one. |
 
+## Feature decisions
+
+The owner selected the following scope on 6 December 2026. The
+[feature decision record](vcds-features.md#owner-decisions) includes all
+22 answers and the [desktop VCDS inventory](vcds-features.md#desktop-vcds-inventory)
+links each feature family to Ross-Tech's documentation.
+
+| Work area | Planned scope |
+| --- | --- |
+| Offline reports (start with milestone 2a) | Open Badrax exports, save, copy, print and compare scans locally. Support workshop identity and branded reports. A comparison keeps unread controllers distinct from fault-free ones. |
+| Read-only diagnostics (build on milestones 2b and 3) | Select an installed module or enter its address. Show advanced identification, DTC descriptions, status, freeze frames and supported codes. Add generic OBD-II readings and readiness. Read service intervals and export controller channel maps. |
+| Measurements and logging | Support named values, measuring blocks and legacy single readings. Record CSV, graph measurements, display gauges, replay logs and enable high-rate sampling where supported. |
+| Workshop operations | Plan service-reminder resets, adaptation edits and restore, short and long coding with a helper, subsystem coding, later gateway-list editing, selected guided calibrations and actuator tests, and later transport mode. Keep ordinary scans behind the existing read-only guard. Scope and validate each write-capable operation separately. |
+| Specialist tools and compatibility | Track MOST optical-bus diagnostics, battery history, EDC15/16 mileage and the legacy TDI timing graph by compatible controller. After the Q3, prioritize K-line, dual-ECU, Crafter/LT3 and DoIP/HEX-NET coverage using vehicle evidence. |
+| Adapter and app tools | Provide connection testing, available voltage and version details, local debug export, benchmarking, expert protocol timing controls, local preferences and app update checks. |
+
+**Excluded features** are acceleration timing, generic OBD-II emissions-code
+clearing and guided readiness procedures. Milestone 5 still covers clearing faults on
+selected VW modules. Show protected-function restrictions and hand off to an
+authorized tool. Vendor firmware, registration and licensing stay with the
+vendor utilities.
+
 ## Evidence from the sibling VCDS project
 
 The [Q3 coverage inventory](q3-coverage.md) matches the saved scan to the
