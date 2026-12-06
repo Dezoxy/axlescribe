@@ -10,12 +10,6 @@ stored faults. It never writes to a module.
 **Status: it runs against a simulated car only.** No hardware adapter is
 supported yet, and nothing here has been tried on a real car.
 
-The [roadmap](ROADMAP.md) covers the first real-car target, macOS hardware,
-the desktop, terminal and local web interfaces, and fault clearing.
-
-The [architecture docs](docs/architecture/README.md) describe the scanner,
-the simulated CAN path, and the boundaries that protect diagnostic data.
-
 ```bash
 cargo run -- --sim
 ```
@@ -62,70 +56,16 @@ No answer from:
 | JSON output | Not started |
 | Coding, adaptation, clearing faults, anything that writes | Out of scope |
 
-## How it works
+## Documentation
 
-The car's diagnostic port ends at a gateway module, which passes requests
-on to the other modules. A request is a few bytes of UDS (ISO 14229),
-carried in ISO-TP (ISO 15765-2), which splits longer messages over several
-CAN frames. Both layers come from the
-[`automotive`](https://crates.io/crates/automotive) crate; this project
-adds what is specific to Volkswagen and the scan itself.
+See the [docs index](docs/README.md) for the full reading list.
 
-| File | What it holds |
-|---|---|
-| `src/main.rs` | The command line: flags and exit status |
-| `src/lib.rs` | The list of modules below |
-| `src/scan.rs` | The scan and the text report |
-| `src/guard.rs` | The read-only guard: the only frames the scan may transmit |
-| `src/modules.rs` | Which CAN identifier each module listens and answers on |
-| `src/ident.rs` | The identification data a module is asked for |
-| `src/dtc.rs` | Fault records and their status flags |
-| `src/sim.rs` | The simulated modules |
-| `src/vbus.rs` | An in-process CAN bus that connects the scan to the simulation |
-| `tests/sim_scan.rs` | End-to-end tests: the real scan against the simulated car |
-| `tests/readonly.rs` | Records every frame a scan transmits and checks each is a read |
-| `tests/misbehaving.rs` | Modules that refuse, answer badly or go quiet |
-| `tests/cli.rs` | The built binary: flags, output streams and exit status |
-
-The module addresses and data identifiers come from public sources
-(open-source tools and published traces), not from a car of ours. Treat
-them as a starting table until a real scan confirms them.
-
-## What a scan sends
-
-| Request | When |
-|---|---|
-| TesterPresent (`3E 00`) | Once per address, to learn whether a module is there |
-| ReadDataByIdentifier (`22`) | For identification, and the gateway's installation list |
-| ReadDTCInformation (`19 02`) | Per module that answered, for its stored faults; asked again once the extended session is open |
-| DiagnosticSessionControl (`10 03`) | Only with `--extended-session`, and only on a module that refuses a read without it |
-| ISO-TP flow control (`30 00 00`) | After the first frame of an answer longer than one frame, so the module sends the rest |
-
-The extended session is workshop mode. Some modules reduce function in it,
-so it is off by default and must never be used on a moving car.
-
-This table is enforced, not only described: every frame of a scan passes
-`src/guard.rs`, which refuses anything else and stops the scan. A module
-is addressed one at a time; nothing is sent to a broadcast address.
-
-## Reading the report
-
-| Section | Meaning |
-|---|---|
-| A module with its fields | It answered. A missing field was refused or is empty |
-| `incomplete` | Reading stopped at that identifier; later ones were not asked |
-| `faults not read (...)` | The fault list is unknown, which is not the same as "none" |
-| `No answer from` | Asked, no answer in time: not fitted, or not reachable by this tool |
-| `Answered at first, then nothing usable` | The module is there and the scan of it failed |
-
-The word in brackets after a fault (`active`, `stored`, `pending`, `info`)
-comes from a simple provisional rule in `src/dtc.rs`; the status byte
-beside it is what the module said.
-
-The exit status is 0 when at least one module answered and none failed
-outright, 1 when nothing answered or a module answered the probe and then
-gave nothing usable, and 2 for a usage error. Exit 0 does not mean every
-field or fault list was read: look for `incomplete` and `faults not read`.
+- [Diagnostic reference](docs/diagnostics.md) covers what the scan sends,
+  how to read the report and where the scanner is implemented.
+- [Architecture](docs/architecture/README.md) covers the current scanner,
+  simulated CAN path and diagnostic data boundaries.
+- [Roadmap](docs/roadmap.md) covers the first real-car target, macOS hardware,
+  the desktop, terminal and local web interfaces, and fault clearing.
 
 ## Safety and disclaimer
 

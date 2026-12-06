@@ -42,4 +42,4 @@ allowlist. Assert the set of transmitted frames independently in tests.
 
 [scan]: https://github.com/Dezoxy/car-scan/blob/main/src/scan.rs
 [readonly]: https://github.com/Dezoxy/car-scan/blob/main/tests/readonly.rs
-[roadmap]: https://github.com/Dezoxy/car-scan/blob/main/ROADMAP.md
+[roadmap]: https://github.com/Dezoxy/car-scan/blob/main/docs/roadmap.md

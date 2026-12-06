@@ -26,4 +26,4 @@ real-car report may contain a VIN or other diagnostic data. C-02 covers the
 boundary between private captures and public project artifacts. Phone access
 and any network exposure remain decisions for the local web app milestone.
 
-[requests]: https://github.com/Dezoxy/car-scan/blob/main/README.md#what-a-scan-sends
+[requests]: https://github.com/Dezoxy/car-scan/blob/main/docs/diagnostics.md#what-a-scan-sends
