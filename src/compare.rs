@@ -1,6 +1,8 @@
 //! Compare two imported Auto-Scans in the caller's before/after order.
 
-use crate::report::{Controller, DiagnosticReport, Fault, FaultRead, ReadState, Source};
+use crate::report::{
+    Controller, DiagnosticReport, Fault, FaultRead, ReadState, SavedSubsystem, Source,
+};
 use serde::Serialize;
 use std::{collections::BTreeMap, fmt};
 
@@ -23,11 +25,20 @@ pub struct ControllerComparison<'a> {
     pub gateway_status_changed: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coding_change: Option<CodingChange<'a>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub subsystem_coding_changes: Vec<SubsystemCodingChange<'a>>,
     pub faults: FaultComparison<'a>,
 }
 
 #[derive(Serialize)]
 pub struct CodingChange<'a> {
+    pub before: &'a str,
+    pub after: &'a str,
+}
+
+#[derive(Serialize)]
+pub struct SubsystemCodingChange<'a> {
+    pub number: &'a str,
     pub before: &'a str,
     pub after: &'a str,
 }
@@ -130,18 +141,86 @@ fn differs(a: Option<&str>, b: Option<&str>) -> bool {
         .is_some_and(|(x, y)| !x.eq_ignore_ascii_case(y))
 }
 
-fn printed_coding(controller: &Controller) -> Option<&str> {
+fn printed_coding(value: Option<&str>) -> Option<&str> {
+    value.filter(|value| {
+        value.bytes().any(|b| b.is_ascii_alphanumeric())
+            && !["N/A", "UNKNOWN", "NONE"]
+                .iter()
+                .any(|placeholder| value.eq_ignore_ascii_case(placeholder))
+    })
+}
+
+fn controller_coding(controller: &Controller) -> Option<&str> {
+    printed_coding(controller.saved_identification.as_ref()?.coding.as_deref())
+}
+
+fn subsystems(controller: &Controller) -> &[SavedSubsystem] {
     controller
         .saved_identification
-        .as_ref()?
-        .coding
-        .as_deref()
-        .filter(|value| {
-            value.bytes().any(|b| b.is_ascii_alphanumeric())
-                && !["N/A", "UNKNOWN", "NONE"]
-                    .iter()
-                    .any(|placeholder| value.eq_ignore_ascii_case(placeholder))
+        .as_ref()
+        .map_or(&[], |saved| saved.subsystems.as_slice())
+}
+
+fn unique_subsystems(subsystems: &[SavedSubsystem]) -> BTreeMap<&str, Option<&SavedSubsystem>> {
+    // Keep repeated numbers in the index as ambiguous, even if only one has coding.
+    let mut by_number = BTreeMap::new();
+    for subsystem in subsystems {
+        by_number
+            .entry(subsystem.number.as_str())
+            .and_modify(|entry| *entry = None)
+            .or_insert(Some(subsystem));
+    }
+    by_number
+}
+
+fn same_subsystem(before: &SavedSubsystem, after: &SavedSubsystem) -> bool {
+    let mut matched = false;
+    for (a, b) in [
+        (&before.part_number, &after.part_number),
+        (&before.hardware_number, &after.hardware_number),
+        (&before.serial_number, &after.serial_number),
+    ] {
+        if let Some((a, b)) = known(a.as_deref()).zip(known(b.as_deref())) {
+            if !a.eq_ignore_ascii_case(b) {
+                return false;
+            }
+            matched = true;
+        }
+    }
+    matched
+}
+
+fn compare_subsystem_coding<'a>(
+    before: &'a Controller,
+    after: &'a Controller,
+) -> Vec<SubsystemCodingChange<'a>> {
+    let before = subsystems(before);
+    let after = subsystems(after);
+    if before.is_empty() || after.is_empty() {
+        return Vec::new();
+    }
+    let before_by_number = unique_subsystems(before);
+    let after_by_number = unique_subsystems(after);
+    before
+        .iter()
+        .filter_map(|old| {
+            let number = old.number.as_str();
+            if !matches!(before_by_number.get(number), Some(Some(_))) {
+                return None;
+            }
+            let new = after_by_number.get(number).copied().flatten()?;
+            if !same_subsystem(old, new) {
+                return None;
+            }
+            let before = printed_coding(old.coding.as_deref())?;
+            let after = printed_coding(new.coding.as_deref())?;
+            (before != after).then_some(SubsystemCodingChange {
+                number,
+                before,
+                after,
+            })
         })
+        .collect()
 }
 
 fn records(controller: Option<&Controller>) -> &[Fault] {
@@ -167,12 +246,13 @@ fn compare_controller<'a>(
             || differs(a.hardware_number, b.hardware_number)
             || differs(a.serial_number, b.serial_number)
     });
-    let coding_change = before
-        .zip(after)
-        .filter(|_| !identity_changed)
-        .and_then(|(a, b)| printed_coding(a).zip(printed_coding(b)))
+    let compatible = before.zip(after).filter(|_| !identity_changed);
+    let coding_change = compatible
+        .and_then(|(a, b)| controller_coding(a).zip(controller_coding(b)))
         .filter(|(a, b)| a != b)
         .map(|(before, after)| CodingChange { before, after });
+    let subsystem_coding_changes =
+        compatible.map_or_else(Vec::new, |(a, b)| compare_subsystem_coding(a, b));
     let faults = if identity_changed {
         FaultComparison::IdentityChanged {
             before: records(before).iter().map(Into::into).collect(),
@@ -220,6 +300,7 @@ fn compare_controller<'a>(
         read_state_changed,
         gateway_status_changed,
         coding_change,
+        subsystem_coding_changes,
         address,
         before: old,
         after: new,
@@ -363,6 +444,13 @@ impl fmt::Display for Comparison<'_> {
                     f,
                     "  Coding changed: {} (before), {} (after)",
                     change.before, change.after
+                )?;
+            }
+            for change in &c.subsystem_coding_changes {
+                writeln!(
+                    f,
+                    "  Subsystem {} coding changed: {} (before), {} (after)",
+                    change.number, change.before, change.after
                 )?;
             }
             match &c.faults {

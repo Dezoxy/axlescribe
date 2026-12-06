@@ -290,9 +290,12 @@ axlescribe compare --json --output changes.json tests/fixtures/sim-autoscan.txt 
     metadata. Case and leading zeros are preserved, and blank or absent
     coding is omitted. [Scan comparison](diagnostics.md#compare-saved-scans)
     shows changes between two printed primary coding values when the
-    known controller identity fields have no conflict. Subsystem coding
-    comparison, decoding, live reads, edits, the long-coding helper and
-    original-value records remain open.
+    known controller identity fields have no conflict. It also shows
+    printed subsystem coding changes for a unique shared subsystem number
+    under a compatible controller when at least one known subsystem
+    identifier matches and shared known identifiers agree. Decoding,
+    live reads, edits, the long-coding helper and original-value records
+    remain open.
 45. **Validate an approved guided calibration or relearn.** The owner chooses the supported procedure and prerequisites, and verification demonstrates completion and interruption handling.
 46. **Validate an approved actuator test.** The owner chooses the actuator and controller and approves operating conditions and stop behavior before a scoped test.
 47. **Evaluate later installation-list editing and transport mode.** Keep separate owner decisions and validation criteria for each operation. Document supported vehicles and confirm the resulting state for any approved trial.

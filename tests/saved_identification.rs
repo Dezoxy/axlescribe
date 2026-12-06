@@ -18,7 +18,7 @@ fn run(args: &[&str]) -> Vec<u8> {
 }
 
 #[test]
-fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() {
+fn saved_coding_stays_with_its_printed_owner_through_comparison() {
     struct Scratch(PathBuf);
     impl Drop for Scratch {
         fn drop(&mut self) {
@@ -51,7 +51,7 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
             "   Component: SIM Malformed Component",
             "   Coding: SIM-MALFORMED-CODING\n   Component: SIM Malformed Component",
         )
-        .replace("   ROD: ---", "   ROD: ---\n   Coding:")
+        .replace("   ROD: ---", "   ROD: ---\n   Coding: 000000")
         .replace(
             "       ROD: EV_SIM_FAULT.rod",
             "       ROD: EV_SIM_FAULT.rod\n       Coding: SIM-FAULT-CODING",
@@ -59,7 +59,9 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
     fs::write(&before, &scan).unwrap();
     fs::write(
         &after,
-        scan.replace("00aB12", "00Ac12").replace("000CdE", "000cde"),
+        scan.replace("00aB12", "00Ac12")
+            .replace("000CdE", "000cde")
+            .replace("Coding: 000000", "Coding: 00001"),
     )
     .unwrap();
     let before = before.to_str().unwrap();
@@ -76,7 +78,7 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
     assert_eq!(saved["coding"], "00aB12");
     assert_eq!(saved["subsystems"][0]["number"], "009");
     assert_eq!(saved["subsystems"][0]["coding"], "000CdE");
-    assert!(saved["subsystems"][1].get("coding").is_none());
+    assert_eq!(saved["subsystems"][1]["coding"], "000000");
     assert!(saved["subsystems"][2].get("coding").is_none());
     assert!(
         imported["controllers"][2]
@@ -98,8 +100,13 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
 
     let text = String::from_utf8(run(&["compare", before, after])).unwrap();
     assert!(text.contains("Coding changed: 00aB12 (before), 00Ac12 (after)"));
-    assert!(!text.contains("000CdE"));
-    assert!(!text.contains("000cde"));
+    let child = text
+        .find("Subsystem 009 coding changed: 000CdE (before), 000cde (after)")
+        .unwrap();
+    let legacy = text
+        .find("Subsystem 002 coding changed: 000000 (before), 00001 (after)")
+        .unwrap();
+    assert!(child < legacy, "{text}");
     let compare_json = || -> Value {
         serde_json::from_slice(&run(&["compare", "--json", before, after])).unwrap()
     };
@@ -113,6 +120,17 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
             .remove("coding_change"),
         Some(json!({"before": "00aB12", "after": "00Ac12"}))
     );
+    assert_eq!(changed["schema_version"], 1);
+    assert_eq!(
+        changed["controllers"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("subsystem_coding_changes"),
+        Some(json!([
+            {"number": "009", "before": "000CdE", "after": "000cde"},
+            {"number": "002", "before": "000000", "after": "00001"},
+        ]))
+    );
     assert_eq!(changed, baseline);
 
     for replacement in ["", "Coding: n/A", "Coding: ---", "Coding: UNKNOWN"] {
@@ -121,7 +139,15 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
     }
 
     fs::write(after, scan.replace("000CdE", "000cde")).unwrap();
-    assert_eq!(compare_json(), baseline);
+    let mut child_only = compare_json();
+    assert_eq!(
+        child_only["controllers"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("subsystem_coding_changes"),
+        Some(json!([{"number": "009", "before": "000CdE", "after": "000cde"}]))
+    );
+    assert_eq!(child_only, baseline);
 
     fs::write(after, scan.replace("00aB12", "000000")).unwrap();
     assert_eq!(
@@ -132,6 +158,7 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
     fs::write(
         after,
         scan.replace("00aB12", "00Ac12")
+            .replace("000CdE", "000cde")
             .replace("SIM-ENGINE-SW", "SIM-DIFFERENT-ENGINE"),
     )
     .unwrap();
@@ -141,6 +168,92 @@ fn saved_coding_stays_with_its_printed_owner_and_compares_only_primary_values() 
         "identity_changed"
     );
     assert!(conflict["controllers"][0].get("coding_change").is_none());
+    assert!(
+        conflict["controllers"][0]
+            .get("subsystem_coding_changes")
+            .is_none()
+    );
+}
+
+#[test]
+fn subsystem_coding_requires_unique_numbers_and_compatible_identity() {
+    let before = SCAN.replace("   ROD: EV_SIM_CHILD.rod", "   Coding: 0Aa");
+    let after = before.replace("Coding: 0Aa", "Coding: 0aa");
+    let duplicate = after.replace(
+        "1 Fault Found:",
+        "   Subsystem 009 - Component: SIM Duplicate\n1 Fault Found:",
+    );
+    let placeholder = before.replace("SIM-CHILD-SW", "---");
+    let cases = [
+        (
+            "literal number differs",
+            before.clone(),
+            after.replace("009 -", "9 -"),
+        ),
+        (
+            "duplicate in before",
+            duplicate.replace("Coding: 0aa", "Coding: 0Aa"),
+            after.clone(),
+        ),
+        ("duplicate in after", before.clone(), duplicate),
+        (
+            "conflicting part despite matching hardware and serial",
+            before.clone(),
+            after.replace("SIM-CHILD-SW", "SIM-OTHER-SW"),
+        ),
+        (
+            "conflicting hardware despite matching part and serial",
+            before.clone(),
+            after.replace("SIM-CHILD-HW", "SIM-OTHER-HW"),
+        ),
+        (
+            "conflicting serial despite matching part and hardware",
+            before.clone(),
+            after.replace("SIM-CHILD-SERIAL", "SIM-OTHER-SERIAL"),
+        ),
+        (
+            "shared placeholder and absent identifiers",
+            placeholder
+                .replace("    HW: SIM-CHILD-HW", "")
+                .replace("    Serial number: SIM-CHILD-SERIAL", ""),
+            placeholder
+                .replace("    HW: SIM-CHILD-HW", "")
+                .replace("    Serial number: SIM-CHILD-SERIAL", "")
+                .replace("Coding: 0Aa", "Coding: 0aa"),
+        ),
+        (
+            "missing coding",
+            before.clone(),
+            after.replace("   Coding: 0aa\n", ""),
+        ),
+        (
+            "placeholder coding",
+            before.clone(),
+            after.replace("Coding: 0aa", "Coding: n/A"),
+        ),
+    ];
+    for (reason, before, after) in cases {
+        let before = parse(before.as_bytes()).unwrap();
+        let after = parse(after.as_bytes()).unwrap();
+        let comparison = serde_json::to_value(compare(&before, &after).unwrap()).unwrap();
+        assert!(
+            comparison["controllers"][0]
+                .get("subsystem_coding_changes")
+                .is_none(),
+            "{reason}: {comparison}"
+        );
+    }
+
+    let before = parse(before.as_bytes()).unwrap();
+    let after = after
+        .replace("SIM-CHILD-SW", "---")
+        .replace("    HW: SIM-CHILD-HW", "");
+    let after = parse(after.as_bytes()).unwrap();
+    let comparison = serde_json::to_value(compare(&before, &after).unwrap()).unwrap();
+    assert_eq!(
+        comparison["controllers"][0]["subsystem_coding_changes"],
+        json!([{"number": "009", "before": "0Aa", "after": "0aa"}])
+    );
 }
 
 #[test]
