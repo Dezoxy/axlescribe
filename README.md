@@ -49,7 +49,15 @@ Run the simulated scanner:
 cargo run --locked --bin axlescribe -- --sim
 ```
 
-An excerpt of what that prints; `...` marks lines left out:
+In the simulator, list the gateway's installed modules or read just the
+engine at logical address `01`. Both commands accept `--json`.
+
+```bash
+cargo run --locked -- --sim --list-modules
+cargo run --locked -- --sim --module 01 --json
+```
+
+An excerpt of the full `--sim` text report follows. `...` marks omitted lines.
 
 ```text
 SIMULATED CAR: every value below is invented.
@@ -83,6 +91,7 @@ No answer from:
 | Capability | State |
 |---|---|
 | Module discovery from the gateway's installation list, with a sweep of known addresses as the fallback | Implemented, tested against the simulation |
+| Gateway inventory and direct read of one logical module address | Implemented in the MQB simulator. [Module selection](docs/diagnostics.md#select-a-simulated-module) |
 | Identification: part number, software and hardware versions, system name, data set name, VIN | Implemented, tested against the simulation |
 | Stored faults with their status | Implemented, tested against the simulation |
 | The car | Simulated: five invented modules in `src/sim.rs` |

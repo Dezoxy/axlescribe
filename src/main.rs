@@ -3,12 +3,14 @@ mod file_cli;
 mod sim_cli_tests;
 mod workshop_config;
 
+use std::fmt::Display;
 use std::io::{self, Write};
 use std::process::ExitCode;
 
 use automotive::can::CanAdapter;
-use axlescribe::report::DiagnosticReport;
-use axlescribe::scan::{ScanOptions, scan};
+use axlescribe::autoscan::normalize_address;
+use axlescribe::report::{DiagnosticReport, Source};
+use axlescribe::scan::{ScanOptions, list_modules, read_module, scan};
 use axlescribe::sim::{self, SimCar};
 use axlescribe::vbus;
 
@@ -16,12 +18,17 @@ const USAGE: &str = "\
 AxleScribe: work with saved VCDS Auto-Scans and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
+       axlescribe --sim --list-modules [--json]
+       axlescribe --sim --module <ADDRESS> [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
 
   --sim                Scan the built-in simulated car.
+  --list-modules       Show the simulated gateway's installed module list.
+  --module <ADDRESS>   Read one simulated module at a two- or four-digit
+                       hexadecimal logical address.
   import <FILE>        Read an English saved VCDS Auto-Scan locally.
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
@@ -41,7 +48,22 @@ Simulation exit status: 0 when a module answered and none failed outright; 1 whe
 nothing answered or a module answered and then gave nothing usable; 2 for a
 usage error. Exit 0 does not mean every field or fault list was read: look
 for 'incomplete' and 'faults not read' in the report.
+With --list-modules, exit 0 means the list was available and exit 1 means it was
+unavailable. With --module, exit 0 means the read completed and exit 1 means
+a partial or failed read, no response, or an unknown address.
 ";
+
+const SIMULATION_NOTICE: &str = "SIMULATED CAR: every value below is invented.";
+
+enum SimSelection {
+    ListModules,
+    Module(String),
+}
+
+fn usage_error(message: &str) -> ExitCode {
+    eprintln!("axlescribe: {message}\n\n{USAGE}");
+    ExitCode::from(2)
+}
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
@@ -56,24 +78,42 @@ async fn main() -> ExitCode {
     let mut json = false;
     let mut simulated = false;
     let mut options = ScanOptions::default();
-    for argument in &args {
+    let mut selection = None;
+    let mut args = args.iter();
+    while let Some(argument) = args.next() {
         match argument.to_string_lossy().as_ref() {
             "--json" => json = true,
             "--sim" => simulated = true,
             "--extended-session" => options.extended_session_fallback = true,
+            "--list-modules" | "--module" => {
+                if selection.is_some() {
+                    return usage_error("use only one --list-modules or --module selector");
+                }
+                selection = Some(if argument == "--list-modules" {
+                    SimSelection::ListModules
+                } else {
+                    let Some(address) = args
+                        .next()
+                        .and_then(|value| value.to_str())
+                        .and_then(normalize_address)
+                    else {
+                        return usage_error("--module requires two or four hexadecimal digits");
+                    };
+                    SimSelection::Module(address)
+                });
+            }
             "-h" | "--help" => {
                 print!("{USAGE}");
                 return ExitCode::SUCCESS;
             }
-            other => {
-                eprintln!("axlescribe: unknown argument '{other}'\n\n{USAGE}");
-                return ExitCode::from(2);
-            }
+            other => return usage_error(&format!("unknown argument '{other}'")),
         }
     }
     if !simulated {
-        eprintln!("axlescribe: no hardware adapter is supported yet; run with --sim\n\n{USAGE}");
-        return ExitCode::from(2);
+        return usage_error("no hardware adapter is supported yet; run with --sim");
+    }
+    if matches!(selection, Some(SimSelection::ListModules)) && options.extended_session_fallback {
+        return usage_error("--extended-session cannot be used with --list-modules");
     }
 
     let (tester, car_end) = vbus::pair();
@@ -85,7 +125,19 @@ async fn main() -> ExitCode {
         }
     };
 
-    match run_simulation(tester, &options, json, &mut io::stdout()).await {
+    let mut output = io::stdout();
+    let result = match selection {
+        None => run_simulation(tester, &options, json, &mut output).await,
+        Some(SimSelection::ListModules) => {
+            let result = list_modules(tester, &options).await;
+            write_module_result(&mut output, &result, result.success(), json)
+        }
+        Some(SimSelection::Module(address)) => {
+            let result = read_module(tester, &options, &address).await;
+            write_module_result(&mut output, &result, result.success(), json)
+        }
+    };
+    match result {
         Ok(status) => status,
         Err(error) => {
             let format = if json { "JSON" } else { "text" };
@@ -105,14 +157,42 @@ async fn run_simulation(
     if json {
         file_cli::write_json(output, &DiagnosticReport::from_simulation(&report))?;
     } else {
-        write!(
-            output,
-            "SIMULATED CAR: every value below is invented.\n\n{report}"
-        )?;
+        write!(output, "{SIMULATION_NOTICE}\n\n{report}")?;
     }
     Ok(if report.is_unreliable() {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
+    })
+}
+
+fn write_module_result(
+    output: &mut impl Write,
+    result: &(impl Display + serde::Serialize),
+    success: bool,
+    json: bool,
+) -> io::Result<ExitCode> {
+    if json {
+        #[derive(serde::Serialize)]
+        struct SimulationResult<'a, T> {
+            source: Source,
+            #[serde(flatten)]
+            result: &'a T,
+        }
+
+        file_cli::write_json(
+            output,
+            &SimulationResult {
+                source: Source::Simulation,
+                result,
+            },
+        )?;
+    } else {
+        write!(output, "{SIMULATION_NOTICE}\n\n{result}")?;
+    }
+    Ok(if success {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
     })
 }

@@ -20,6 +20,7 @@ use crate::dtc::{self, Dtc};
 use crate::guard::ReadOnly;
 use crate::ident::{self, Identification};
 use crate::modules::{self, GATEWAY_REQUEST_ID, KnownModule};
+use crate::report::{InstallationListReport, SelectedModuleReport};
 
 /// Byte VW testers pad their frames with.
 const TESTER_PADDING: u8 = 0x55;
@@ -173,6 +174,37 @@ pub async fn scan(adapter: impl CanAdapter + Send + 'static, options: &ScanOptio
         }
     }
     report
+}
+
+/// Read the gateway installation list through the guard, without a table sweep.
+pub async fn list_modules(
+    adapter: impl CanAdapter + Send + 'static,
+    options: &ScanOptions,
+) -> InstallationListReport {
+    let can = AsyncCanAdapter::new(ReadOnly::new(adapter, false));
+    let gateway = Target::new(GATEWAY_REQUEST_ID);
+    InstallationListReport::from_bitmap(read_installation_list(&can, gateway, options).await)
+}
+
+/// Read one module by its logical address through the guard, without discovery.
+pub async fn read_module(
+    adapter: impl CanAdapter + Send + 'static,
+    options: &ScanOptions,
+    address: &str,
+) -> SelectedModuleReport {
+    let Some(known) = modules::KNOWN
+        .iter()
+        .find(|module| module.address.eq_ignore_ascii_case(address))
+    else {
+        return SelectedModuleReport::unknown_address(address.to_ascii_uppercase());
+    };
+    let target = Target::new(known.request_id);
+    let guarded = ReadOnly::new(adapter, options.extended_session_fallback);
+    let can = AsyncCanAdapter::new(guarded);
+    let result = scan_module(&can, target, options)
+        .await
+        .map_err(|error| error.to_string());
+    SelectedModuleReport::from_read(known.address, target, result)
 }
 
 struct Found {

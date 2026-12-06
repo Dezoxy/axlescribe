@@ -5,7 +5,8 @@ use std::fmt;
 use serde::Serialize;
 
 use crate::ident::Identification;
-use crate::scan::{ScanReport, Target};
+use crate::modules;
+use crate::scan::{ModuleReport, ScanReport, Target};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -113,6 +114,226 @@ pub struct Field {
     pub value: String,
 }
 
+/// Evidence from reading the gateway installation list.
+#[derive(Debug, Serialize)]
+pub struct InstallationListReport {
+    pub schema_version: u8,
+    #[serde(flatten)]
+    pub outcome: InstallationListOutcome,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum InstallationListOutcome {
+    Available { nodes: Vec<InstallationNode> },
+    Unavailable { reason: String },
+}
+
+#[derive(Debug, Serialize)]
+pub struct InstallationNode {
+    pub node: u8,
+    pub status: InstallationNodeStatus,
+    pub address: Option<&'static str>,
+    pub name: Option<&'static str>,
+    pub request_id: Option<u32>,
+    pub response_id: Option<u32>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InstallationNodeStatus {
+    Known,
+    Unknown,
+    Unsupported,
+}
+
+impl InstallationListReport {
+    pub(crate) fn from_bitmap(result: Result<Vec<u8>, String>) -> Self {
+        let outcome = match result {
+            Ok(bitmap) => InstallationListOutcome::Available {
+                nodes: modules::nodes_in_installation_list(&bitmap)
+                    .into_iter()
+                    .filter(|&node| node != 0)
+                    .map(InstallationNode::from_number)
+                    .collect(),
+            },
+            Err(reason) => InstallationListOutcome::Unavailable { reason },
+        };
+        Self {
+            schema_version: 1,
+            outcome,
+        }
+    }
+
+    pub fn success(&self) -> bool {
+        matches!(self.outcome, InstallationListOutcome::Available { .. })
+    }
+}
+
+impl InstallationNode {
+    fn from_number(node: u8) -> Self {
+        let request_id = modules::request_id_for_node(node);
+        let known = request_id.and_then(modules::lookup);
+        let status = match (request_id, known) {
+            (_, Some(_)) => InstallationNodeStatus::Known,
+            (Some(_), None) => InstallationNodeStatus::Unknown,
+            (None, None) => InstallationNodeStatus::Unsupported,
+        };
+        Self {
+            node,
+            status,
+            address: known.map(|module| module.address),
+            name: known.map(|module| module.name),
+            request_id,
+            response_id: request_id.map(modules::response_id),
+        }
+    }
+}
+
+impl fmt::Display for InstallationListReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match &self.outcome {
+            InstallationListOutcome::Available { nodes } => {
+                writeln!(f, "Gateway installation list: {} entries", nodes.len())?;
+                for entry in nodes {
+                    write!(f, "Node 0x{:02X}: ", entry.node)?;
+                    match (entry.address, entry.name, entry.request_id) {
+                        (Some(address), Some(name), Some(id)) => {
+                            writeln!(f, "{address} {name} (0x{id:03X})")?;
+                        }
+                        (_, _, Some(id)) => {
+                            writeln!(f, "unknown logical address (0x{id:03X})")?;
+                        }
+                        _ => writeln!(f, "unsupported node")?,
+                    }
+                }
+                Ok(())
+            }
+            InstallationListOutcome::Unavailable { reason } => {
+                writeln!(f, "Gateway installation list unavailable: {reason}")
+            }
+        }
+    }
+}
+
+/// Read evidence from selecting a single logical address.
+#[derive(Debug, Serialize)]
+pub struct SelectedModuleReport {
+    pub schema_version: u8,
+    pub address: String,
+    pub outcome: SelectedModuleOutcome,
+    pub controller: Option<Controller>,
+    pub vin: Option<String>,
+    pub extended_session: bool,
+    pub reasons: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SelectedModuleOutcome {
+    UnknownAddress,
+    NoResponse,
+    Failed,
+    Partial,
+    Complete,
+}
+
+impl SelectedModuleReport {
+    pub(crate) fn unknown_address(address: String) -> Self {
+        Self {
+            schema_version: 1,
+            address,
+            outcome: SelectedModuleOutcome::UnknownAddress,
+            controller: None,
+            vin: None,
+            extended_session: false,
+            reasons: vec!["unknown logical address".into()],
+        }
+    }
+
+    pub(crate) fn from_read(
+        address: &str,
+        target: Target,
+        result: Result<Option<(ModuleReport, Option<String>)>, String>,
+    ) -> Self {
+        let (outcome, controller, vin, extended_session, reasons) = match result {
+            Ok(Some((module, vin))) => {
+                let mut controller = Controller::from_module(&module);
+                let reasons: Vec<_> = module
+                    .incomplete
+                    .into_iter()
+                    .chain(
+                        module
+                            .faults
+                            .err()
+                            .map(|reason| format!("faults: {reason}")),
+                    )
+                    .collect();
+                let outcome = if reasons.is_empty() {
+                    SelectedModuleOutcome::Complete
+                } else {
+                    controller.read = ReadState::Incomplete;
+                    SelectedModuleOutcome::Partial
+                };
+                (outcome, controller, vin, module.extended_session, reasons)
+            }
+            Ok(None) => (
+                SelectedModuleOutcome::NoResponse,
+                Controller::from_target(target, ReadState::Unreachable),
+                None,
+                false,
+                vec!["no answer to the probe".into()],
+            ),
+            Err(reason) => (
+                SelectedModuleOutcome::Failed,
+                Controller::from_target(target, ReadState::Incomplete),
+                None,
+                false,
+                vec![reason],
+            ),
+        };
+        Self {
+            schema_version: 1,
+            address: address.to_owned(),
+            outcome,
+            controller: Some(controller),
+            vin,
+            extended_session,
+            reasons,
+        }
+    }
+
+    pub fn success(&self) -> bool {
+        matches!(self.outcome, SelectedModuleOutcome::Complete)
+    }
+}
+
+impl fmt::Display for SelectedModuleReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let outcome = match self.outcome {
+            SelectedModuleOutcome::UnknownAddress => "unknown address",
+            SelectedModuleOutcome::NoResponse => "no response",
+            SelectedModuleOutcome::Failed => "failed",
+            SelectedModuleOutcome::Partial => "partial",
+            SelectedModuleOutcome::Complete => "complete",
+        };
+        writeln!(f, "Selected module {}: {outcome}", self.address)?;
+        if let Some(vin) = &self.vin {
+            writeln!(f, "VIN: {vin}")?;
+        }
+        if self.extended_session {
+            writeln!(f, "Extended diagnostic session requested")?;
+        }
+        if let Some(controller) = &self.controller {
+            write!(f, "\n{controller}")?;
+        }
+        for reason in &self.reasons {
+            writeln!(f, "  {reason}")?;
+        }
+        Ok(())
+    }
+}
+
 impl Controller {
     fn from_target(target: Target, read: ReadState) -> Self {
         Self {
@@ -124,6 +345,32 @@ impl Controller {
             ..Self::default()
         }
     }
+
+    fn from_module(module: &ModuleReport) -> Self {
+        let read = if module.incomplete.is_some() {
+            ReadState::Incomplete
+        } else {
+            ReadState::Responded
+        };
+        let mut controller = Self::from_target(module.target, read);
+        controller.identification = module.ident.clone();
+        if let Ok(records) = &module.faults {
+            controller.faults = FaultRead::Read(
+                records
+                    .iter()
+                    .map(|d| Fault {
+                        code: format!("{:06X}", d.number()),
+                        sae_code: Some(d.sae()),
+                        description: None,
+                        details: vec![format!("{}-{:02X}", d.sae(), d.failure_type())],
+                        status: Some(format!("0x{:02X}", d.status.0)),
+                        freeze_frames: Vec::new(),
+                    })
+                    .collect(),
+            );
+        }
+        controller
+    }
 }
 
 impl DiagnosticReport {
@@ -131,31 +378,13 @@ impl DiagnosticReport {
         let mut controllers = Vec::new();
         let mut warnings = Vec::new();
         for m in &scan.modules {
-            let mut c = Controller::from_target(m.target, ReadState::Responded);
-            c.identification = m.ident.clone();
             if let Some(reason) = &m.incomplete {
-                c.read = ReadState::Incomplete;
                 warnings.push(format!("{}: {reason}", m.target));
             }
-            match &m.faults {
-                Ok(records) => {
-                    c.faults = FaultRead::Read(
-                        records
-                            .iter()
-                            .map(|d| Fault {
-                                code: format!("{:06X}", d.number()),
-                                sae_code: Some(d.sae()),
-                                description: None,
-                                details: vec![format!("{}-{:02X}", d.sae(), d.failure_type())],
-                                status: Some(format!("0x{:02X}", d.status.0)),
-                                freeze_frames: Vec::new(),
-                            })
-                            .collect(),
-                    )
-                }
-                Err(reason) => warnings.push(format!("{}: {reason}", m.target)),
+            if let Err(reason) = &m.faults {
+                warnings.push(format!("{}: {reason}", m.target));
             }
-            controllers.push(c);
+            controllers.push(Controller::from_module(m));
         }
         for &t in &scan.silent {
             controllers.push(Controller::from_target(t, ReadState::Unreachable));

@@ -177,6 +177,40 @@ unset. Use a JSON object with a text name, for example
 report. An unreadable or invalid preference produces an error before
 export. Pass `--no-branding` to skip the preference and print without a name.
 
+## Select a simulated module
+
+`axlescribe --sim --list-modules` reads the built-in MQB gateway's
+installation list. Each row represents a node reported by the gateway.
+A listed node can have a known controller label, a CAN mapping without a
+known label, or no supported mapping. The list preserves all three and
+skips the reserved broadcast bit at node zero. If
+the gateway list cannot be read, the command reports why and exits 1.
+It does not substitute a sweep or contact the listed modules.
+
+`axlescribe --sim --module 01` reads the engine directly. Supply a
+logical address from the simulator's mapping. The command contacts only
+that controller and can read it even when the gateway list is unavailable.
+For example, `--module 08` selects the simulated climate controller,
+which gives no answer. Its fault list remains unknown.
+
+Logical addresses use two or four hexadecimal digits, case-insensitively.
+Leading zeros matter: `01` selects the engine, while `0001` has no mapping
+in the simulator. The gateway itself can be selected as `19` even though
+the demo gateway omits itself from its installation list.
+
+Both operations support `--json`. A successful inventory or complete direct
+read exits 0. An unavailable inventory, unmapped address, missing response,
+failed read or partial result exits 1 with the available evidence. Invalid
+arguments exit 2. Add `--extended-session` to a direct read to allow the
+existing session fallback on that controller. For saved Auto-Scans, use
+[`inspect`](#inspect-saved-controllers).
+
+Both JSON results have `schema_version: 1` and `source: "simulation"`.
+The inventory returns `outcome: "available"` and an array of `nodes`, or
+`"unavailable"` with a `reason`. Direct reads report `complete`, `partial`,
+`failed`, `no_response` or `unknown_address`. Inspect the `controller` for
+available identification and faults, and `reasons` for read diagnostics.
+
 ## How it works
 
 The car's diagnostic port ends at a gateway module, which passes requests
