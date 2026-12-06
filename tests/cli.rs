@@ -250,6 +250,8 @@ fn a_simulator_selection_reports_only_the_selected_engine_and_its_faults() {
     assert_eq!(json["source"], "simulation");
     assert_eq!(json["outcome"], "complete");
     assert_eq!(json["address"], "01");
+    assert!(json.get("supported_codes").is_none());
+    assert!(!text.contains("Supported codes"), "{text}");
     let identification = &json["controller"]["identification"];
     for (label, key, value) in [
         ("Part number", "part_number", "SIM906016A"),
@@ -269,6 +271,113 @@ fn a_simulator_selection_reports_only_the_selected_engine_and_its_faults() {
         .map(|record| record["sae_code"].as_str().unwrap())
         .collect();
     assert_eq!(codes, ["P0301", "P0171"]);
+}
+
+#[test]
+fn supported_codes_include_inactive_codes_without_changing_reported_faults() {
+    let text_output = axlescribe(&["--sim", "--module", "01", "--supported-codes"]);
+    let json_output = axlescribe(&["--sim", "--module", "01", "--supported-codes", "--json"]);
+    for output in [&text_output, &json_output] {
+        assert_eq!(output.status.code(), Some(0), "{}", stderr(output));
+        assert_eq!(stderr(output), "");
+    }
+
+    let json: Value =
+        serde_json::from_slice(&json_output.stdout).expect("a JSON controller report");
+    assert_eq!(json["schema_version"], 1);
+    assert_eq!(json["source"], "simulation");
+    assert_eq!(json["address"], "01");
+    assert_eq!(json["outcome"], "complete");
+    let supported = json["supported_codes"].as_array().unwrap();
+    let text = stdout(&text_output);
+    let (inventory_text, reported_text) = text.split_once("Reported faults:").unwrap();
+    assert!(inventory_text.contains("Supported codes"), "{text}");
+    let expected = [
+        ("030100", "P0301"),
+        ("017100", "P0171"),
+        ("042000", "P0420"),
+        ("030000", "P0300"),
+    ];
+    assert_eq!(supported.len(), expected.len());
+    for (code, sae_code) in expected {
+        assert!(
+            supported
+                .iter()
+                .any(|entry| entry["code"] == code && entry["sae_code"] == sae_code),
+            "{code} {sae_code}: {json}"
+        );
+        assert!(
+            inventory_text
+                .lines()
+                .any(|line| { line.contains(code) && line.contains(sae_code) }),
+            "{text}"
+        );
+    }
+    let faults = &json["controller"]["faults"];
+    assert_eq!(faults["state"], "read");
+    let codes: Vec<_> = faults["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|record| record["sae_code"].as_str().unwrap())
+        .collect();
+    assert_eq!(codes, ["P0301", "P0171"]);
+    for sae_code in codes {
+        assert!(reported_text.contains(sae_code), "{text}");
+    }
+    for sae_code in ["P0420", "P0300"] {
+        assert!(!reported_text.contains(sae_code), "{text}");
+    }
+}
+
+#[test]
+fn unavailable_supported_codes_preserve_each_selected_read_outcome() {
+    for (address, outcome, fault_summary) in [
+        ("17", "complete", "none reported"),
+        ("15", "partial", "unread"),
+        ("FF", "unknown_address", "unread"),
+    ] {
+        let text_output = axlescribe(&["--sim", "--module", address, "--supported-codes"]);
+        let output = axlescribe(&["--sim", "--module", address, "--supported-codes", "--json"]);
+        for output in [&text_output, &output] {
+            assert_eq!(
+                output.status.code(),
+                Some(1),
+                "{address}: {}",
+                stderr(output)
+            );
+            assert_eq!(stderr(output), "");
+        }
+        let text = stdout(&text_output);
+        let (inventory_text, reported_text) = text.split_once("Reported faults:").unwrap();
+        assert!(
+            inventory_text.contains("Supported codes: coverage unavailable"),
+            "{text}"
+        );
+        assert!(
+            reported_text.lines().any(|line| {
+                let line = line.trim();
+                line.strip_prefix("Faults: ").unwrap_or(line) == fault_summary
+            }),
+            "{text}"
+        );
+        let json: Value = serde_json::from_slice(&output.stdout).expect("a JSON controller report");
+        assert_eq!(json["address"], address);
+        assert_eq!(json["outcome"], outcome);
+        assert_eq!(json.get("supported_codes"), Some(&Value::Null), "{json}");
+        let faults = &json["controller"]["faults"];
+        match address {
+            "17" => {
+                assert_eq!(faults["state"], "read");
+                assert!(faults["records"].as_array().unwrap().is_empty());
+            }
+            "15" => {
+                assert_eq!(faults["state"], "unknown");
+                assert!(faults.get("records").is_none());
+            }
+            _ => assert_eq!(json.get("controller"), Some(&Value::Null)),
+        }
+    }
 }
 
 #[test]
@@ -327,6 +436,16 @@ fn invalid_simulator_selection_arguments_produce_a_usage_error() {
         &["--sim", "--module", "01", "--module", "08"],
         &["--list-modules"],
         &["--module", "01"],
+        &["--sim", "--supported-codes"],
+        &["--module", "01", "--supported-codes"],
+        &["--sim", "--list-modules", "--supported-codes"],
+        &[
+            "--sim",
+            "--module",
+            "01",
+            "--supported-codes",
+            "--supported-codes",
+        ],
     ] {
         let output = axlescribe(args);
         assert_eq!(

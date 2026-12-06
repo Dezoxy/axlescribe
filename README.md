@@ -55,6 +55,7 @@ engine at logical address `01`. Both commands accept `--json`.
 ```bash
 cargo run --locked -- --sim --list-modules
 cargo run --locked -- --sim --module 01 --json
+cargo run --locked -- --sim --module 01 --supported-codes
 ```
 
 An excerpt of the full `--sim` text report follows. `...` marks omitted lines.

@@ -4,6 +4,7 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::dtc::sae_code;
 use crate::ident::Identification;
 use crate::modules;
 use crate::scan::{ModuleReport, ScanReport, Target};
@@ -334,6 +335,61 @@ impl fmt::Display for SelectedModuleReport {
         }
         for reason in &self.reasons {
             writeln!(f, "  {reason}")?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct SupportedCodesReport {
+    #[serde(flatten)]
+    read: SelectedModuleReport,
+    supported_codes: Option<Vec<SupportedCode>>,
+}
+
+#[derive(Debug, Serialize)]
+struct SupportedCode {
+    code: String,
+    sae_code: String,
+}
+
+impl SupportedCodesReport {
+    pub(crate) fn new(read: SelectedModuleReport, supported_codes: Option<&[[u8; 3]]>) -> Self {
+        let supported_codes = supported_codes.map(|codes| {
+            codes
+                .iter()
+                .map(|&[first, second, third]| SupportedCode {
+                    code: format!("{first:02X}{second:02X}{third:02X}"),
+                    sae_code: sae_code(first, second),
+                })
+                .collect()
+        });
+        Self {
+            read,
+            supported_codes,
+        }
+    }
+
+    pub fn success(&self) -> bool {
+        self.supported_codes.is_some() && self.read.success()
+    }
+}
+
+impl fmt::Display for SupportedCodesReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match &self.supported_codes {
+            Some(codes) => {
+                writeln!(f, "Supported codes:")?;
+                for code in codes {
+                    writeln!(f, "  {} {}", code.code, code.sae_code)?;
+                }
+            }
+            None => writeln!(f, "Supported codes: coverage unavailable")?,
+        }
+        writeln!(f, "\nReported faults:")?;
+        write!(f, "{}", self.read)?;
+        if self.read.controller.is_none() {
+            writeln!(f, "  Faults: unread")?;
         }
         Ok(())
     }

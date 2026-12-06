@@ -19,7 +19,7 @@ AxleScribe: work with saved VCDS Auto-Scans and scan a simulated MQB car
 
 Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe --sim --list-modules [--json]
-       axlescribe --sim --module <ADDRESS> [--extended-session] [--json]
+       axlescribe --sim --module <ADDRESS> [--supported-codes] [--extended-session] [--json]
        axlescribe import [--json] [--output <PATH>] <FILE>
        axlescribe inspect [--json] [--output <PATH>] <FILE> [<ADDRESS>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
@@ -29,6 +29,8 @@ Usage: axlescribe --sim [--extended-session] [--json]
   --list-modules       Show the simulated gateway's installed module list.
   --module <ADDRESS>   Read one simulated module at a two- or four-digit
                        hexadecimal logical address.
+  --supported-codes    Show the simulator's supported and currently reported
+                       fault codes for the selected module.
   import <FILE>        Read an English saved VCDS Auto-Scan locally.
   inspect <FILE>       List saved controllers or show details for one address
                        (two or four hexadecimal digits).
@@ -50,7 +52,8 @@ usage error. Exit 0 does not mean every field or fault list was read: look
 for 'incomplete' and 'faults not read' in the report.
 With --list-modules, exit 0 means the list was available and exit 1 means it was
 unavailable. With --module, exit 0 means the read completed and exit 1 means
-a partial or failed read, no response, or an unknown address.
+a partial or failed read, no response, or an unknown address. With
+--supported-codes, exit 1 also means the supported-code inventory is unavailable.
 ";
 
 const SIMULATION_NOTICE: &str = "SIMULATED CAR: every value below is invented.";
@@ -77,6 +80,7 @@ async fn main() -> ExitCode {
     }
     let mut json = false;
     let mut simulated = false;
+    let mut supported_codes = false;
     let mut options = ScanOptions::default();
     let mut selection = None;
     let mut args = args.iter();
@@ -84,6 +88,10 @@ async fn main() -> ExitCode {
         match argument.to_string_lossy().as_ref() {
             "--json" => json = true,
             "--sim" => simulated = true,
+            "--supported-codes" if supported_codes => {
+                return usage_error("use --supported-codes only once");
+            }
+            "--supported-codes" => supported_codes = true,
             "--extended-session" => options.extended_session_fallback = true,
             "--list-modules" | "--module" => {
                 if selection.is_some() {
@@ -108,6 +116,9 @@ async fn main() -> ExitCode {
             }
             other => return usage_error(&format!("unknown argument '{other}'")),
         }
+    }
+    if supported_codes && (!simulated || !matches!(selection, Some(SimSelection::Module(_)))) {
+        return usage_error("--supported-codes requires --sim and --module");
     }
     if !simulated {
         return usage_error("no hardware adapter is supported yet; run with --sim");
@@ -134,7 +145,12 @@ async fn main() -> ExitCode {
         }
         Some(SimSelection::Module(address)) => {
             let result = read_module(tester, &options, &address).await;
-            write_module_result(&mut output, &result, result.success(), json)
+            if supported_codes {
+                let report = sim::demo_supported_codes(result);
+                write_module_result(&mut output, &report, report.success(), json)
+            } else {
+                write_module_result(&mut output, &result, result.success(), json)
+            }
         }
     };
     match result {

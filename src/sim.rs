@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 
 use crate::ident;
 use crate::modules::{self, GATEWAY_REQUEST_ID};
+use crate::report::{SelectedModuleReport, SupportedCodesReport};
 
 /// Status bits the simulated modules claim to support.
 const STATUS_AVAILABILITY: u8 = 0xFF;
@@ -197,6 +198,18 @@ fn identity(
         (ident::SYSTEM_NAME, format!("{name:<13}").into_bytes()),
         (ident::ODX_NAME, odx.as_bytes().to_vec()),
     ]
+}
+
+/// Attach the independent synthetic code inventory to a selected demo read.
+pub fn demo_supported_codes(read: SelectedModuleReport) -> SupportedCodesReport {
+    const ENGINE_CODES: [[u8; 3]; 4] = [
+        [0x03, 0x01, 0x00],
+        [0x01, 0x71, 0x00],
+        [0x04, 0x20, 0x00], // Stored with status excluded by the default scan.
+        [0x03, 0x00, 0x00], // Supported but absent from the stored records.
+    ];
+    let codes = (read.address == "01").then_some(ENGINE_CODES.as_slice());
+    SupportedCodesReport::new(read, codes)
 }
 
 /// A small invented car that exercises each path of the scan.

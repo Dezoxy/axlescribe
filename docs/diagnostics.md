@@ -226,6 +226,28 @@ The inventory returns `outcome: "available"` and an array of `nodes`, or
 `failed`, `no_response` or `unknown_address`. Inspect the `controller` for
 available identification and faults, and `reasons` for read diagnostics.
 
+### Look up supported codes in the simulator
+
+```bash
+axlescribe --sim --module 01 --supported-codes
+axlescribe --sim --module 01 --supported-codes --json
+```
+
+The built-in engine has a synthetic inventory of four supported codes.
+Its ordinary, status-filtered fault read reports two of them, P0301 and
+P0171. P0420 and P0300 are in the inventory but do not appear in that
+read. The inventory is defined independently of the read result. It
+applies only to this simulator fixture.
+
+In JSON v1, `supported_codes` holds the inventory. Each entry has a
+six-digit hexadecimal `code` and an `sae_code`. Other simulated modules
+have `supported_codes: null` because their inventories are unknown. The
+usual `outcome` describes the controller read, and `controller.faults`
+holds the observed fault state and any records. For example, module `17`
+responds with zero faults and has unknown inventory. The lookup exits 0
+when both the inventory and a complete read are available, 1 when either
+is unavailable or the read is partial, and 2 for invalid usage.
+
 ## How it works
 
 The car's diagnostic port ends at a gateway module, which passes requests
