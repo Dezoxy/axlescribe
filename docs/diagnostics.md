@@ -160,6 +160,45 @@ stderr. The recorder requires `--sim` and accepts only its destination
 path, so combinations with JSON output or scan options exit 2. Add
 `--json` to `replay-log` to obtain the versioned report.
 
+## Inspect a saved optical bus report
+
+```bash
+axlescribe inspect-optical-report tests/fixtures/sim-optical-report.txt
+axlescribe inspect-optical-report --json --output optical.json tests/fixtures/sim-optical-report.txt
+```
+
+The command reads a saved English VCDS Standard optical bus diagnostic
+report offline. The input must contain the Standard mode title and the
+`Controller`, `Electrical` and `Optical` headings. Rows use tabs or padded
+spaces between columns. The parser preserves controller labels, including
+printed address prefixes such as `07-`, and the two printed outcomes in
+report order. It reads optional control module part number and component
+version from the preamble.
+
+JSON v1 uses source `vcds_optical_bus_report`. It includes `mode`,
+`controller_part_number` and `component_version`, with null for missing
+metadata. Each entry in `rows` contains `controller`, `electrical` and
+`optical` strings. The `complete` flag describes parse completeness. An
+`ERROR` printed by VCDS is a valid observation, so it can appear in a
+complete report and the command can exit 0.
+
+Malformed rows produce line-numbered warnings and exit 1. Usable rows
+still appear in the output. If the file contains additional optical
+tables, the parser keeps the first table and reports a warning. A missing
+title or table heading, unreadable file or unsupported mode such as
+3dB Attenuation produces an error on stderr. Incorrect usage exits 2.
+`--output` writes text or JSON to a new file and refuses an occupied
+destination.
+
+The results describe a saved MOST diagnostic test. Live optical bus
+diagnostics and verification on an equipped target vehicle remain open.
+Two public Standard outputs were checked row by row against CLI JSON.
+They show [numbered labels in an A4 B8 report][optical-numbered] and
+[unnumbered labels in an A6 C7 report][optical-unnumbered].
+
+[optical-numbered]: https://forums.ross-tech.com/index.php?threads/37759/
+[optical-unnumbered]: https://forums.ross-tech.com/index.php?threads/19507/
+
 ## Inspect a classic measuring-block map
 
 ```bash
@@ -487,6 +526,7 @@ report `incomplete` fields or `faults not read`.
 | [src/file_cli.rs](../src/file_cli.rs) | File commands, bounded input, output formats and exit status |
 | [src/block_map.rs](../src/block_map.rs) | Saved classic measuring-block CSV parsing and output |
 | [src/measurement_log.rs](../src/measurement_log.rs) | Saved measurement-log parsing and replay ordering |
+| [src/optical_report.rs](../src/optical_report.rs) | Saved Standard optical bus report parsing and output |
 | [src/profile.rs](../src/profile.rs) | Local scan-profile lookup by chassis selector |
 | [src/inspect.rs](../src/inspect.rs) | Saved controller lookup and inspection output |
 | [src/compare.rs](../src/compare.rs) | Vehicle and controller identity, fault matching and comparison output |

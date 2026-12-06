@@ -1,0 +1,12 @@
+Control Module Part Number: SIM-OPTICAL-001
+  Component and/or Version: SIM optical gateway v1
+
+Optical Bus Diagnostic : Standard
+
+Controller              Electrical              Optical
+19-SIM Gateway          OK                      OK
+07-SIM Head Unit        OK                      ERROR
+0E-SIM Media Player     ERROR                   OK
+SIM Unnumbered Module   ERROR                   ERROR
+
+************************************************************

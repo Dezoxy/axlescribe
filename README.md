@@ -9,9 +9,9 @@ stored faults. It never writes to a module.
 
 AxleScribe runs an MQB simulation and imports, inspects and compares saved
 English VCDS/Badrax Auto-Scan files. It also inspects and compares saved classic
-measuring-block maps and replays saved VCDS measurement logs. Live
-adapter support is planned. File commands run
-offline and may display vehicle identifiers.
+measuring-block maps, replays saved VCDS measurement logs and inspects saved
+Standard optical bus diagnostic reports. Live adapter support is planned.
+File commands run offline and may display vehicle identifiers.
 
 Read a saved report as text or versioned JSON:
 
@@ -153,6 +153,7 @@ No answer from:
 | Saved controller inspection | List observed controllers or show the available details for one address. Privately verified on two saved Q3 exports |
 | Saved scan comparison | Compare controller reads, gateway status, reported faults and printed parent coding across two English exports. |
 | Saved classic measuring-block maps | Inspect or compare English classic CSV maps offline |
+| Saved Standard optical bus diagnostics | Inspect the printed MOST controller labels and electrical and optical outcomes. [Optical report format](docs/diagnostics.md#inspect-a-saved-optical-bus-report) |
 | JSON output | Versioned diagnostic report for import and simulation, and versioned inspection and comparison results |
 | Saved coding | Import and inspect display the printed coding for a controller and its numbered subsystems. |
 | Coding changes, adaptation changes and fault clearing | Planned workshop functions. The current CLI supports read-only diagnostics. |

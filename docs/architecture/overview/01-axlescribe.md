@@ -54,6 +54,13 @@ local profile file and preserves their entry tokens. A profile describes
 scan configuration. Observed controllers and read outcomes come from a
 saved Auto-Scan or a simulated scan.
 
+For Standard optical bus report inspection, the CLI passes saved report
+bytes to the optical table parser. It retains controller labels,
+electrical and optical results, and available preamble metadata. The
+parser returns warnings for malformed rows independently of the printed
+diagnostic outcomes. The CLI formats and writes the result through its
+local output path.
+
 ![Saved diagnostic file paths](embed:ImportComponents)
 
 ### How a simulated scan runs

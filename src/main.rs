@@ -26,6 +26,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
        axlescribe inspect-block-map [--json] [--output <PATH>] <FILE>
        axlescribe compare-block-maps [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe inspect-profile <FILE> <CODE> [--json] [--output <PATH>]
+       axlescribe inspect-optical-report <FILE> [--json] [--output <PATH>]
        axlescribe replay-log <FILE> [--json] [--output <PATH>]
        axlescribe compare [--json] [--output <PATH>] <BEFORE> <AFTER>
        axlescribe preview [--no-branding] <FILE> --output <NEW.html>
@@ -43,6 +44,7 @@ Usage: axlescribe --sim [--extended-session] [--json]
   inspect-block-map    Read a saved classic VCDS measuring-block CSV map.
   compare-block-maps   Compare groups and fields in two saved classic maps.
   inspect-profile      Show matching entries from a local VCDS chassis profile file.
+  inspect-optical-report  Read a saved Standard optical-bus diagnostic table.
   replay-log <FILE>    Replay a saved VCDS measurement log in timestamp order.
   compare              Compare an earlier and a later saved Auto-Scan.
   preview <FILE>       Save a printable workshop report as standalone HTML.
@@ -94,6 +96,7 @@ async fn main() -> ExitCode {
                 | "inspect-block-map"
                 | "compare-block-maps"
                 | "inspect-profile"
+                | "inspect-optical-report"
                 | "replay-log"
                 | "compare"
                 | "preview"
